@@ -63,9 +63,9 @@ html{background:#08090b;scrollbar-color:#454752 #08090b}
 .btn.ghost:hover{color:var(--accent)}
 .btn:active,.assay button:active{transform:translateY(1px) scale(.982)}
 .machine{position:absolute;right:-3.2%;top:48%;transform:translateY(-50%);width:min(54.5%,max(74svh,500px),785px);aspect-ratio:1;isolation:isolate}
-.orbital{position:absolute;inset:0;background:url('escapement.svg') center/contain no-repeat;transform:rotate(var(--index,0deg));transition:transform 1.15s cubic-bezier(.16,.78,.15,1)}
+.orbital{position:absolute;inset:0;background:url('escapement.svg?v=flow27b') center/contain no-repeat;transform:rotate(var(--index,0deg));transition:transform 1.15s cubic-bezier(.16,.78,.15,1)}
 .orbital i{
-  position:absolute;aspect-ratio:1;background:url('pinion.svg') center/contain no-repeat;
+  position:absolute;aspect-ratio:1;background:url('pinion.svg?v=flow27b') center/contain no-repeat;
   opacity:.82;transform:translate(-50%,-50%) rotate(calc((var(--index,0deg) + var(--wind,0deg)) * var(--ratio,2.8)));
   transition:transform 1.3s cubic-bezier(.2,.72,.17,1)
 }

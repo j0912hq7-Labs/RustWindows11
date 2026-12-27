@@ -99,7 +99,7 @@
   background:
     linear-gradient(90deg, #080e15a6, #080e1536 23%, transparent 66%),
     linear-gradient(0deg, #10172050, transparent 24%),
-    url('nocturne.webp') center right / cover no-repeat,
+    url('nocturne.webp?v=flow27b') center right / cover no-repeat,
     radial-gradient(ellipse at 82% 25%, #485862, #121a22 64%);
 }
 
@@ -469,7 +469,7 @@
     background-image:
       linear-gradient(180deg, #0a141c77, transparent 68%),
       linear-gradient(0deg, #10172050, transparent 24%),
-      url('nocturne.webp'),
+      url('nocturne.webp?v=flow27b'),
       radial-gradient(ellipse at 82% 25%, #485862, #121a22 64%);
   }
 
