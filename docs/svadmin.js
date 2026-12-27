@@ -373,7 +373,7 @@
     ['desktop',['桌面','Desktop','바탕 화면'],'computer'], ['downloads',['下载','Downloads','다운로드'],'folder'],
     ['documents',['文档','Documents','문서'],'page'], ['pictures',['图片','Pictures','사진'],'folder'],
     ['music',['音乐','Music','음악'],'folder'], ['videos',['视频','Videos','동영상'],'folder'],
-    ['thispc',['此电脑','This PC','내 PC'],'computer'], ['windows',['(C:) 本地磁盘','(C:) Local Disk','(C:) 로컬 디스크'],'drive'],
+    ['thispc',['此电脑','This PC','내 PC'],'computer'], ['driveC',['(C:) 本地磁盘','(C:) Local Disk','(C:) 로컬 디스크'],'drive'],
     ['network',['网络','Network','네트워크'],'computer']
   ];
 

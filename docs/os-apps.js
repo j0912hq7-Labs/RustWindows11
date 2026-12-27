@@ -11,18 +11,45 @@
   }
 
   function createInitialState() {
+    const dir = (path, name) => ({
+      id: 'sv_dir_' + path, name, path, fixed: true, svSystem: true,
+      typeKey: 'folder', icon: 'folder', size: '—'
+    });
+    // An in-memory example tree. The drive, Windows and System32 are distinct
+    // destinations and use the same keys as Arke, Settings and the terminals.
     const fs = {
       thispc: [
-        { id: 'c_drive', name: 'Local Disk (C:)', typeKey: 'drive', size: '48.2 GB / 120 GB', meta: 'NTFS · SV09 System Root', targetPath: 'windows', icon: 'drive' },
-        { id: 's_drive', name: 'source\\Arke', typeKey: 'folder', size: '39.3 MB', meta: 'Rust Workspace · 1,291 upstream commits', targetPath: 'source', icon: 'folder' },
-        { id: 'esd_file', name: 'install.esd', typeKey: 'esd', size: '4.01 GB', meta: 'C:\\sources\\install.esd · SV09 29716.1001 IoT', icon: 'image' },
+        { id: 'c_drive', name: 'Local Disk (C:)', typeKey: 'drive', size: '48.2 GB / 120 GB', meta: 'NTFS · SV09 System Root', targetPath: 'driveC', icon: 'drive' }
+      ],
+      driveC: [
+        dir('programFiles', 'Program Files'), dir('programFilesX86', 'Program Files (x86)'),
+        dir('programData', 'ProgramData'), dir('driveSource', 'source'), dir('sources', 'sources'),
+        dir('users', 'Users'), dir('windows', 'Windows'),
         { id: 'xml_file', name: 'autounattend.xml', typeKey: 'xml', size: '18.4 KB', meta: 'Offline setup · Disk selection only', icon: 'code' }
       ],
+      programFiles: [], programFilesX86: [],
+      programData: [dir('pdMicrosoft', 'Microsoft')],
+      pdMicrosoft: [dir('pdWindows', 'Windows')],
+      pdWindows: [dir('startMenu', 'Start Menu')],
+      startMenu: [dir('Programs', 'Programs')],
+      Programs: [],
+      users: [dir('profile', 'Administrator')],
+      Contacts: [],
+      driveSource: [dir('source', 'Arke')],
+      sources: [
+        { id: 'esd_file', name: 'install.esd', typeKey: 'esd', size: '4.01 GB', meta: 'C:\\sources\\install.esd · SV09 29716.1001 IoT', icon: 'image' }
+      ],
       windows: [
-        { id: 'explorer_bin', name: 'explorer.exe', typeKey: 'rust_pe', size: '53.96 MB', meta: 'C:\\Windows\\explorer.exe · Arke GPUI Shell 0.14.1+12', icon: 'app' },
-        { id: 'taskmgr_bin', name: 'Taskmgr.exe', typeKey: 'rust_pe', size: '47.57 MB', meta: 'C:\\Windows\\System32\\Taskmgr.exe · Argus 0.9.2', icon: 'pulse' },
-        { id: 'rex_bin', name: 'rex-ext-host.exe', typeKey: 'rust_pe', size: '584 KB', meta: 'C:\\Windows\\System32\\rex-ext-host.exe · 584,192 bytes · Shell Extension Host', icon: 'chip' },
-        { id: 'shell_rt', name: 'ShellAppRuntime.exe', typeKey: 'exe', size: '1.75 MiB', meta: 'C:\\Windows\\System32\\ShellAppRuntime.exe · 1,832,688 bytes · Winlogon Job Object', icon: 'shield' },
+        dir('windows_Panther', 'Panther'), dir('windows_System32', 'System32'), dir('windows_SysWOW64', 'SysWOW64'),
+        { id: 'explorer_bin', name: 'explorer.exe', typeKey: 'rust_pe', size: '53.96 MB', meta: 'C:\\Windows\\explorer.exe · Arke GPUI Shell 0.14.1+12', icon: 'app', fixed: true, svAppId: 'arke' }
+      ],
+      windows_System32: [
+        { id: 'taskmgr_bin', name: 'Taskmgr.exe', typeKey: 'rust_pe', size: '47.57 MB', meta: 'C:\\Windows\\System32\\Taskmgr.exe · Argus 0.9.2', icon: 'pulse', fixed: true, svAppId: 'argus' },
+        { id: 'rex_bin', name: 'rex-ext-host.exe', typeKey: 'rust_pe', size: '584 KB', meta: 'C:\\Windows\\System32\\rex-ext-host.exe · 584,192 bytes · Shell Extension Host', icon: 'chip', fixed: true },
+        { id: 'shell_rt', name: 'ShellAppRuntime.exe', typeKey: 'exe', size: '1.75 MiB', meta: 'C:\\Windows\\System32\\ShellAppRuntime.exe · 1,832,688 bytes · Winlogon Job Object', icon: 'shield', fixed: true }
+      ],
+      windows_SysWOW64: [],
+      windows_Panther: [
         { id: 'win_autounattend', name: 'autounattend.xml', typeKey: 'xml', size: '18.4 KB', meta: 'C:\\Windows\\Panther\\autounattend.xml', icon: 'code' }
       ],
       source: [
@@ -233,11 +260,11 @@
     const displayAddress = (target) => getPathParts(target).map(fs.name).join(' / ');
     const virtualAddress = (target) => {
       const parts = getPathParts(target);
-      const base = parts.findIndex(p => p === 'profile' || p === 'windows');
+      const base = parts.indexOf('driveC');
       if (base < 0) return '';
-      const dir = parts[base] === 'profile' ? 'C:/Users/'+fs.name('profile') : 'C:/Windows';
-      const folders = parts.slice(base+1).map(p => ['desktop','downloads','documents','pictures','music','videos','contacts'].includes(p) ? p : fs.name(p));
-      return [dir, ...folders].join('/');
+      const folders = parts.slice(base + 1).map(p => favorites.includes(p)
+        ? p[0].toUpperCase() + p.slice(1) : p === 'profile' ? 'Administrator' : fs.name(p));
+      return 'C:\\' + folders.join('\\');
     };
     function searchable(folder) {
       const seen = new Set();
@@ -283,7 +310,7 @@
               ${navButton('recycle','recycle')}
               ${navButton('shelf','shelf')}
               ${navButton('thispc','thispc')}
-              <div class="rw-arke-pc-places">${navButton('profile','profile')}${navButton('windows','thispc')}</div>
+              <div class="rw-arke-pc-places">${navButton('profile','profile')}${navButton('driveC','thispc')}</div>
               ${navButton('network','network')}
             </div>
             <div class="rw-arke-tab-stack">
@@ -417,7 +444,7 @@
         region.innerHTML = '<div class="rw-arke-home"><section><h3>' + esc(text('favorites')) + '</h3><div class="rw-arke-home-tiles">'
           + favorites.map(place => navButton(place, place)).join('') + '</div></section><section><h3>' + esc(text('drives'))
           + '</h3><div class="rw-arke-home-drives">'
-          + (drive ? '<button type="button" class="rw-arke-drive" data-action="nav" data-path="windows"' + targetAttr('windows') + '>'
+          + (drive ? '<button type="button" class="rw-arke-drive" data-action="nav" data-path="driveC"' + targetAttr('driveC') + '>'
             + arkeIcon('thispc') + '<span>' + esc(fs.itemName(drive)) + (total ? '<meter min="0" max="' + total + '" value="' + used
               + '" aria-label="' + esc(space) + '"></meter>' : '') + '<small>' + esc(space) + '</small></span></button>' : '')
           + '<div class="rw-arke-drive rw-arke-drive-absent">' + arkeIcon('thispc') + '<span>' + esc(text('optical')) + '<small>'
@@ -537,7 +564,7 @@
     function editAddress() {
       addressForm.hidden = false;
       root.querySelector('.rw-arke-address').hidden = true;
-      addressField.value = displayAddress(path);
+      addressField.value = virtualAddress(path) || displayAddress(path);
       addressField.setCustomValidity('');
       addressField.focus();
       addressField.select();
@@ -711,10 +738,19 @@
       const normalize = (value) => value.trim().replace(/\s*[\\/]\s*/g, '/').replace(/\/$/, '').toLocaleLowerCase();
       const value = normalize(addressField.value);
       const paths = Object.keys(st.fs).filter(fs.has);
+      // Favorites previously displayed paths under Home / Administrator.
+      const favorite = location => {
+        const chain = getPathParts(location);
+        const index = chain.indexOf('profile');
+        return index < 0 ? '' : ['home', ...chain.slice(index)].map(fs.name).join(' / ');
+      };
       const exact = value && paths.find(location => value === normalize(displayAddress(location))
-        || value === normalize(location) || value === normalize(virtualAddress(location)));
+        || value === normalize(location) || value === normalize(virtualAddress(location))
+        || value === normalize(favorite(location)));
       const named = paths.filter(location => value === normalize(fs.name(location)));
-      const next = exact || (value === 'c:' ? 'windows' : named.length === 1 ? named[0] : null);
+      const sourceAlias = value === 'source/arke'
+        || value === normalize([fs.name('home'), fs.name('thispc'), 'source/Arke'].join('/'));
+      const next = exact || (sourceAlias ? 'source' : value === 'c:' ? 'driveC' : named.length === 1 ? named[0] : null);
       if (next) navigate(next);
       else { addressField.setCustomValidity(text('badAddress')); addressField.reportValidity(); }
     });

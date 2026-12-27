@@ -330,15 +330,15 @@
     }
     // Only catalog paths are materialised. No OS file, directory or handle
     // is accessed by these entries.
-    function showVirtualLocation(id) {
-      const target=window.SV09Properties.target(id);
+    function fileLocation(id) {
+      const target=window.SV09Properties?.target?.(id);
       if(!target){
         const path='Programs';
         const rows=state.arke.fs[path] ||= [];
-        for(const key of new Set([...START_APPS,id]))if(!rows.some(i=>i.svAppId===key)){
-          rows.push({id:'sv_program_'+key,name:svName(key),typeKey:'lnk',fixed:true,svAppId:key,icon:'app',size:'1 KB',meta:svPrograms[key]?.[3]||svName(key)});
+        if(!rows.some(item=>item.svAppId===id)){
+          rows.push({id:'sv_program_'+id,name:svName(id),typeKey:'lnk',fixed:true,svAppId:id,icon:'app',size:'1 KB',meta:svPrograms[id]?.[3]||svName(id)});
         }
-        return openApp('arke',{path,fileId:'sv_program_'+id});
+        return {path,fileId:'sv_program_'+id};
       }
       const parts=target.split('\\').slice(2);
       const file=parts.pop();
@@ -357,7 +357,10 @@
         files.list(path).push(entry);
       }
       Object.assign(entry,{svAppId:id,fixed:true,meta:target});
-      return openApp('arke',{path,fileId:entry.id});
+      return {path,fileId:entry.id};
+    }
+    function showVirtualLocation(id) {
+      return openApp('arke', fileLocation(id));
     }
     function svAction(id,action){
       if(id==='thispc'&&action==='properties')return openApp('settings',{section:'system'});
@@ -528,37 +531,33 @@
     root.setAttribute('aria-label', 'RustWindows11 Web OS');
     hostContainer.appendChild(root);
 
-    root.addEventListener('rw-arke-location', e => {
-      const win=e.target.closest('.rw-win');
-      if (!win) return;
+    function syncDocumentTitle(event, value) {
+      const frame = event.target.closest('.rw-win');
+      const model = frame && windows.find(item => item.id === frame.dataset.winId);
+      if (!model) return;
       notifyTasks();
-      const title=e.detail.name + ' - Arke';
-      win.querySelector('.rw-win-name').textContent=title;
-      win.setAttribute('aria-label',title);
-      const task=root.querySelector('[data-tb-app="arke"]');
-      if (task?.querySelector('.rw-tb-app-txt')) {
-        task.querySelector('.rw-tb-app-txt').textContent=title;
-        task.title=title; task.setAttribute('aria-label',title);
-      }
-    });
-
-    root.addEventListener('rw-paint-document',e=>{
-      const win=e.target.closest('.rw-win');
-      if(!win)return;
-      notifyTasks();
-      const title=e.detail.title;
-      win.setAttribute('aria-label',title);
-      win.querySelector('.rw-win-name').textContent=title;
-      const task=root.querySelector('[data-tb-app="arch"]');
-      if(!task)return;
-      task.title=title;
-      task.setAttribute('aria-label',title);
-      const label=task.querySelector('.rw-tb-app-txt');
-      if(label)label.textContent=title;
-    });
+      // File and drawing titles change without a full desktop render.
+      // Keep the same session marker as the switcher and the task list.
+      const title = formatAppTitle(model, value);
+      frame.querySelector('.rw-win-name').textContent = title;
+      frame.setAttribute('aria-label', title);
+      if (taskbarWindow(model.appId) !== model) return;
+      const task = root.querySelector('[data-tb-app="' + model.appId + '"]');
+      if (!task) return;
+      task.title = title;
+      task.setAttribute('aria-label', title);
+      const text = task.querySelector('.rw-tb-app-txt');
+      if (text) text.textContent = title;
+    }
+    root.addEventListener('rw-arke-location', event =>
+      syncDocumentTitle(event, event.detail.name + ' - Arke'));
+    root.addEventListener('rw-paint-document', event =>
+      syncDocumentTitle(event, event.detail.title));
 
     function getAppTitle(win) {
-      const title=appTitle(win);
+      return formatAppTitle(win, appTitle(win));
+    }
+    function formatAppTitle(win, title) {
       return win.svOptions?.elevated ? svText('管理员','Administrator','관리자')+' · '+title : title;
     }
     function appTitle(win) {
@@ -2418,6 +2417,7 @@
     }
 
     function launchFromBar(id) {
+      if (id === 'arke') return openApp(id, { path: 'home' });
       return openApp(id, id === 'arch' ? { subtab: 'arch' } : {});
     }
 
@@ -2635,7 +2635,7 @@
       } else if (control === 'files') {
         const places = [
           launch('arke',svText('打开主页 / 此电脑','Open Home / This PC','홈 / 내 PC 열기'),{path:'home'}),
-          launch('arke',svText('打开本地磁盘 (C:)','Open Local Disk (C:)','로컬 디스크 (C:) 열기'),{path:'windows'}),
+          launch('arke',svText('打开本地磁盘 (C:)','Open Local Disk (C:)','로컬 디스크 (C:) 열기'),{path:'driveC'}),
           launch('arke',svText('打开用户文件夹','Open user folder','사용자 폴더 열기'),{path:'profile'}),
           launch('arke',svText('打开回收站','Open Recycle Bin','휴지통 열기'),{path:'recycle'})
         ];
@@ -2913,7 +2913,7 @@
           closeBarPopup();
           hideOverview();
           hideTaskPreview();
-          if (action === 'files') openApp('arke');
+          if (action === 'files') launchFromBar('arke');
           else if (action === 'desktop') toggleDesktop();
           else if (action === 'start') {
             const opening = !startOpen;
@@ -3368,6 +3368,22 @@
     const START_FREQUENT = ['arke', 'argus', 'notepad', 'powershell', 'cmd', 'events', 'paint', 'snip'];
     const START_PLACES = ['thispc', 'network', 'settings', 'control', 'features', 'devices', 'devmgr', 'registry', 'run'];
     const START_APPS = catalog.ids;
+    // List all recorded launchers from the first visit. Known native targets
+    // are already navigable even before using “Open file location”.
+    function syncProgramFiles() {
+      const shortcuts = state.arke.fs.Programs;
+      for (const id of START_APPS) {
+        let item = shortcuts.find(row => row.svAppId === id);
+        if (!item) {
+          item = {id:'sv_program_'+id,typeKey:'lnk',fixed:true,svAppId:id,icon:'app',size:'1 KB'};
+          shortcuts.push(item);
+        }
+        item.name = svName(id);
+        item.meta = svPrograms[id]?.[3] || item.name;
+        if (window.SV09Properties?.target?.(id)) fileLocation(id);
+      }
+    }
+    syncProgramFiles();
     const pinnableIds=new Set([...START_APPS, ...START_FREQUENT, 'terminal','arch','footage','features','devices','devmgr']);
     const START_EXECUTABLES = new Set([...START_APPS.filter(id=>!catalog.packaged(id)), 'notepad','features','devmgr']);
     const START_ALIASES = {
@@ -4646,6 +4662,7 @@
         hadFocus: document.activeElement === input
       }));
       locale = i18n.resolveLocale(nextLoc);
+      syncProgramFiles();
       windows.forEach((w) => { w.needsRender = true; });
       renderBezel();
       renderDesktopIcons();

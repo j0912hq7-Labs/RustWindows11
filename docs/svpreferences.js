@@ -314,7 +314,7 @@
     focusTarget?.focus({ preventScroll: true });
 
     const launchers = {
-      drive: ['arke', { path: 'windows' }], storage: ['devmgr', { deviceId: 'storage' }],
+      drive: ['arke', { path: 'driveC' }], storage: ['devmgr', { deviceId: 'storage' }],
       adapters: ['devmgr', { deviceId: 'network' }], files: ['arke', { path: 'desktop' }],
       'network-folder': ['arke', { path: 'network' }],
       ...Object.fromEntries(['devices', 'events', 'argus', 'systeminfo', 'gamebar', 'magnifier', 'narrator', 'osk', 'features'].map(id => [id, [id]]))

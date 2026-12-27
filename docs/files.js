@@ -5,7 +5,7 @@
   const shelf = 'shelf';
   const places = ['desktop', 'downloads', 'documents', 'pictures', 'music', 'videos'];
   const virtual = new Set(['home', 'profile', 'thispc', 'network']);
-  const parents = { windows: 'thispc', source: 'thispc', thispc: 'home', profile: 'home', recycle: 'home', shelf: 'home', network: 'home' };
+  const parents = { driveC: 'thispc', windows: 'thispc', source: 'thispc', thispc: 'home', profile: 'home', recycle: 'home', shelf: 'home', network: 'home' };
   const keys = ['home', 'profile', 'thispc', ...places, 'shelf', 'recycle', 'network', 'folder', 'invalid', 'blocked', 'moved', 'copied', 'trashed', 'restored', 'imported', 'created'];
   const labels = {
     zh: ['主页','Administrator','此电脑','桌面','下载','文档','图片','音乐','视频','暂存架','回收站','网络','新建文件夹','文件名无效或已存在','无法放到这个位置','已移动','已复制','已移至回收站','已还原','已加入文件信息','已新建文件夹'],
@@ -41,7 +41,7 @@
     };
     const parent = (path) => owner(path)?.parent || (path === 'home' || !has(path) ? null : parents[path] || 'profile');
     const name = (path) => has(path) ? words()[path] || owner(path)?.item.name
-      || ({ windows: 'C:\\Windows', source: 'source\\Arke' })[path] || path : '';
+      || ({ driveC: 'C:', windows: 'C:\\Windows', source: 'source\\Arke' })[path] || path : '';
     const itemName = (item) => item.labelKey ? words()[item.labelKey] : item.name;
     const pathOf = (item) => item.path || item.targetPath || null;
     const ancestors = (path) => {
@@ -67,6 +67,8 @@
     for (const path of [...places, shelf, 'network']) if (!has(path)) fs[path] = [];
     fs.home = ['profile', 'thispc', shelf, 'network', 'recycle'].map(link);
     fs.profile = places.map(link);
+    if (has('Contacts')) fs.profile.push(entry('place_Contacts', 'Contacts', 'folder', 'folder',
+      { path: 'Contacts', fixed: true, svSystem: true }));
     for (const item of fs.thispc) {
       if (item.targetPath) {
         item.path = item.targetPath;

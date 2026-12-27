@@ -257,24 +257,28 @@
 
   function folderOwner(api, path) {
     for (const [parent, entries] of Object.entries(api.state.arke?.fs ?? {})) {
-      const item = entries.find((entry) => !entry.fixed && entry.path === path);
+      const item = entries.find((entry) => entry.path === path && (!entry.fixed || entry.svSystem));
       if (item) return { parent, item };
     }
     return null;
   }
 
   function parentPath(api, path) {
+    if (path === 'driveC') return path;
     if (path === 'system32') return 'windows';
     return api.files?.parent?.(path) ?? folderOwner(api, path)?.parent
       ?? (['profile', 'home'].includes(path) ? path : 'profile');
   }
 
   function virtualPath(api, path, seen = new Set()) {
+    if (path === 'driveC') return winPath('C:', '');
+    if (path === 'windows_System32') return standardPath.system32;
+    if (path === 'thispc' && hasPath(api, 'driveC')) return api.files?.name?.(path) || 'This PC';
     if (Object.hasOwn(standardPath, path)) return standardPath[path];
     if (seen.has(path)) return homePath;
     seen.add(path);
     const owner = folderOwner(api, path);
-    const name = api.files?.name?.(path) || owner?.item.name || path;
+    const name = owner?.item.name || api.files?.name?.(path) || path;
     const parent = api.files?.parent?.(path) ?? owner?.parent;
     return winPath((parent ? virtualPath(api, parent, seen) : homePath).replace(/[\\]+$/, ''), name);
   }
@@ -300,24 +304,34 @@
 
   function resolvePath(api, current, input) {
     const name = trimQuotes(input).replace(/^%userprofile%(?=[\\/]|$)/i, homePath)
-      .replaceAll('/', backslash).replace(/[\\]+$/, '');
-    const key = name.toLowerCase();
-    if (/^[a-z]:/i.test(name)) {
+      .replaceAll('/', backslash);
+    if (name.startsWith(backslash + backslash)) return null;
+    const drive = hasPath(api, 'driveC') ? 'driveC' : null;
+    if (drive && /^(?:c:(?:\\|$)|\\)/i.test(name)) {
+      const offset = name.startsWith(backslash) ? 1 : 2;
+      return walkFolders(api, drive, name.slice(offset).split(backslash));
+    }
+    const path = name.replace(/[\\]+$/, '');
+    const key = path.toLowerCase();
+    if (/^[a-z]:/i.test(path)) {
+      if (drive) return null;
       const roots = Object.keys(standardPath).filter((id) => id === 'system32' || hasPath(api, id));
       roots.sort((a, b) => standardPath[b].length - standardPath[a].length);
       for (const id of roots) {
         const prefix = standardPath[id].replace(/[\\]+$/, '');
         if (key === prefix.toLowerCase()) return id;
         if (key.startsWith(prefix.toLowerCase() + backslash)) {
-          const folder = walkFolders(api, id, name.slice(prefix.length + 1).split(backslash));
+          const folder = walkFolders(api, id, path.slice(prefix.length + 1).split(backslash));
           if (folder) return folder;
         }
       }
       return null;
     }
-    const components = name.split(backslash);
+    const components = path.split(backslash);
     if (components[0] === '~') return walkFolders(api, 'profile', components.slice(1));
-    return walkFolders(api, current, components) ?? (hasPath(api, name) ? name : hasPath(api, key) ? key : null);
+    const folder = walkFolders(api, current, components);
+    if (folder || drive) return folder;
+    return hasPath(api, path) ? path : hasPath(api, key) ? key : null;
   }
 
   function requestedDirectory(api, current) {
@@ -332,7 +346,8 @@
 
   function shellSession(api, profile, launchId) {
     const useProfile = !system32Launches.has(launchId) && hasPath(api, 'profile');
-    const path = useProfile ? 'profile' : system32Launches.has(launchId) || profile === 'cmd' ? 'system32' : 'desktop';
+    const system32 = hasPath(api, 'windows_System32') ? 'windows_System32' : 'system32';
+    const path = useProfile ? 'profile' : system32Launches.has(launchId) || profile === 'cmd' ? system32 : 'desktop';
     return { profile, path, rows: [], history: [], draft: '',
       recall: null, welcome: true };
   }
@@ -1524,7 +1539,10 @@
       frame?.classList.add('svdc-winget-window');
       focus = plainConsole(id, host, api, t, model);
       if (api.root) Promise.resolve().then(() => {
-        if (!signal.aborted && api.open('wtappx', { wingetHelp: true })) api.close();
+        if (signal.aborted) return;
+        const launch = { wingetHelp: true };
+        if (api.options?.elevated) launch.elevated = true;
+        if (api.open('wtappx', launch)) api.close();
       });
     } else {
       ({ head, focus } = tabbedConsole(id, host, frame, api, t, model, signal));
