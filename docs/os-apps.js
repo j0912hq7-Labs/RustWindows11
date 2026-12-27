@@ -107,10 +107,13 @@
         tab: 'arch',
         selectedLayer: 'arke',
         paint: {
-          brush: 'titanium',
+          tool: 'brush',
+          color: '#1a191b',
           size: 6,
           strokes: [],
-          snapshot: null
+          picture: null,
+          redo: [],
+          zoom: 100
         }
       },
       quick: {
@@ -305,6 +308,7 @@
       if (!item) return;
       const next = fs.pathOf(item);
       if (fs.has(next)) { navigate(next); return; }
+      if (isPaintImage(item) && api.openPaint) { api.openPaint(item); return; }
       st.arkeSettingsOpen = false;
       st.inspectorOpen = true;
       updateSelection();
@@ -1311,6 +1315,7 @@
      5. SV09 Architecture & Paint (画图)
      ------------------------------------------------------------- */
   function renderArch(container, api) {
+    if (api.state.arch.tab === 'paint') return renderPaint(container, api);
     const t = api.t().apps.arch;
     const st = api.state.arch;
     const activeLayer = t.layers.find((l) => l.id === st.selectedLayer) || t.layers[0];
@@ -1322,7 +1327,6 @@
           <button type="button" class="rw-argus-tab ${st.tab === 'paint' ? 'is-active' : ''}" data-action="subtab" data-tab="paint">${esc(t.tabPaint)}</button>
         </div>
 
-        ${st.tab === 'arch' ? `
           <div class="rw-arch-view">
             <h3>${esc(t.archHeading)}</h3>
             <div class="rw-stack">
@@ -1341,35 +1345,6 @@
               <p>${esc(activeLayer.desc)}</p>
             </div>
           </div>
-        ` : `
-          <div class="rw-paint-view">
-            <div class="rw-paint-toolbar">
-              <div class="rw-paint-brushes">
-                <button type="button" class="rw-brush-btn ${st.paint.brush === 'venom' ? 'is-active' : ''}" data-action="brush" data-brush="venom">
-                  <span class="rw-brush-dot is-venom"></span>${esc(t.paint.brushes.venom)}
-                </button>
-                <button type="button" class="rw-brush-btn ${st.paint.brush === 'titanium' ? 'is-active' : ''}" data-action="brush" data-brush="titanium">
-                  <span class="rw-brush-dot is-titanium"></span>${esc(t.paint.brushes.titanium)}
-                </button>
-                <button type="button" class="rw-brush-btn ${st.paint.brush === 'ember' ? 'is-active' : ''}" data-action="brush" data-brush="ember">
-                  <span class="rw-brush-dot is-ember"></span>${esc(t.paint.brushes.ember)}
-                </button>
-              </div>
-              <div class="rw-paint-actions">
-                <label class="rw-paint-size">
-                  <span>${esc(t.paint.sizeLabel)}</span>
-                  <input type="range" min="2" max="24" value="${st.paint.size}" data-role="brush-size" />
-                </label>
-                <button type="button" class="rw-btn-sm" data-action="undo">${esc(t.paint.undo)}</button>
-                <button type="button" class="rw-btn-sm" data-action="clear">${esc(t.paint.clear)}</button>
-              </div>
-            </div>
-            <div class="rw-paint-stage">
-              <canvas class="rw-paint-canvas" width="900" height="480" style="touch-action: none;"></canvas>
-            </div>
-            <div class="rw-paint-hint rw-muted">${esc(t.paint.hint)}</div>
-          </div>
-        `}
       </div>
     `;
 
@@ -1384,125 +1359,306 @@
       } else if (action === 'layer') {
         st.selectedLayer = btn.dataset.id;
         renderArch(container, api);
-      } else if (action === 'brush') {
-        st.paint.brush = btn.dataset.brush;
-        renderArch(container, api);
-      } else if (action === 'undo') {
-        if (st.paint.strokes.length) {
-          st.paint.strokes.pop();
-          repaintCanvas(container.querySelector('.rw-paint-canvas'), st.paint);
-        }
-      } else if (action === 'clear') {
-        st.paint.strokes = [];
-        repaintCanvas(container.querySelector('.rw-paint-canvas'), st.paint);
       }
     };
-
-    const sizeInp = container.querySelector('[data-role="brush-size"]');
-    if (sizeInp) {
-      sizeInp.oninput = (e) => {
-        st.paint.size = Number(e.target.value);
-      };
-    }
-
-    if (st.tab === 'paint') {
-      const canvas = container.querySelector('.rw-paint-canvas');
-      if (canvas) {
-        bindPaintCanvas(canvas, st.paint);
-        repaintCanvas(canvas, st.paint);
-      }
-    }
   }
 
-  function paintStyleForBrush(brush) {
-    if (brush === 'venom') return { color: '#080b10', shadow: '#b1a4ff', blur: 8 };
-    if (brush === 'ember') return { color: '#d6b279', shadow: '#edc48f', blur: 10 };
-    return { color: '#e1e5ef', shadow: '#b1a4ff', blur: 6 };
+  /* Paint, using the image shown in the SV09 recording as a read-only backdrop. */
+  const PAINT_COPY = {
+    zh: {
+      title: '画图', untitled: '无标题', file: '文件', home: '主页', view: '查看', tools: '工具',
+      width: '粗细', colors: '颜色', pencil: '铅笔', brush: '画笔', eraser: '橡皮擦',
+      undo: '撤销', redo: '重做', clear: '清空标注', blank: '新建画布', sample: '打开日落实录',
+      zoom: '缩放', original: '适合窗口', canvas: '标注画布', capture: '实录缩略图', captureRegion: '实录可见区域', arch: '系统组件'
+    },
+    en: {
+      title: 'Paint', untitled: 'Untitled', file: 'File', home: 'Home', view: 'View', tools: 'Tools',
+      width: 'Size', colors: 'Colors', pencil: 'Pencil', brush: 'Brush', eraser: 'Eraser',
+      undo: 'Undo', redo: 'Redo', clear: 'Clear marks', blank: 'New canvas', sample: 'Open sunset capture',
+      zoom: 'Zoom', original: 'Fit to window', canvas: 'Annotation canvas', capture: 'Recording thumbnail', captureRegion: 'Visible area from recording', arch: 'System components'
+    },
+    ko: {
+      title: '그림판', untitled: '제목 없음', file: '파일', home: '홈', view: '보기', tools: '도구',
+      width: '크기', colors: '색', pencil: '연필', brush: '붓', eraser: '지우개',
+      undo: '실행 취소', redo: '다시 실행', clear: '표시 지우기', blank: '새 캔버스', sample: '일몰 캡처 열기',
+      zoom: '확대/축소', original: '창에 맞추기', canvas: '주석 캔버스', capture: '실록 썸네일', captureRegion: '실록에 보이는 영역', arch: '시스템 구성 요소'
+    }
+  };
+  const paintText = (locale = '') => PAINT_COPY[String(locale).slice(0, 2).toLowerCase()] || PAINT_COPY.en;
+  const paintColors = ['#1a191b', '#f5f5f5', '#6a6a74', '#c6c6cc', '#79449e', '#c79de0', '#df314f', '#eea1a8',
+    '#bb6134', '#ffb263', '#e8ae00', '#f9d35e', '#38499c', '#8ca2ed', '#1375bf', '#85c7ef'];
+  const paintIconPath = {
+    pencil: 'm4 20 3-1 13-13-3-3L4 16v4zm11-15 3 3',
+    brush: 'm10 12 8-9c2-2 5 1 3 3l-9 8m-2-2c-3-1-5 1-5 4 0 2-1 3-3 4 5 0 9 0 10-6z',
+    eraser: 'm4 13 8-9a2 2 0 0 1 3 0l5 4a2 2 0 0 1 0 3l-8 9H9zm4-4 8 7M12 20h9',
+    undo: 'm8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12', redo: 'm16 4 5 5-5 5m5-5H10a6 6 0 0 0 0 12',
+    clear: 'M4 7h16m-14 0 1 13h10l1-13M9 7V4h6v3', open: 'M3 6h7l2 3h9v11H3z',
+    menu: 'm6 9 6 6 6-6', minus: 'M6 12h12', plus: 'M6 12h12m-6-6v12'
+  };
+  const paintIcon = (key) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paintIconPath[key] + '"/></svg>';
+
+  function preparePaint(state, item) {
+    const paint = state.arch.paint;
+    if (item === undefined) return;
+    if (item && !isPaintImage(item)) return;
+    if ((!item && !paint.picture) || (item && paint.picture?.id === item.id)) return;
+    paint.picture = item ? { id: item.id, name: item.name, frame: [...item.frame] } : null;
+    paint.strokes = [];
+    paint.redo = [];
+    paint.zoom = 100;
   }
 
-  function repaintCanvas(canvas, paintState) {
-    if (!canvas) return;
+  function isPaintImage(item) {
+    return Array.isArray(item?.frame) && item.frame.length === 2 &&
+      item.frame.every((n, i) => Number.isInteger(n) && n >= 0 && n <= (i ? 1080 - 98 : 1920 - 158));
+  }
+
+  function getPaintTitle(state, locale) {
+    const labels = paintText(locale);
+    return (state.arch.paint.picture?.name || labels.untitled) + ' - ' + labels.title;
+  }
+
+  function renderPaint(container, api) {
+    const st = api.state.arch;
+    const paint = st.paint;
+    const locale = api.t().apps.arke.places.desktop === '桌面' ? 'zh'
+      : api.t().apps.arke.places.desktop === '바탕 화면' ? 'ko' : 'en';
+    const t = paintText(locale);
+    const picture = paint.picture;
+    const frame = picture?.frame;
+    // The sunset tile references this crop in the Arke recording. Copies keep the same frame.
+    const sunset = frame?.[0] === 1423 && frame?.[1] === 495;
+    const size = sunset ? 1152 : 800;
+    const height = sunset ? 518 : frame ? 496 : 450;
+    const zoom = (paint.zoom ||= 100);
+    const action = (id, icon, label) => '<button type="button" data-paint="' + id + '" title="' + esc(label)
+      + '" aria-label="' + esc(label) + '">' + (icon ? paintIcon(icon) : '') + '<span>' + esc(label) + '</span></button>';
+
+    container.onclick = null;
+    container.innerHTML = `
+      <div class="sv-paint">
+        <header class="sv-paint-tabs">
+          <button type="button" data-paint="file" class="sv-paint-file" aria-haspopup="true" aria-expanded="false">${esc(t.file)}</button>
+          <button type="button" data-paint="home" aria-pressed="true">${esc(t.home)}</button>
+          <button type="button" data-paint="view" aria-pressed="false">${esc(t.view)}</button>
+          <span class="sv-paint-quick">${action('undo', 'undo', t.undo)}${action('redo', 'redo', t.redo)}</span>
+        </header>
+        <div class="sv-paint-file-menu" hidden>
+          ${action('blank', null, t.blank)}
+          ${action('sample', 'open', t.sample)}
+          ${action('arch', null, t.arch)}
+        </div>
+        <div class="sv-paint-ribbon">
+          <section class="sv-paint-group">
+            <div class="sv-paint-tool-row">
+              ${['pencil','brush','eraser'].map(tool => `<button type="button" data-tool="${tool}" title="${esc(t[tool])}" aria-label="${esc(t[tool])}" aria-pressed="${paint.tool === tool}">${paintIcon(tool)}</button>`).join('')}
+            </div>
+            <span>${esc(t.tools)}</span>
+          </section>
+          <section class="sv-paint-group">
+            <div class="sv-paint-tool-row">
+              <input type="range" class="sv-paint-size" aria-label="${esc(t.width)}" min="1" max="40" value="${paint.size}">
+              <output class="sv-paint-px">${paint.size} px</output>
+            </div>
+            <span>${esc(t.width)}</span>
+          </section>
+          <section class="sv-paint-group sv-paint-colors">
+            <div class="sv-paint-swatches">
+              <span class="sv-paint-current" aria-hidden="true"></span>
+              ${paintColors.map((color, i) => `<button type="button" data-color="${i}" aria-label="${color}" title="${color}" style="--swatch:${color}" aria-pressed="${paint.color === color}"></button>`).join('')}
+            </div>
+            <span>${esc(t.colors)}</span>
+          </section>
+          <section class="sv-paint-group sv-paint-clear">${action('clear','clear',t.clear)}</section>
+        </div>
+        <div class="sv-paint-ribbon sv-paint-view" hidden>
+          <section class="sv-paint-group">${action('fit',null,t.original)}</section>
+          <section class="sv-paint-group">${action('less','minus',t.zoom + ' −')}</section>
+          <section class="sv-paint-group">${action('more','plus',t.zoom + ' +')}</section>
+        </div>
+        <div class="sv-paint-well">
+          <div class="sv-paint-sheet" style="--paint-zoom:${zoom}%;--paint-scale:${zoom / 100};--paint-ratio:${size}/${height}">
+            ${frame ? `<svg class="sv-paint-picture" aria-hidden="true" viewBox="${frame.join(' ')} 158 98"><image href="assets/pictures.webp" width="1920" height="1080"/></svg>` : ''}
+            ${sunset ? '<img class="sv-paint-picture sv-paint-capture" src="assets/sunset.webp?v=sv09sunset1" alt="" draggable="false">' : ''}
+            <canvas width="${size}" height="${height}" aria-label="${esc(t.canvas)}"></canvas>
+          </div>
+        </div>
+        <footer class="sv-paint-footer">
+          <span class="sv-paint-document-note">${frame ? esc(sunset ? t.captureRegion : t.capture) + ' · ' + esc(paint.picture.name) : esc(t.untitled)}</span>
+          <label><output class="sv-paint-zoom-value">${zoom}%</output><input type="range" aria-label="${esc(t.zoom)}" min="25" max="175" step="5" value="${zoom}"></label>
+        </footer>
+      </div>`;
+
+    const root = container.querySelector('.sv-paint');
+    const canvas = root.querySelector('canvas');
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.fillStyle = '#0c0f15';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Subtle blueprint grid
-    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-    ctx.lineWidth = 1;
-    for (let x = 30; x < canvas.width; x += 30) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, canvas.height);
-      ctx.stroke();
+    const redo = (paint.redo ||= []);
+    const fileMenu = root.querySelector('.sv-paint-file-menu');
+    const sheet = root.querySelector('.sv-paint-sheet');
+    const zoomInput = root.querySelector('.sv-paint-footer input');
+    const largeCapture = root.querySelector('.sv-paint-capture');
+    if (largeCapture) {
+      const useThumbnail = () => {
+        largeCapture.hidden = true;
+        root.querySelector('.sv-paint-document-note').textContent = t.capture + ' · ' + picture.name;
+      };
+      largeCapture.addEventListener('error', useThumbnail, { once: true });
+      if (largeCapture.complete && !largeCapture.naturalWidth) useThumbnail();
     }
-    for (let y = 30; y < canvas.height; y += 30) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(canvas.width, y);
-      ctx.stroke();
-    }
+    let stroke = null;
+    let pointerId = null;
 
-    for (const stroke of paintState.strokes) {
-      if (!stroke.points.length) continue;
-      const st = paintStyleForBrush(stroke.brush);
-      ctx.save();
+    function setMenu(open) {
+      fileMenu.hidden = !open;
+      root.querySelector('[data-paint="file"]').setAttribute('aria-expanded', String(open));
+    }
+    function controls() {
+      root.querySelector('[data-paint="undo"]').disabled = paint.strokes.length === 0;
+      root.querySelector('[data-paint="redo"]').disabled = redo.length === 0;
+      root.querySelector('[data-paint="clear"]').disabled = paint.strokes.length === 0;
+      root.querySelector('.sv-paint-current').style.setProperty('--swatch', paint.color);
+    }
+    function segment(mark, first, last) {
+      if (!ctx) return;
+      ctx.globalCompositeOperation = mark.tool === 'eraser' ? 'destination-out' : 'source-over';
+      ctx.strokeStyle = mark.color;
+      ctx.fillStyle = mark.color;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = stroke.size;
-      ctx.strokeStyle = st.color;
-      ctx.shadowColor = st.shadow;
-      ctx.shadowBlur = st.blur;
+      ctx.lineWidth = mark.width;
       ctx.beginPath();
-      stroke.points.forEach(([x, y], i) => {
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      if (stroke.points.length === 1) {
-        const [x, y] = stroke.points[0];
-        ctx.lineTo(x + 0.5, y + 0.5);
+      if (!last) {
+        ctx.arc(first[0], first[1], mark.width / 2, 0, 2 * Math.PI);
+        ctx.fill();
+      } else {
+        ctx.moveTo(...first);
+        ctx.lineTo(...last);
+        ctx.stroke();
       }
-      ctx.stroke();
-      ctx.restore();
     }
+    function repaint() {
+      if (ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const mark of paint.strokes) {
+          if (!mark.points.length) continue;
+          segment(mark, mark.points[0]);
+          for (let i = 1; i < mark.points.length; i++) segment(mark, mark.points[i - 1], mark.points[i]);
+        }
+      }
+      controls();
+    }
+    function setZoom(value) {
+      paint.zoom = Math.max(25, Math.min(175, Number(value) || 100));
+      sheet.style.setProperty('--paint-zoom', paint.zoom + '%');
+      sheet.style.setProperty('--paint-scale', String(paint.zoom / 100));
+      root.querySelector('.sv-paint-zoom-value').textContent = paint.zoom + '%';
+      zoomInput.value = paint.zoom;
+    }
+    function setTab(view) {
+      root.querySelector('.sv-paint-ribbon:not(.sv-paint-view)').hidden = view;
+      root.querySelector('.sv-paint-view').hidden = !view;
+      root.querySelector('[data-paint="view"]').setAttribute('aria-pressed', String(view));
+      root.querySelector('[data-paint="home"]').setAttribute('aria-pressed', String(!view));
+    }
+    function undo() {
+      if (stroke || !paint.strokes.length) return;
+      redo.push(paint.strokes.pop());
+      repaint();
+    }
+    function redoMark() {
+      if (stroke || !redo.length) return;
+      paint.strokes.push(redo.pop());
+      repaint();
+    }
+    function open(item) {
+      preparePaint(api.state, item);
+      renderPaint(container, api);
+      container.querySelector('.sv-paint-file').focus();
+    }
+    root.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      const key = button?.dataset.paint;
+      if (!button) return;
+      if (key === 'file') { setMenu(fileMenu.hidden); return; }
+      setMenu(false);
+      if (button.dataset.tool) {
+        paint.tool = button.dataset.tool;
+        root.querySelectorAll('[data-tool]').forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
+      } else if (button.dataset.color !== undefined) {
+        paint.color = paintColors[Number(button.dataset.color)];
+        root.querySelectorAll('[data-color]').forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
+        controls();
+      } else if (key === 'undo') undo();
+      else if (key === 'redo') redoMark();
+      else if (key === 'clear' && !stroke) { paint.strokes.length = redo.length = 0; repaint(); }
+      else if (key === 'blank') { paint.strokes.length = redo.length = 0; open(null); }
+      else if (key === 'sample') {
+        const item = api.files?.get('sample_frame_5');
+        if (item) open(item);
+      } else if (key === 'arch') { st.tab = 'arch'; renderArch(container, api); }
+      else if (key === 'home' || key === 'view') setTab(key === 'view');
+      else if (key === 'fit') setZoom(100);
+      else if (key === 'less' || key === 'more') setZoom(paint.zoom + (key === 'more' ? 10 : -10));
+    });
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !fileMenu.hidden) {
+        event.stopPropagation();
+        setMenu(false);
+        root.querySelector('[data-paint="file"]').focus();
+      }
+      if (event.ctrlKey || event.metaKey) {
+        const key = event.key.toLowerCase();
+        if (key !== 'z' && key !== 'y') return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (key === 'y' || event.shiftKey) redoMark(); else undo();
+      }
+    });
+    root.querySelector('.sv-paint-size').addEventListener('input', (event) => {
+      paint.size = Number(event.target.value);
+      root.querySelector('.sv-paint-px').textContent = paint.size + ' px';
+    });
+    zoomInput.addEventListener('input', () => setZoom(zoomInput.value));
+
+    const point = (event) => {
+      const box = canvas.getBoundingClientRect();
+      return [Math.min(size, Math.max(0, (event.clientX - box.left) * size / (box.width || 1))),
+        Math.min(height, Math.max(0, (event.clientY - box.top) * height / (box.height || 1)))];
+    };
+    canvas.addEventListener('pointerdown', (event) => {
+      if (pointerId !== null || event.button !== 0) return;
+      event.preventDefault();
+      setMenu(false);
+      pointerId = event.pointerId;
+      canvas.setPointerCapture(pointerId);
+      const first = point(event);
+      const width = paint.tool === 'pencil' ? Math.max(1, paint.size * .42) : paint.size;
+      stroke = { tool: paint.tool, color: paint.color, width, points: [first] };
+      paint.strokes.push(stroke);
+      redo.length = 0;
+      segment(stroke, first);
+      controls();
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (!stroke || pointerId !== event.pointerId) return;
+      const next = point(event);
+      const previous = stroke.points[stroke.points.length - 1];
+      if (Math.hypot(next[0] - previous[0], next[1] - previous[1]) < .35) return;
+      stroke.points.push(next);
+      segment(stroke, previous, next);
+    });
+    const end = (event) => {
+      if (pointerId === event.pointerId) { stroke = null; pointerId = null; }
+    };
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(event, end);
+
+    repaint();
+    container.dispatchEvent(new CustomEvent('rw-paint-document', {
+      bubbles: true,
+      detail: { name: paint.picture?.name || t.untitled, title: getPaintTitle(api.state, locale) }
+    }));
   }
 
-  function bindPaintCanvas(canvas, paintState) {
-    let activeStroke = null;
-    const toCanvasCoords = (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / Math.max(1, rect.width);
-      const scaleY = canvas.height / Math.max(1, rect.height);
-      return [
-        Math.max(0, Math.min(canvas.width, (e.clientX - rect.left) * scaleX)),
-        Math.max(0, Math.min(canvas.height, (e.clientY - rect.top) * scaleY))
-      ];
-    };
-
-    canvas.onpointerdown = (e) => {
-      e.preventDefault();
-      try { canvas.setPointerCapture(e.pointerId); } catch {}
-      activeStroke = {
-        brush: paintState.brush,
-        size: paintState.size,
-        points: [toCanvasCoords(e)]
-      };
-      paintState.strokes.push(activeStroke);
-      if (paintState.strokes.length > 60) paintState.strokes.shift();
-      repaintCanvas(canvas, paintState);
-    };
-
-    canvas.onpointermove = (e) => {
-      if (!activeStroke) return;
-      e.preventDefault();
-      activeStroke.points.push(toCanvasCoords(e));
-      repaintCanvas(canvas, paintState);
-    };
-
-    const endStroke = () => { activeStroke = null; };
-    canvas.onpointerup = endStroke;
-    canvas.onpointercancel = endStroke;
-  }
 
   /* -------------------------------------------------------------
      6. Real Footage Player (Verified VM Captures & Telemetry)
@@ -1573,6 +1729,8 @@
 
   window.RustWinApps = {
     createInitialState,
+    preparePaint,
+    getPaintTitle,
     renderApp(appId, container, api) {
       if (appId === 'arke') return renderArke(container, api);
       if (appId === 'argus') return renderArgus(container, api);

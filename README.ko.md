@@ -1,14 +1,14 @@
-<p align="right"><a href="README.md">中文</a> &nbsp;·&nbsp; <a href="README.en.md">English</a> &nbsp;·&nbsp; <b>한국어</b></p>
-
-<a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/alloy.png"><img width="100%" src="docs/readme/alloy.webp" alt="RustWindows11 · Windows 11 IoT Enterprise · 29716.1001 · Arke + Argus"></picture></a>
-
-<h1 align="center">Rust로 다시 쓴 Windows 데스크톱</h1>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-ko-dark.svg"><img src="docs/readme/intro-ko-light.svg" width="740" alt="Rust로 다시 쓴 Windows 데스크톱"></picture></p>
 
 <p align="center">RustWindows11은 Windows Server 미리 보기 빌드를 Windows 클라이언트로 바꾼 프로젝트입니다. Arke는 바탕 화면, 작업 표시줄, 시작 메뉴와 파일 관리자를 맡고, Argus는 작업 관리자를 맡습니다. 커널, 드라이버, Win32, 시스템 설정은 Windows 구성 요소를 사용합니다.</p>
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><b>SV09 웹 데스크톱 열기 ↗</b></a> &nbsp;·&nbsp; <a href="#install"><b>SV09 ISO 다운로드</b></a> &nbsp;·&nbsp; <a href="#build"><b>소스 받기</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-launch-ko-dark.svg"><img src="docs/readme/intro-launch-ko-light.svg" width="146" alt="웹 데스크톱 열기"></picture></a> &nbsp; <a href="#install"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-secondary-ko-dark.svg"><img src="docs/readme/intro-secondary-ko-light.svg" width="146" alt="SV09 ISO 다운로드"></picture></a></p>
 
-<p align="center"><a href="#web">데스크톱 조작법</a> &nbsp;·&nbsp; <a href="#architecture">시스템 구성</a> &nbsp;·&nbsp; <a href="#footage">실제 화면</a> &nbsp;·&nbsp; <a href="CHANGES.ko.md">변경 내용</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html">프로젝트 홈페이지</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/ko.html">제작자의 다른 프로젝트</a></p>
+<p align="center"><a href="README.md">中文</a> &nbsp;·&nbsp; <a href="README.en.md">English</a> &nbsp;·&nbsp; <b>한국어</b></p>
+
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><img src="docs/readme/sv09-ripple.webp" width="740" alt="RustWindows11 SV09의 은색 액체 금속 이미지"></a></p>
+
+<p align="center"><a href="#build"><b>소스 받기</b></a> &nbsp;·&nbsp; <a href="#web">데스크톱 조작법</a> &nbsp;·&nbsp; <a href="#architecture">시스템 구성</a> &nbsp;·&nbsp; <a href="#footage">실제 화면</a> &nbsp;·&nbsp; <a href="CHANGES.ko.md">변경 내용</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html">프로젝트 홈페이지</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/ko.html">제작자의 다른 프로젝트</a></p>
 <p align="center"><a href="#safe">인터넷 연결 전 설정</a> &nbsp;·&nbsp; <a href="#getlogs">진단</a> &nbsp;·&nbsp; <a href="#report">제보 및 연락</a> &nbsp;·&nbsp; <a href="#license">저작권과 라이선스</a></p>
 
 <a id="testing"></a>
@@ -19,23 +19,27 @@
 
 ## 브라우저에서 SV09 데스크톱 조작하기
 
-SV09 소스 코드와 가상 머신 녹화를 바탕으로 시작 메뉴의 두 열, Arke의 즐겨찾기와 세로 탭, Argus의 프로세스 및 성능 화면을 웹에서 구현했습니다.
+SV09 소스 코드와 가상 머신 녹화를 바탕으로 웹 데스크톱을 만들었습니다. 넓은 화면에서 창 두 개를 먼저 열고 창 전환과 화면 분할을 해 보세요.
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><img width="846" src="docs/readme/sv09-desk.webp" alt="Arke 파일 관리자와 액체 금속 배경이 보이는 SV09 웹 데스크톱 미리 보기."></a><br><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><sub>SV09 웹 데스크톱 화면 · 클릭하여 열기</sub></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><img src="docs/readme/sv09-motion.webp" width="846" alt="열린 창과 액체 금속 배경 위에 창 전환 화면이 떠 있는 SV09 웹 데스크톱"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko">SV09 웹 데스크톱 캡처 · 클릭하여 열기</a></sub></p>
 
-<p align="center"><img width="846" src="docs/readme/anterior-webos-ko.svg" alt="오른쪽 클릭 · 바탕 화면 메뉴 열기. 여러 항목 선택 · 드래그로 아이콘 선택. 파일 이동 · 폴더에 끌어 놓기. 액체 금속 배경 · 창을 끌면 금속이 늘어남"></p>
+1. **시작 메뉴와 작업 표시줄.** 작업 표시줄에서 두 열로 된 시작 메뉴를 열고, 작업 표시줄 아이콘으로 앱 창에 돌아가 보세요.
+2. **창 전환.** <kbd>Alt</kbd>를 누른 채 <kbd>Q</kbd>를 눌러 창을 고른 다음 <kbd>Alt</kbd>에서 손을 떼면 그 창으로 전환됩니다.
+3. **화면 분할.** 제목 표시줄을 잡고 창을 화면 왼쪽이나 오른쪽 끝에 끌어가세요. 배치 미리 보기가 뜨면 놓으세요.
+4. **액체 금속 움직이기.** 창을 움직이면 가장자리에서 금속이 실처럼 늘어납니다. 창을 끄는 속도와 방향을 바꿔 가며 놓았을 때 금속이 어떻게 제자리로 돌아오는지 살펴보세요.
+
+<details>
+<summary>파일 조작, 가상 데스크톱, 셸 복구</summary>
+
+Arke의 즐겨찾기와 세로 탭, Argus의 프로세스 및 성능 화면도 SV09를 바탕으로 만들었습니다.
 
 1. **바탕 화면 메뉴.** 빈 공간을 마우스 오른쪽 버튼으로 클릭해 새로 고침하거나, 아이콘을 정렬하거나, 폴더를 만드세요.
 2. **여러 항목 선택.** 빈 공간에서 드래그해 선택 영역을 만드세요. <kbd>Ctrl</kbd>을 누른 채 클릭하면 항목을 추가하거나 제외할 수 있습니다. Arke에서는 <kbd>Shift</kbd>를 누른 채 클릭해 연속된 항목을 선택할 수 있습니다.
 3. **파일 이동.** Arke에서 선택한 예제 파일을 바탕 화면, 폴더 또는 휴지통으로 끌어 놓으세요.
-4. **창 드래그.** 제목 표시줄을 잡아 창을 옮기면 금속이 창 가장자리에 달라붙어 실처럼 늘어납니다. 놓으면 배경으로 흘러 돌아갑니다.
 
 예제 파일과 변경 사항은 현재 페이지가 열려 있는 동안 메모리에 저장됩니다. 컴퓨터에서 파일을 끌어 놓으면 파일 이름과 크기만 기록합니다. 파일 내용은 읽거나 업로드하지 않습니다. 이 웹 체험은 SV09 이미지와 별도로 동작합니다.
 
-<details>
-<summary>창 배치, 가상 데스크톱, 셸 복구</summary>
-
-- 창을 화면 양쪽 가장자리로 끌거나 창 레이아웃 메뉴에서 나란히 배치를 선택하세요. 화면 너비가 충분해야 합니다.
+- 창 레이아웃 메뉴에서도 나란히 배치를 선택할 수 있습니다.
 - <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd>로 가상 데스크톱을 여세요. 제목 표시줄 메뉴에서 창을 옮길 수 있습니다. 작업 표시줄 아이콘에 포인터를 올리면 창을 미리 볼 수 있습니다.
 - Argus에서 가상 `explorer.exe`를 종료하면 다른 창을 유지한 채 바탕 화면이 복구됩니다.
 - [프로젝트 홈페이지](https://j0912hq7-labs.github.io/RustWindows11/ko.html) 첫 화면에서도 금속을 끌어서 나누고 다시 합쳐 볼 수 있습니다. <kbd>/</kbd> 키로 앱이나 명령을 찾으세요.
@@ -44,7 +48,7 @@ SV09 소스 코드와 가상 머신 녹화를 바탕으로 시작 메뉴의 두 
 
 <a id="architecture"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-ko-dark.svg"><img width="846" src="docs/readme/how-ko-light.svg" alt="어떻게 만들었나"></picture></h2>
+## 시스템 구성
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/layers-ko-dark.svg"><img width="100%" src="docs/readme/layers-ko-light.svg" alt="시스템 계층: 위는 Rust 데스크톱, 아래는 Windows"></picture></p>
 
@@ -56,7 +60,7 @@ SV09에서는 Rust로 만든 프로그램이 Windows 셸과 작업 관리자의 
 
 <a id="footage"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/shots-ko-dark.svg"><img width="846" src="docs/readme/shots-ko-light.svg" alt="실제 화면"></picture></h2>
+## SV09 실제 화면
 
 SV09에서 시작 메뉴, 창 전환, 파일 관리자, 작업 관리자, 셸 복구, 방화벽이 작동하는 모습을 녹화했습니다.
 
@@ -71,11 +75,13 @@ SV09에서 시작 메뉴, 창 전환, 파일 관리자, 작업 관리자, 셸 �
 
 [데스크톱 종합 영상](docs/readme/hero.webp) · [데스크톱 정지 화면](docs/readme/hero-still.webp)
 
+[기존 액체 금속 커버](docs/readme/alloy.webp) · [정지 이미지](docs/readme/alloy.png)
+
 <p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#gallery"><b>전체 데모 보기</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><b>웹 데스크톱 바로 체험</b></a></p>
 
 <a id="changes"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/better-ko-dark.svg"><img width="846" src="docs/readme/better-ko-light.svg" alt="무엇이 좋아졌나"></picture></h2>
+## SV09 개선 사항
 
 - **셸 자동 복구**\
   데스크톱 프로세스를 강제로 끝내도 약 1초 뒤 작업 표시줄과 아이콘이 돌아옵니다. 열어 둔 창은 그대로입니다.
@@ -94,7 +100,7 @@ SV09에서 시작 메뉴, 창 전환, 파일 관리자, 작업 관리자, 셸 �
 
 <a id="install"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/install-ko-dark.svg"><img width="846" src="docs/readme/install-ko-light.svg" alt="다운로드와 설치"></picture></h2>
+## 다운로드와 설치
 
 **SV09 · 29716.1001 · x64 UEFI · 중국어 간체**
 
@@ -133,7 +139,7 @@ SV09에서 시작 메뉴, 창 전환, 파일 관리자, 작업 관리자, 셸 �
 
 <a id="safe"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/safe-ko-dark.svg"><img width="846" src="docs/readme/safe-ko-light.svg" alt="인터넷에 연결하기 전 네 단계"></picture></h2>
+## 인터넷 연결 전 네 단계
 
 설치 후 암호 없이 Administrator 계정에 자동 로그인합니다. 방화벽과 UAC는 기본으로 꺼져 있고 기본 백신도 없습니다. **인터넷 연결을 끊은 상태에서** 명령 프롬프트를 관리자 권한으로 열고 순서대로 실행하세요.
 
@@ -200,7 +206,7 @@ winget install Mozilla.Firefox -s winget
 
 <a id="getlogs"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/logs-ko-dark.svg"><img width="846" src="docs/readme/logs-ko-light.svg" alt="오류가 나면 먼저 기록하세요"></picture></h2>
+## 진단 로그 수집
 
 WSL, Wi-Fi, 블루투스, 소리에 문제가 있다면 기록을 먼저 시작한 뒤 같은 문제를 재현하세요.
 
@@ -223,7 +229,7 @@ e7cc37b4a9e3090b70d7c01adc7515809218ac06bbb89d2d13fb5c6a7cc5f752
 
 <a id="report"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/report-ko-dark.svg"><img width="846" src="docs/readme/report-ko-light.svg" alt="문제를 알려 주세요"></picture></h2>
+## 제보 및 연락
 
 `Collect-SV09.cmd`를 두 번 클릭하고 Y를 누르면 바탕 화면에 `S2C-Logs-*.log`와 같은 이름의 ZIP이 생깁니다. 제보에 문제 발생 시각, 하드웨어, 기대한 동작, 재현 순서를 적어 주세요. 첨부가 필요하면 `.log`를 열어 개인정보를 지운 뒤 검토한 `.log`만 첨부하세요. 첨부 파일은 공개됩니다. 실제 PC에서의 결과를 환영하며, WeChat으로도 연락할 수 있습니다.
 

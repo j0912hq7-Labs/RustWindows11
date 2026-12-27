@@ -42,6 +42,21 @@
     }
   };
 
+  const SNAP_COPY = {
+    'zh-CN': {
+      pick: '选择并排显示的窗口', cancel: '关闭贴靠助手', divider: '调整并排窗口宽度',
+      hint: '拖到左右边缘可并排，拖到角落可占四分之一屏，拖到顶部可最大化。'
+    },
+    en: {
+      pick: 'Choose a window to fill this space', cancel: 'Close Snap Assist', divider: 'Resize side-by-side windows',
+      hint: 'Drag to a side to snap, a corner to fill a quarter, or the top to maximize.'
+    },
+    ko: {
+      pick: '이 공간을 채울 창 선택', cancel: '창 맞춤 도우미 닫기', divider: '나란히 배치된 창의 너비 조정',
+      hint: '가장자리로 끌어 나란히, 모서리로 끌어 4분할, 위쪽으로 끌어 최대화하세요.'
+    }
+  };
+
   const LAYOUT_SHORTCUT = 'Alt+Shift+L';
   const DESKTOP_SHORTCUT = 'Alt+Shift+D';
   const WORKSPACE_SHORTCUT = 'Alt+Shift+W';
@@ -137,7 +152,8 @@
     let shellStatus = 'running'; // 'running' | 'recovering'
     let startOpen = false;
     let quickOpen = false;
-    let switcherOpen = false;
+    let switcherOpen = null;
+    let clearSwitcherThumbnails = null;
     let layoutsOpen = false;
     let overviewOpen = false;
     let movingWinId = null;
@@ -219,6 +235,20 @@
       }
     });
 
+    root.addEventListener('rw-paint-document',e=>{
+      const win=e.target.closest('.rw-win');
+      if(!win)return;
+      const title=e.detail.title;
+      win.setAttribute('aria-label',title);
+      win.querySelector('.rw-win-name').textContent=title;
+      const task=root.querySelector('[data-tb-app="arch"]');
+      if(!task)return;
+      task.title=title;
+      task.setAttribute('aria-label',title);
+      const label=task.querySelector('.rw-tb-app-txt');
+      if(label)label.textContent=title;
+    });
+
     function getAppTitle(win) {
       if (win.appId === 'argus') return 'Argus';
       if (win.appId === 'arke') {
@@ -227,7 +257,7 @@
       }
       const tt = t();
       if (win.appId === 'arch' && state.arch.tab === 'paint') {
-        return tt.startMenu.items.paint.name;
+        return appsMod.getPaintTitle?.(state, locale) || tt.startMenu.items.paint.name;
       }
       return tt.apps[win.appId]?.title || win.appId;
     }
@@ -274,7 +304,7 @@
       shellStatus = 'recovering';
       startOpen = false;
       quickOpen = false;
-      switcherOpen = false;
+      switcherOpen = null;
       contextMenu = null;
       mobileWinPickerOpen = false;
       layoutsOpen = false;
@@ -399,6 +429,7 @@
 
     const appApi = {
       atDesktopPoint,
+      openPaint: item => openApp('paint', { image: item }),
       t,
       state,
       files,
@@ -448,6 +479,7 @@
 
     function setCurrentDesktop(desk) {
       if (desk === currentDesktop) return;
+      dismissSnapAssist();
       cancelGesture?.();
       cancelArkeDrag();
       if (!desktopEditor.hidden) closeDesktopEditor(false);
@@ -461,15 +493,14 @@
     function moveWindow(win, target) {
       const source = win.desktop;
       if (source === target) return;
-      // An occupied snap slot keeps its window. The incoming window keeps its floating bounds.
-      if (win.snapped && desktopWindows(target).some((other) => other.snapped === win.snapped)) {
-        win.snapped = null;
-      }
+      // A window moved to another desktop cannot evict an existing snap slot.
+      if (win.snapped && snapOccupants(win, win.snapped, target).length) win.snapped = null;
       win.desktop = target;
       repairDesktopFocus(source);
     }
 
     function activateWindow(win) {
+      dismissSnapAssist();
       setCurrentDesktop(win.desktop);
       currentDesktop.showingDesktop = false;
       win.minimized = false;
@@ -488,7 +519,7 @@
       if (appId !== 'paint' && !Object.hasOwn(DEFAULT_GEOM, appId)) return null;
       startOpen = false;
       quickOpen = false;
-      switcherOpen = false;
+      switcherOpen = null;
       contextMenu = null;
       mobileWinPickerOpen = false;
       layoutsOpen = false;
@@ -497,6 +528,7 @@
 
       let needsRerender = false;
       if (appId === 'paint') {
+        appsMod.preparePaint?.(state, opts.image);
         state.arch.tab = 'paint';
         appId = 'arch';
         needsRerender = true;
@@ -521,6 +553,7 @@
       if (needsRerender) win.needsRender = true;
       activateWindow(win);
       renderWorkspace();
+      focusFrontSurface();
 
       if (appId === 'terminal') {
         const inp = root.querySelector(`.rw-win[data-win-id="${win.id}"] .rw-term-input`);
@@ -540,7 +573,7 @@
       quickOpen = false;
       contextMenu = null;
       activateWindow(win);
-      switcherOpen = false;
+      switcherOpen = null;
       mobileWinPickerOpen = false;
       layoutsOpen = false;
       renderWorkspace();
@@ -562,18 +595,29 @@
       if (hadFocus) (root.querySelector('.rw-win.is-active') || root).focus({ preventScroll: true });
     }
 
+    function snapOccupants(win, layout, desk = win.desktop) {
+      return desktopWindows(desk).filter((other) => other !== win && snapSlotsOverlap(layout, other.snapped));
+    }
+
     function setWindowLayout(win, layout) {
-      win.maximized = layout === 'max';
-      win.snapped = layout === 'left' || layout === 'right' ? layout : null;
-      if (win.snapped) {
-        for (const other of desktopWindows(win.desktop)) {
-          if (other !== win && other.snapped === win.snapped) other.snapped = null;
-        }
+      if (layout === 'max') {
+        if (!win.maximized) win.restoreSnap = win.snapped;
+        win.maximized = true;
+        win.snapped = null;
+        return;
+      }
+      win.maximized = false;
+      win.restoreSnap = null;
+      win.snapped = layout;
+      if (layout) {
+        for (const other of snapOccupants(win, layout)) other.snapped = null;
       }
     }
 
     function toggleMaximizeWindow(win) {
-      setWindowLayout(win, win.maximized ? null : 'max');
+      const restore = win.restoreSnap;
+      const layout = win.maximized ? (restore && !snapOccupants(win, restore).length ? restore : null) : 'max';
+      setWindowLayout(win, layout);
       activateWindow(win);
       renderWorkspace();
     }
@@ -617,6 +661,7 @@
             <span class="rw-sim-badge" data-role="bezel-sim"></span>
           </div>
           <div class="rw-bezel-actions">
+            <button type="button" class="rw-bezel-btn sv-switch" data-bezel="switcher" aria-haspopup="dialog" aria-keyshortcuts="Alt+Q"><svg viewBox="0 0 20 18" width="16" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="6" width="12" height="10" rx="1.4"/><path d="M6 4V2h12v10h-2.5"/></svg><span></span></button>
             <button type="button" class="rw-bezel-btn rw-wm-trigger" data-bezel="layouts" aria-expanded="false" aria-controls="rw-wm-layout-panel" aria-keyshortcuts="${LAYOUT_SHORTCUT}">${ICONS.layout}<span></span></button>
             <button type="button" class="rw-bezel-btn is-ember" data-bezel="crash"></button>
             <button type="button" class="rw-bezel-btn is-primary" data-bezel="fullscreen"></button>
@@ -631,6 +676,7 @@
             <div class="rw-desktop-drag-label" aria-hidden="true" hidden></div>
             <div class="rw-windows-layer"></div>
             <div class="rw-wm-snap-preview" hidden aria-hidden="true"></div>
+            <section class="rw-sv-snap-assist" role="dialog" hidden></section>
             <canvas class="rw-shatter-canvas" aria-hidden="true"></canvas>
             <div class="rw-recovery-banner" hidden role="status" aria-live="assertive"></div>
             <div class="rw-toast" role="status" aria-live="polite"></div>
@@ -665,6 +711,15 @@
       if (event.target === desktopEditor) closeDesktopEditor();
     });
     const snapPreview = root.querySelector('.rw-wm-snap-preview');
+    const snapAssistant = root.querySelector('.rw-sv-snap-assist');
+    const snapDivider = document.createElement('div');
+    snapDivider.className = 'rw-sv-snap-divider';
+    snapDivider.hidden = true;
+    snapDivider.tabIndex = 0;
+    snapDivider.setAttribute('role', 'separator');
+    snapDivider.setAttribute('aria-orientation', 'vertical');
+    root.querySelector('.rw-windows-layer').appendChild(snapDivider);
+    let snapAssist = null;
     const layoutButton = root.querySelector('[data-bezel="layouts"]');
     const layoutsPanel = root.querySelector('.rw-wm-panel');
     const overviewPanel = root.querySelector('.rw-ws-overview');
@@ -674,17 +729,30 @@
       const tt = t().bezel;
       const isFs = cssFullscreen || Boolean(document.fullscreenElement && root.contains(document.fullscreenElement));
       root.classList.toggle('os-fullscreen', cssFullscreen);
+      positionSnapDivider();
 
       root.querySelector('.rw-bezel-title').textContent = tt.brand;
       root.querySelector('[data-role="bezel-sim"]').textContent = tt.simBadge;
+      const switchButton=root.querySelector('[data-bezel="switcher"]');
+      switchButton.querySelector('span').textContent=LAYOUT_COPY[locale].switcher;
+      switchButton.setAttribute('aria-label', LAYOUT_COPY[locale].switcher);
+      switchButton.disabled=shellStatus==='recovering';
+      switchButton.title=LAYOUT_COPY[locale].switcher+' (Alt + Q)';
       const layoutsTitle = LAYOUT_COPY[locale].title;
       layoutButton.querySelector('span').textContent = layoutsTitle;
       layoutButton.title = `${layoutsTitle} (${LAYOUT_SHORTCUT})`;
+      layoutButton.setAttribute('aria-label', layoutsTitle);
       layoutButton.disabled = shellStatus === 'recovering';
       root.querySelector('[data-bezel="crash"]').textContent = tt.crashTest;
       root.querySelector('[data-bezel="fullscreen"]').textContent = isFs ? tt.exitFullscreen : tt.fullscreen;
       root.querySelector('.rw-bezel-status').textContent = shellStatus === 'recovering' ? tt.statusRecovering : tt.statusRunning;
       root.querySelector('.rw-bezel-hint').textContent = tt.shortcutHint;
+    }
+
+    function focusFrontSurface() {
+      const active = currentDesktop.showingDesktop ? null :
+        root.querySelector('.rw-windows-layer > .rw-win.is-active:not(.is-minimized)');
+      (active || root).focus({ preventScroll: true });
     }
 
     function toggleDesktop() {
@@ -694,20 +762,22 @@
       if (currentDesktop.showingDesktop || windows.some(windowIsVisible)) currentDesktop.showingDesktop = !currentDesktop.showingDesktop;
       startOpen = false;
       quickOpen = false;
-      switcherOpen = false;
+      switcherOpen = null;
       contextMenu = null;
       mobileWinPickerOpen = false;
       renderWorkspace();
+      if (!layoutsOpen) focusFrontSurface();
     }
 
     function toggleLayouts() {
       if (shellStatus === 'recovering') return;
+      dismissSnapAssist();
       hideOverview();
       hideTaskPreview();
       layoutsOpen = !layoutsOpen;
       startOpen = false;
       quickOpen = false;
-      switcherOpen = false;
+      switcherOpen = null;
       contextMenu = null;
       mobileWinPickerOpen = false;
       renderPopovers();
@@ -751,7 +821,7 @@
         `}
         <button type="button" class="rw-wm-action" data-wm="desktop" aria-keyshortcuts="${DESKTOP_SHORTCUT}" ${currentDesktop.showingDesktop || windows.some(windowIsVisible) ? '' : 'disabled'}>${ICONS.thispc}<span>${esc(currentDesktop.showingDesktop ? copy.resume : copy.desktop)}</span><kbd>${DESKTOP_SHORTCUT}</kbd></button>
         <button type="button" class="rw-wm-action" data-wm="switcher">${ICONS.arch}<span>${esc(copy.switcher)}</span><kbd>Alt+Q</kbd></button>
-        <p class="rw-wm-hint">${esc(compact ? copy.compact : copy.hint)}</p>
+        <p class="rw-wm-hint">${esc(compact ? copy.compact : SNAP_COPY[locale].hint)}</p>
       `;
 
       const leftSelect = layoutsPanel.querySelector('[data-wm-app="left"]');
@@ -783,10 +853,7 @@
           toggleDesktop();
           layoutsPanel.querySelector('[data-wm="desktop"]').focus({ preventScroll: true });
         } else if (action === 'switcher') {
-          layoutsOpen = false;
-          switcherOpen = true;
-          renderPopovers();
-          (root.querySelector('[data-sw-win]') || root).focus({ preventScroll: true });
+          openSwitcher(0, layoutButton);
         }
       };
     }
@@ -1106,6 +1173,8 @@
     function openDesktopIcon(button) {
       if (!button) return;
       const { appId, openPath, fileId } = button.dataset;
+      const image = fileId && files.get(fileId);
+      if (image?.frame) return openApp('paint', {image});
       openApp(appId, { path: openPath || undefined, fileId: openPath === 'desktop' ? fileId : undefined });
     }
 
@@ -1188,15 +1257,43 @@
       return { x: clamp(win.x, 0, stageW - w), y: clamp(win.y, 0, stageH - h), w, h };
     }
 
-    function layoutBounds(layout) {
+    const SNAP_GAP = 6;
+    const SNAP_MIN_WIDTH = 320;
+
+    function snapRatioLimits(width) {
+      const usable = Math.max(1, width - SNAP_GAP * 3);
+      const min = Math.min(.5, Math.max(.25, SNAP_MIN_WIDTH / usable));
+      return { min, max: 1 - min };
+    }
+
+    function snapColumn(slot) {
+      return slot.startsWith('left') ? 'left' : 'right';
+    }
+
+    function snapSlotsOverlap(slot, other) {
+      return Boolean(other && snapColumn(slot) === snapColumn(other)
+        && (slot === other || !slot.includes('-') || !other.includes('-')));
+    }
+
+    function layoutBounds(layout, desk = currentDesktop) {
       const w = stageEl.clientWidth;
       const h = stageEl.clientHeight;
       if (layout === 'max') return { x: 0, y: 0, w, h };
-      const gap = 6;
-      const leftW = Math.floor((w - gap * 3) / 2);
-      return layout === 'left'
-        ? { x: gap, y: gap, w: leftW, h: h - gap * 2 }
-        : { x: leftW + gap * 2, y: gap, w: w - leftW - gap * 3, h: h - gap * 2 };
+      const gap = SNAP_GAP;
+      const { min, max } = snapRatioLimits(w);
+      const availableW = Math.max(0, w - gap * 3);
+      const leftW = Math.floor(availableW * clamp(desk.snapRatio ?? .5, min, max));
+      const availableH = Math.max(0, h - gap * (layout.includes('-') ? 3 : 2));
+      const topH = Math.floor(availableH / 2);
+      const left = snapColumn(layout) === 'left';
+      const top = layout.endsWith('-top');
+      const bottom = layout.endsWith('-bottom');
+      return {
+        x: left ? gap : leftW + gap * 2,
+        y: bottom ? topH + gap * 2 : gap,
+        w: left ? leftW : availableW - leftW,
+        h: top ? topH : bottom ? availableH - topH : availableH
+      };
     }
 
     function applyBounds(el, { x, y, w, h }) {
@@ -1273,7 +1370,7 @@
         el.inert = !visible;
         el.setAttribute('aria-hidden', String(!visible));
         el.style.zIndex = String(win.z);
-        applyBounds(el, settled ? layoutBounds(win.maximized ? 'max' : win.snapped) : floatingBounds(win));
+        applyBounds(el, settled ? layoutBounds(win.maximized ? 'max' : win.snapped, win.desktop) : floatingBounds(win));
 
         el.querySelector('.rw-win-glyph').innerHTML = windowIcon(win);
         el.querySelector('.rw-win-name').textContent = title;
@@ -1299,6 +1396,9 @@
           appsMod.renderApp(win.appId, el.querySelector('.rw-win-body'), appApi);
         }
       });
+      // Tied z-indices put the seam above the snapped windows and below newer floating windows.
+      if (layer.lastElementChild !== snapDivider) layer.appendChild(snapDivider);
+      positionSnapDivider();
     }
 
     function stagePoint(e) {
@@ -1310,11 +1410,218 @@
 
     function snapAt({ x, y, w, h }) {
       if (y < -28 || y > h + 12 || x < -36 || x > w + 36) return null;
+      const corner = x <= 44 ? 'left' : x >= w - 44 ? 'right' : null;
+      if (corner && y <= 45) return `${corner}-top`;
+      if (corner && y >= h - 45) return `${corner}-bottom`;
       if (y <= 20) return 'max';
       if (x <= 24) return 'left';
       if (x >= w - 24) return 'right';
       return null;
     }
+
+    function snappedWindows() {
+      return desktopWindows().filter((win) => win.snapped && windowIsVisible(win));
+    }
+
+    function positionSnapDivider() {
+      if (isMobileWidth(root) || shellStatus !== 'running') {
+        snapDivider.hidden = true;
+        return;
+      }
+      const snapped = snappedWindows();
+      const at = (column, row) => snapped.find((win) => win.snapped === column || win.snapped === `${column}-${row}`);
+      const top = at('left', 'top') && at('right', 'top');
+      const bottom = at('left', 'bottom') && at('right', 'bottom');
+      snapDivider.hidden = !top && !bottom;
+      if (snapDivider.hidden) return;
+
+      const bounds = layoutBounds(top && bottom ? 'left' : top ? 'left-top' : 'left-bottom');
+      const { min, max } = snapRatioLimits(stageEl.clientWidth);
+      const value = clamp(currentDesktop.snapRatio ?? .5, min, max);
+      applyBounds(snapDivider, { x: bounds.x + bounds.w + SNAP_GAP / 2 - 6, y: bounds.y, w: 12, h: bounds.h });
+      snapDivider.style.zIndex = String(Math.max(...snapped.map((win) => win.z)));
+      snapDivider.setAttribute('aria-label', SNAP_COPY[locale].divider);
+      snapDivider.setAttribute('aria-valuemin', String(Math.round(min * 100)));
+      snapDivider.setAttribute('aria-valuemax', String(Math.round(max * 100)));
+      snapDivider.setAttribute('aria-valuenow', String(Math.round(value * 100)));
+    }
+
+    function resizeSnapSplit(desk, value) {
+      const { min, max } = snapRatioLimits(stageEl.clientWidth);
+      desk.snapRatio = clamp(value, min, max);
+      applySnapSplit(desk);
+    }
+
+    function applySnapSplit(desk) {
+      if (desk !== currentDesktop) return;
+      for (const win of snappedWindows()) {
+        const el = root.querySelector(`.rw-win[data-win-id="${win.id}"]`);
+        if (el) applyBounds(el, layoutBounds(win.snapped, desk));
+      }
+      positionSnapDivider();
+    }
+
+    snapDivider.onpointerdown = (event) => {
+      if (event.button !== 0 || cancelGesture || snapDivider.hidden) return;
+      event.preventDefault();
+      dismissSnapAssist();
+      snapDivider.focus({ preventScroll: true });
+      const desk = currentDesktop;
+      const previous = desk.snapRatio;
+      const start = stagePoint(event).x;
+      const width = stageEl.clientWidth;
+      const { min, max } = snapRatioLimits(width);
+      const offset = clamp(previous ?? .5, min, max);
+      let moved = false;
+      const move = (ev) => {
+        const delta = stagePoint(ev).x - start;
+        if (!moved && Math.abs(delta) < 2) return;
+        moved = true;
+        snapDivider.classList.add('is-dragging');
+        resizeSnapSplit(desk, offset + delta / Math.max(1, width - SNAP_GAP * 3));
+      };
+      trackPointer(event, snapDivider, move, (drop) => {
+        if (drop) move(drop);
+        else if (moved) {
+          desk.snapRatio = previous;
+          applySnapSplit(desk);
+        }
+        snapDivider.classList.remove('is-dragging');
+      });
+    };
+
+    snapDivider.ondblclick = () => {
+      if (!snapDivider.hidden) resizeSnapSplit(currentDesktop, .5);
+    };
+
+    snapDivider.onkeydown = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || snapDivider.hidden) return;
+      const { min, max } = snapRatioLimits(stageEl.clientWidth);
+      const value = clamp(currentDesktop.snapRatio ?? .5, min, max);
+      const values = { ArrowLeft: value - .03, ArrowRight: value + .03, Home: min, End: max, Enter: .5 };
+      if (!Object.hasOwn(values, event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      resizeSnapSplit(currentDesktop, values[event.key]);
+    };
+
+    function snapCandidates(anchor, slot) {
+      if (snapOccupants(anchor, slot).some(windowIsVisible)) return [];
+      return desktopWindows(anchor.desktop)
+        .filter((win) => win !== anchor && (!win.snapped || win.minimized))
+        .sort((a, b) => b.z - a.z);
+    }
+
+    function dismissSnapAssist(restoreFocus = false) {
+      if (!snapAssist) return;
+      const { anchor } = snapAssist;
+      snapAssist = null;
+      snapAssistant.hidden = true;
+      snapAssistant.replaceChildren();
+      if (restoreFocus) {
+        const el = windowIsVisible(anchor) && root.querySelector(`.rw-win[data-win-id="${anchor.id}"]`);
+        (el || root).focus({ preventScroll: true });
+      }
+    }
+
+    function showSnapAssist(anchor) {
+      if (anchor.snapped !== 'left' && anchor.snapped !== 'right') return;
+      const slot = anchor.snapped === 'left' ? 'right' : 'left';
+      snapAssist = { anchor, slot };
+      renderSnapAssist();
+      snapAssistant.querySelector('[data-snap-win]')?.focus({ preventScroll: true });
+    }
+
+    function renderSnapAssist() {
+      if (!snapAssist) return;
+      const { anchor, slot } = snapAssist;
+      const hadFocus = snapAssistant.contains(document.activeElement);
+      if (shellStatus !== 'running' || !windows.includes(anchor) || !windowIsVisible(anchor)
+        || anchor.snapped !== (slot === 'left' ? 'right' : 'left') || isMobileWidth(root)
+        || overviewOpen || layoutsOpen || startOpen || quickOpen || switcherOpen || contextMenu || !desktopEditor.hidden) {
+        dismissSnapAssist(hadFocus && windows.includes(anchor));
+        return;
+      }
+      const candidates = snapCandidates(anchor, slot);
+      if (!candidates.length) {
+        dismissSnapAssist(hadFocus);
+        return;
+      }
+      const copy = SNAP_COPY[locale];
+      const focusedId = document.activeElement?.dataset.snapWin;
+      const focusClose = document.activeElement?.hasAttribute('data-snap-dismiss');
+      const bounds = layoutBounds(slot, anchor.desktop);
+      snapAssistant.setAttribute('aria-label', copy.pick);
+      applyBounds(snapAssistant, bounds);
+      snapAssistant.innerHTML = `
+        <header class="rw-sv-snap-head">
+          <h2>${esc(copy.pick)}</h2>
+          <button class="rw-sv-snap-close" type="button" data-snap-dismiss aria-keyshortcuts="Escape Alt+Q"
+            title="${esc(copy.cancel)} (Esc)" aria-label="${esc(copy.cancel)}">${ICONS.close}</button>
+        </header>
+        <div class="rw-sv-snap-grid">
+          ${candidates.map((win) => `<button class="rw-sv-snap-choice" type="button" data-snap-win="${win.id}">
+            <span class="rw-sv-snap-title"><span aria-hidden="true">${windowIcon(win)}</span><span>${esc(getAppTitle(win))}</span></span>
+            <span class="rw-sv-snap-thumb" aria-hidden="true"></span>
+          </button>`).join('')}
+        </div>`;
+      snapAssistant.hidden = false;
+      for (const win of candidates) {
+        const frame = snapAssistant.querySelector(`[data-snap-win="${win.id}"] .rw-sv-snap-thumb`);
+        const source = root.querySelector(`.rw-win[data-win-id="${win.id}"]`);
+        if (typeof buildWindowThumbnail === 'function' && source) buildWindowThumbnail({ win, source, frame }, true);
+        else frame.innerHTML = windowIcon(win);
+      }
+      if (hadFocus) {
+        const focused = focusClose ? snapAssistant.querySelector('[data-snap-dismiss]')
+          : snapAssistant.querySelector(`[data-snap-win="${focusedId}"]`) || snapAssistant.querySelector('[data-snap-win]');
+        focused?.focus({ preventScroll: true });
+      }
+    }
+
+    snapAssistant.onclick = (event) => {
+      if (event.target.closest('[data-snap-dismiss]')) {
+        dismissSnapAssist(true);
+        return;
+      }
+      const id = event.target.closest('[data-snap-win]')?.dataset.snapWin;
+      if (!snapAssist || !id) return;
+      const { anchor, slot } = snapAssist;
+      const win = snapCandidates(anchor, slot).find((candidate) => candidate.id === id);
+      if (!win) return;
+      dismissSnapAssist();
+      setWindowLayout(win, slot);
+      focusWindowContent(win.id);
+    };
+
+    function onSnapOutside(event) {
+      if (snapAssist && !snapAssistant.contains(event.target)) dismissSnapAssist();
+    }
+
+    function onSnapKeydown(event) {
+      if (!snapAssist || event.isComposing || event.defaultPrevented) return;
+      const altQ = event.code === 'KeyQ' && event.altKey && !event.shiftKey && !event.metaKey && !event.ctrlKey;
+      if (event.key === 'Escape' || altQ) {
+        event.preventDefault();
+        event.stopPropagation();
+        dismissSnapAssist(true);
+        return;
+      }
+      if (!snapAssistant.contains(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
+      const buttons = [...snapAssistant.querySelectorAll('[data-snap-win]')];
+      const current = buttons.indexOf(document.activeElement);
+      if (current < 0) return;
+      const grid = snapAssistant.querySelector('.rw-sv-snap-grid');
+      const columns = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+      const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns };
+      if (!Object.hasOwn(offsets, event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      buttons[clamp(current + offsets[event.key], 0, buttons.length - 1)]?.focus();
+    }
+
+    document.addEventListener('pointerdown', onSnapOutside, true);
+    root.addEventListener('keydown', onSnapKeydown, true);
 
     function trackPointer(e, target, move, end) {
       const pointerId = e.pointerId;
@@ -1378,6 +1685,7 @@
         const layout = win.maximized ? 'max' : win.snapped;
         const start = layout ? layoutBounds(layout) : floatingBounds(win);
         const previousBounds = { x: win.x, y: win.y, w: win.w, h: win.h };
+        const previousLayout = { maximized: win.maximized, snapped: win.snapped, restoreSnap: win.restoreSnap };
         const free = floatingBounds(win);
         const offsetX = layout ? clamp((origin.x - start.x) / Math.max(1, start.w), 0, 1) * free.w : origin.x - start.x;
         const offsetY = clamp(origin.y - start.y, 0, 32);
@@ -1386,9 +1694,11 @@
 
         const move = (ev) => {
           const point = stagePoint(ev);
-          if (!dragging && Math.hypot(point.x - origin.x, point.y - origin.y) < 5) return;
+          if (!dragging && (Math.hypot(point.x - origin.x, point.y - origin.y) < 5
+            || (layout === 'max' && point.y < origin.y + 7))) return;
           if (!dragging) {
             dragging = true;
+            if (!reducedMotion && currentDesktop.wallpaper === 'venom') alloy.attach(win,origin,e.timeStamp);
             setWindowLayout(win, null);
             el.classList.add('rw-wm-dragging');
             renderWindows();
@@ -1406,7 +1716,7 @@
             snapPreview.hidden = !candidate;
             if (candidate) applyBounds(snapPreview, layoutBounds(candidate));
           }
-          if (!reducedMotion && currentDesktop.wallpaper === 'venom') alloy.attach(win);
+          if (!reducedMotion && currentDesktop.wallpaper === 'venom') alloy.attach(win,point,ev.timeStamp);
         };
         trackPointer(e, bar, move, (drop) => {
           if (drop) move(drop);
@@ -1415,9 +1725,19 @@
           alloy.release();
           if (!dragging) return;
           lastDragEnd = performance.now();
-          if (!drop || candidate) Object.assign(win, previousBounds);
-          setWindowLayout(win, drop ? candidate : layout);
+          if (!drop) {
+            const layoutStillFree = !previousLayout.snapped || !snapOccupants(win, previousLayout.snapped).length;
+            Object.assign(win, previousBounds, previousLayout, { snapped: layoutStillFree ? previousLayout.snapped : null });
+          } else if (candidate) {
+            Object.assign(win, previousBounds);
+            if (candidate === 'max' && layout === 'max') Object.assign(win, previousLayout);
+            else {
+              setWindowLayout(win, candidate);
+              if (candidate === 'max') win.restoreSnap = previousLayout.snapped;
+            }
+          }
           renderWindows();
+          if (drop && candidate) showSnapAssist(win);
         });
       };
 
@@ -1455,9 +1775,10 @@
     }
 
     function closeShellPopovers() {
+      dismissSnapAssist();
       startOpen = false;
       quickOpen = false;
-      switcherOpen = false;
+      switcherOpen = null;
       contextMenu = null;
       mobileWinPickerOpen = false;
       layoutsOpen = false;
@@ -1590,126 +1911,439 @@
       overviewPanel.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
     };
 
+    function pinIdentity(id) {
+      return id === 'paint' ? 'arch' : id;
+    }
+
+    function appPinned(id) {
+      const key = pinIdentity(id);
+      return taskbarPins.has(key) && (key !== 'arch' || preferredArchApp === id);
+    }
+
+    function toggleAppPin(id) {
+      const key = pinIdentity(id);
+      if (appPinned(id)) taskbarPins.delete(key);
+      else {
+        taskbarPins.add(key);
+        if (key === 'arch') preferredArchApp = id;
+      }
+      try {
+        localStorage.setItem(TASKBAR_PINS_KEY, JSON.stringify({ pins: [...taskbarPins], arch: preferredArchApp }));
+      } catch { /* Pins still work when browser storage is disabled. */ }
+      renderTaskbar();
+    }
+
+    function appTaskbarId(win) {
+      return win.appId === 'arch' && state.arch.tab === 'paint' ? 'paint' : win.appId;
+    }
+
+    function launchFromBar(id) {
+      return openApp(id, id === 'arch' ? { subtab: 'arch' } : {});
+    }
+
+    function barAnchor(anchor) {
+      if (anchor?.isConnected) return anchor;
+      const selector = anchor?.dataset.tbApp ? '[data-tb-app="' + anchor.dataset.tbApp + '"]'
+        : anchor?.dataset.tb ? '[data-tb="' + anchor.dataset.tb + '"]' : null;
+      return (selector && root.querySelector(selector)) || root;
+    }
+
+    function closeBarPopup(restoreFocus = false) {
+      if (!barPopup) return;
+      const { panel, anchor, expanded, controls } = barPopup;
+      barPopup = null;
+      panel.remove();
+      if (anchor?.isConnected) {
+        anchor.classList.remove('rw-sv-popup-open');
+        if (expanded === null) anchor.removeAttribute('aria-expanded');
+        else anchor.setAttribute('aria-expanded', expanded);
+        if (controls === null) anchor.removeAttribute('aria-controls');
+        else anchor.setAttribute('aria-controls', controls);
+      }
+      if (restoreFocus) barAnchor(anchor).focus({ preventScroll: true });
+    }
+
+    function positionBarPopup(panel, anchor, event) {
+      const bounds = anchor?.getBoundingClientRect();
+      const stage = stageEl.getBoundingClientRect();
+      const pointer = event?.type === 'contextmenu' && (event.clientX || event.clientY);
+      const x = pointer ? event.clientX : bounds?.left ?? stage.left + 8;
+      const y = bounds?.top ?? stage.top + stage.height;
+      const { x: left, y: top, w, h } = stagePoint({ clientX: x, clientY: y });
+      const height = panel.offsetHeight;
+      let vertical = top - height - 5;
+      if (vertical < 6 && bounds) {
+        const bottom = stagePoint({ clientX: x, clientY: bounds.bottom }).y;
+        if (bottom + height + 5 < h) vertical = bottom + 5;
+      }
+      panel.style.left = clamp(left, 6, Math.max(6, w - panel.offsetWidth - 6)) + 'px';
+      panel.style.top = clamp(vertical, 6, Math.max(6, h - height - 6)) + 'px';
+    }
+
+    function createBarPopup(kind, label, previousAnchor, event, keepStart = false) {
+      if (barPopup?.kind === kind && !event) {
+        closeBarPopup(true);
+        return null;
+      }
+      closeBarPopup();
+      hideOverview();
+      hideTaskPreview();
+      if (!keepStart) {
+        closeShellPopovers();
+        renderPopovers();
+        renderTaskbar();
+        renderMobileDock();
+      }
+      const anchor = previousAnchor ? barAnchor(previousAnchor) : null;
+      const panel = document.createElement('div');
+      panel.id = 'rw-sv-bar-popup';
+      panel.className = 'rw-sv-bar-popup';
+      panel.tabIndex = -1;
+      panel.setAttribute('aria-label', label);
+      barPopup = {
+        kind, panel, anchor, event,
+        expanded: anchor?.getAttribute('aria-expanded') ?? null,
+        controls: anchor?.getAttribute('aria-controls') ?? null
+      };
+      anchor?.classList.add('rw-sv-popup-open');
+      anchor?.setAttribute('aria-expanded', 'true');
+      anchor?.setAttribute('aria-controls', panel.id);
+      stageEl.appendChild(panel);
+      panel.onfocusout = (focusEvent) => {
+        const next = focusEvent.relatedTarget;
+        if (next && next !== anchor && !panel.contains(next)) closeBarPopup();
+      };
+      panel.onkeydown = (keyEvent) => {
+        if (keyEvent.key === 'Escape' || keyEvent.key === 'Tab') {
+          if (keyEvent.key === 'Escape') keyEvent.preventDefault();
+          keyEvent.stopPropagation();
+          closeBarPopup(true);
+        }
+      };
+      return panel;
+    }
+
+    function showBarMenu(kind, label, anchor, items, event, keepStart = false) {
+      const panel = createBarPopup(kind, label, anchor, event, keepStart);
+      if (!panel) return;
+      const opener = barPopup.anchor;
+      panel.setAttribute('role', 'menu');
+      panel.innerHTML = items.map((item, index) => {
+        if (!item) return '<hr role="separator">';
+        const checked = item.current !== undefined;
+        return '<button type="button" class="rw-sv-menu-row" role="' + (checked ? 'menuitemradio' : 'menuitem') + '"' +
+          (checked ? ' aria-checked="' + item.current + '"' : '') + ' data-menu-index="' + index + '"' +
+          (item.disabled ? ' disabled>' : '>') + '<span class="rw-sv-menu-glyph">' + (item.glyph || '') +
+          '</span><span>' + esc(item.label) + '</span></button>';
+      }).join('');
+      panel.onclick = (clickEvent) => {
+        const button = clickEvent.target.closest('[data-menu-index]');
+        if (!button || button.disabled) return;
+        const item = items[Number(button.dataset.menuIndex)];
+        if (!item) return;
+        closeBarPopup(true);
+        item.run(barAnchor(opener));
+      };
+      const dismissKeys = panel.onkeydown;
+      panel.onkeydown = (keyEvent) => {
+        dismissKeys(keyEvent);
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(keyEvent.key)) return;
+        const rows = [...panel.querySelectorAll('[data-menu-index]:enabled')];
+        if (!rows.length) return;
+        keyEvent.preventDefault();
+        keyEvent.stopPropagation();
+        const active = rows.indexOf(document.activeElement);
+        const offset = keyEvent.key === 'ArrowDown' ? 1 : -1;
+        const next = keyEvent.key === 'Home' ? 0 : keyEvent.key === 'End' ? rows.length - 1
+          : (active + offset + rows.length) % rows.length;
+        rows[next].focus();
+      };
+      positionBarPopup(panel, barPopup.anchor, event);
+      (panel.querySelector('[data-menu-index]:enabled') || panel).focus({ preventScroll: true });
+    }
+
+    function taskbarEntries() {
+      return [...new Set([...taskbarPins].filter((id) => id !== 'arke').concat(windows.map((win) => win.appId)))];
+    }
+
+    function taskbarContext(anchor, event) {
+      const copy = BAR_COPY[locale];
+      const words = START_COPY[locale];
+      const control = anchor?.dataset.tb;
+      const appId = anchor?.dataset.tbApp;
+      const win = appId && windows.find((entry) => entry.appId === appId);
+      const row = (label, run, glyph) => ({ label, run, glyph });
+      if (control === 'start') {
+        showBarMenu('start-tools', t().taskbar.start, anchor, [
+          row(t().apps.arke.title, () => openApp('arke', { path: 'home' }), startArtwork('arke')),
+          row(t().apps.argus.title, () => openApp('argus'), startArtwork('argus')),
+          row(words.settings, () => openApp('settings'), ICONS.settings), null,
+          row(words.run, () => openApp('terminal'), ICONS.terminal),
+          row(files.name('network'), () => openApp('arke', { path: 'network' }), START_ICONS.network), null,
+          row(LAYOUT_COPY[locale].desktop, toggleDesktop, ICONS.thispc),
+          row(words.restart, triggerRecovery, START_ICONS.power)
+        ], event);
+      } else if (control === 'files' || (appId === 'arke' && !win)) {
+        const places = ['home', 'windows', 'profile', 'recycle'].map((path) => row(files.name(path), () => openApp('arke', { path })));
+        showBarMenu('arke-places', t().apps.arke.title, anchor, places, event);
+      } else if (appId) {
+        const id = win ? appTaskbarId(win) : appId === 'arch' ? preferredArchApp : appId;
+        const name = win ? getAppTitle(win) : getStartCatalog().find((app) => app.id === id).title;
+        const items = [row(name, win ? () => focusWindowContent(win.id) : () => launchFromBar(id), startArtwork(id))];
+        if (appId !== 'arke') {
+          items.push(row(appPinned(id) ? words.unpin : words.pin, () => {
+            toggleAppPin(id);
+            if (!taskbarEntries().includes(appId)) root.querySelector('.rw-tb-left .rw-tb-app').focus({ preventScroll: true });
+          }, START_ICONS.pin));
+        }
+        if (win) {
+          const wc = t().winControls;
+          items.push(null,
+            row(wc.restore, () => {
+              setWindowLayout(win, null);
+              focusWindowContent(win.id);
+            }, ICONS.restore),
+            { ...row(wc.minimize, () => minimizeWindow(win.id), ICONS.minimize), disabled: win.minimized },
+            { ...row(wc.maximize, () => {
+              setWindowLayout(win, 'max');
+              focusWindowContent(win.id);
+            }, ICONS.layout), disabled: win.maximized && !win.minimized },
+            row(workspaceCopy().move, (opener) => showOverview(opener, win), ICONS.move), null,
+            row(wc.close, () => {
+              closeWindow(win.id);
+              const next = root.querySelector('.rw-taskbar .rw-tb-app.is-active, .rw-tb-left .rw-tb-app') || root;
+              next.focus({ preventScroll: true });
+            }, ICONS.close)
+          );
+        }
+        showBarMenu('app:' + appId, name, anchor, items, event);
+      } else if (['quick', 'devices', 'volume'].includes(control)) {
+        const title = control === 'devices' ? t().quickSettings.bluetooth : control === 'volume' ? t().quickSettings.volume : copy.wifi;
+        showBarMenu('tray-options', title, anchor, [
+          row(title, () => openQuickPane(control), START_ICONS.network),
+          row(t().quickSettings.openSettings, () => openApp('settings'), ICONS.settings)
+        ], event);
+      } else if (control === 'ime') {
+        showTrayLanguages(anchor, event);
+      } else {
+        showBarMenu('taskbar-tools', copy.taskbar, anchor, [
+          row(t().apps.argus.title, () => openApp('argus'), startArtwork('argus')), null,
+          row(LAYOUT_COPY[locale].desktop, toggleDesktop, ICONS.thispc),
+          row(workspaceCopy().title, toggleOverview, ICONS.desktops),
+          row(t().desktop.context.refresh, () => {
+            renderDesktopIcons();
+            drawWallpaper();
+          }), null,
+          row(t().quickSettings.openSettings, () => openApp('settings'), ICONS.settings)
+        ], event);
+      }
+    }
+
+    function showTaskbarOverflow(anchor) {
+      const entries = taskbarEntries();
+      if (!entries.length) return;
+      showBarMenu('tasks', BAR_COPY[locale].taskList, anchor, entries.map((id) => {
+        const win = windows.find((entry) => entry.appId === id);
+        const target = id === 'arch' ? (win ? appTaskbarId(win) : preferredArchApp) : id;
+        const name = win ? getAppTitle(win) : getStartCatalog().find((app) => app.id === target).title;
+        return {
+          label: win && win.desktop !== currentDesktop ? name + ' · ' + desktopName(win.desktop) : name,
+          run: win ? () => focusWindowContent(win.id) : () => launchFromBar(target),
+          glyph: startArtwork(target),
+          current: Boolean(win && win.id === currentDesktop.activeWinId && windowIsVisible(win))
+        };
+      }));
+    }
+
+    function showTrayLanguages(anchor, event) {
+      const labels = { 'zh-CN': '简体中文', en: 'English', ko: '한국어' };
+      showBarMenu('languages', t().taskbar.trayIme, anchor, Object.entries(labels).map(([id, label]) => ({
+        label, current: id === locale, run: () => setLocale(id)
+      })), event);
+    }
+
+    function showTrayCalendar(anchor) {
+      const copy = BAR_COPY[locale];
+      const panel = createBarPopup('calendar', copy.calendar, anchor);
+      if (!panel) return;
+      panel.setAttribute('role', 'dialog');
+      panel.classList.add('rw-sv-calendar');
+      const now = new Date();
+      let month = new Date(now.getFullYear(), now.getMonth(), 1);
+      const monthFormat = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long' });
+      const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+      const weekStart = locale === 'en' ? 0 : 1;
+      const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'full' });
+
+      function render(direction) {
+        const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+        const empties = (month.getDay() - weekStart + 7) % 7;
+        const present = month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth();
+        panel.innerHTML = [
+          '<header><b aria-live="polite">' + esc(monthFormat.format(month)) + '</b>',
+          '<button type="button" data-month="-1" aria-label="' + esc(copy.prevMonth) + '">' + START_ICONS.back + '</button>',
+          '<button type="button" data-month="1" aria-label="' + esc(copy.nextMonth) + '">' + START_ICONS.next + '</button></header>',
+          '<div class="rw-sv-calendar-grid">',
+          ...Array.from({ length: 7 }, (_, i) => '<b>' + esc(dayFormat.format(new Date(2024, 0, 7 + weekStart + i))) + '</b>'),
+          ...Array.from({ length: empties }, () => '<span aria-hidden="true"></span>'),
+          ...Array.from({ length: days }, (_, i) => '<span' + (present && i + 1 === now.getDate() ? ' aria-current="date"' : '') + '>' + (i + 1) + '</span>'),
+          '</div><button type="button" data-month="0" class="rw-sv-calendar-today">' + esc(dateFormat.format(now)) + '</button>'
+        ].join('');
+        positionBarPopup(panel, barPopup.anchor);
+        panel.querySelector('[data-month="' + direction + '"]').focus({ preventScroll: true });
+      }
+
+      panel.onclick = (clickEvent) => {
+        const button = clickEvent.target.closest('[data-month]');
+        if (!button) return;
+        const shift = Number(button.dataset.month);
+        month = !shift ? new Date(now.getFullYear(), now.getMonth(), 1)
+          : new Date(month.getFullYear(), month.getMonth() + shift, 1);
+        render(shift);
+      };
+      render('0');
+    }
+
+    function openQuickPane(mode) {
+      closeBarPopup();
+      hideOverview();
+      hideTaskPreview();
+      const opening = !quickOpen || quickPane !== mode;
+      closeShellPopovers();
+      quickOpen = opening;
+      quickPane = mode;
+      renderPopovers();
+      renderTaskbar();
+      renderMobileDock();
+      if (opening) {
+        const target = mode === 'volume' ? '[data-qs-vol]' : mode === 'devices' ? '[data-qs="bt"]' : '[data-qs="wifi"]';
+        root.querySelector('.rw-quick-popover').querySelector(target)?.focus({ preventScroll: true });
+      }
+    }
+
+
     function renderTaskbar() {
+      closeBarPopup();
       const tt = t();
+      const copy = BAR_COPY[locale];
       const tb = root.querySelector('.rw-taskbar');
-      const runningIds = windows.map((win) => win.appId);
-      const openOrPinned = new Set([...[...taskbarPins].filter(id => id !== 'arke'), ...runningIds]);
-      const fwOn = state.security.firewallOn;
+      const entries = taskbarEntries();
+      const arkeOpen = windows.some((win) => win.appId === 'arke');
       const focused = tb.contains(document.activeElement) ? document.activeElement : null;
       const appScroll = tb.querySelector('.rw-tb-apps')?.scrollLeft ?? 0;
       const now = new Date();
       const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
       const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
 
-      function appButton(appId) {
-        const win = windows.find((item) => item.appId === appId);
-        const isActive = win && currentDesktop.activeWinId === win.id && windowIsVisible(win);
+      const appButton = (appId) => {
+        const win = windows.find((entry) => entry.appId === appId);
+        const active = win && currentDesktop.activeWinId === win.id && windowIsVisible(win);
         const elsewhere = win && win.desktop !== currentDesktop;
         const arke = appId === 'arke';
-        const paint = appId === 'arch' && (win ? state.arch.tab === 'paint' : preferredArchApp === 'paint');
-        const label = win ? getAppTitle(win) : paint ? tt.startMenu.items.paint.name : tt.apps[appId].title;
+        const id = win ? appTaskbarId(win) : appId === 'arch' ? preferredArchApp : appId;
+        const label = win ? getAppTitle(win) : id === 'paint' ? tt.startMenu.items.paint.name : tt.apps[appId].title;
         const title = elsewhere ? `${label} · ${desktopName(win.desktop)}` : label;
         return `
-          <button type="button" class="rw-tb-app ${arke ? 'rw-tb-arke' : ''} ${win ? 'is-open' : ''} ${isActive ? 'is-active' : ''}${elsewhere ? ' rw-ws-elsewhere' : ''}"
+          <button type="button" class="rw-tb-app ${arke ? 'rw-tb-arke' : ''} ${win ? 'is-open' : ''} ${active ? 'is-active' : ''}${elsewhere ? ' rw-ws-elsewhere' : ''}"
             data-tb-app="${appId}" title="${esc(title)}" aria-label="${esc(title)}"
-            ${win ? 'aria-haspopup="dialog" aria-controls="rw-ws-preview" aria-keyshortcuts="ArrowUp" aria-expanded="false"' : ''}>
-            ${startArtwork(paint ? 'paint' : appId)}
+            ${win ? 'aria-haspopup="dialog" aria-controls="rw-ws-preview" aria-keyshortcuts="ArrowUp Shift+F10" aria-expanded="false"' : 'aria-keyshortcuts="Shift+F10"'}>
+            ${startArtwork(id)}
             ${win ? `<span class="rw-tb-app-txt">${esc(label)}</span>` : ''}
             <i class="rw-tb-pill"></i>
           </button>
         `;
-      }
+      };
+      const traySettings = (id, label, glyph, flags = '') => `
+        <button type="button" class="rw-tray-btn ${flags}${quickOpen && quickPane === id ? ' is-open' : ''}" data-tb="${id}"
+          title="${esc(label)}" aria-label="${esc(label)}" aria-expanded="${quickOpen && quickPane === id}" aria-controls="rw-sv-tray-pane">${glyph}</button>
+      `;
+      const fw = state.security.firewallOn;
+      const desktopLabel = currentDesktop.showingDesktop ? LAYOUT_COPY[locale].resume : LAYOUT_COPY[locale].desktop;
+      const arkeQuick = arkeOpen ? `
+        <button type="button" class="rw-tb-app rw-tb-arke" data-tb="files" title="${esc(tt.apps.arke.title)}"
+          aria-label="${esc(tt.apps.arke.title)}" aria-keyshortcuts="Shift+F10">${startArtwork('arke')}</button>` : appButton('arke');
 
       tb.innerHTML = `
         <div class="rw-tb-left">
-          <button type="button" class="rw-tb-start ${startOpen ? 'is-open' : ''}" data-tb="start" aria-label="${esc(tt.taskbar.start)}"
-            title="${esc(tt.taskbar.start)}" aria-expanded="${startOpen}" aria-controls="rw-sv-start-menu" aria-keyshortcuts="Alt+S Control+Space">
+          <button type="button" class="rw-tb-start${startOpen ? ' is-open' : ''}" data-tb="start" aria-label="${esc(tt.taskbar.start)}"
+            title="${esc(tt.taskbar.start)}" aria-expanded="${startOpen}" aria-controls="rw-sv-start-menu" aria-keyshortcuts="Alt+S Control+Space Shift+F10">
             ${ICONS.win}
           </button>
-          ${runningIds.includes('arke') ? `<button type="button" class="rw-tb-app rw-tb-arke" data-tb="files" title="${esc(tt.apps.arke.title)}" aria-label="${esc(tt.apps.arke.title)}">${startArtwork('arke')}</button>` : appButton('arke')}
+          ${arkeQuick}
         </div>
-
         <div class="rw-tb-apps">
-          ${[...openOrPinned].map(appButton).join('')}
+          ${entries.map(appButton).join('')}
         </div>
-
+        ${entries.length ? `
+          <button type="button" class="rw-tray-btn rw-sv-more" data-tb="more" title="${esc(copy.taskList)}" aria-label="${esc(copy.taskList)}"
+            aria-haspopup="menu" aria-expanded="false">${START_ICONS.more}</button>` : ''}
         <div class="rw-tb-tray">
-          <button type="button" class="rw-tray-btn rw-ws-trigger${overviewOpen ? ' is-open' : ''}" data-tb="desktops" title="${esc(workspaceCopy().title)} (${WORKSPACE_SHORTCUT})" aria-label="${esc(workspaceCopy().title + ' · ' + desktopName(currentDesktop))}" aria-expanded="${overviewOpen}" aria-controls="rw-ws-overview" aria-haspopup="dialog" aria-keyshortcuts="${WORKSPACE_SHORTCUT}"${shellStatus === 'recovering' ? ' disabled' : ''}>
+          <button type="button" class="rw-tray-btn rw-ws-trigger${overviewOpen ? ' is-open' : ''}" data-tb="desktops" title="${esc(workspaceCopy().title)} (${WORKSPACE_SHORTCUT})"
+            aria-label="${esc(workspaceCopy().title + ' · ' + desktopName(currentDesktop))}" aria-expanded="${overviewOpen}" aria-controls="rw-ws-overview"
+            aria-haspopup="dialog" aria-keyshortcuts="${WORKSPACE_SHORTCUT}"${shellStatus === 'recovering' ? ' disabled' : ''}>
             ${ICONS.desktops}<span aria-hidden="true">${currentDesktop.number}</span>
           </button>
-          <button type="button" class="rw-tray-btn rw-fw-badge ${fwOn ? 'is-safe' : 'is-risk'}" data-tb="firewall" title="${esc(fwOn ? tt.taskbar.trayFirewallOn : tt.taskbar.trayFirewallOff)}">
+          <button type="button" class="rw-tray-btn rw-fw-badge ${fw ? 'is-safe' : 'is-risk'}" data-tb="firewall"
+            title="${esc(fw ? tt.taskbar.trayFirewallOn : tt.taskbar.trayFirewallOff)}" aria-label="${esc(fw ? tt.taskbar.trayFirewallOn : tt.taskbar.trayFirewallOff)}">
             ${ICONS.shield}
           </button>
-          <button type="button" class="rw-tray-btn rw-ime-btn" data-tb="ime" title="${esc(tt.taskbar.trayIme)}" aria-label="${esc(tt.taskbar.trayIme)}">${esc(tt.langLabel)}</button>
-          <button type="button" class="rw-tray-btn rw-tray-bluetooth${state.quick.bluetooth ? '' : ' is-off'}" data-tb="devices"
-            title="${esc(tt.quickSettings.bluetooth)}" aria-label="${esc(tt.quickSettings.bluetooth)}">${START_ICONS.bluetooth}</button>
-          <button type="button" class="rw-tray-btn rw-tray-connect${quickOpen ? ' is-open' : ''}" data-tb="quick"
-            title="${esc(tt.taskbar.trayQuick)}" aria-label="${esc(tt.taskbar.trayQuick)}" aria-expanded="${quickOpen}">
-            <span aria-hidden="true" class="${state.quick.wifi ? '' : 'is-off'}">${ICONS.thispc}</span>
-            <span aria-hidden="true">${state.quick.volume > 0 ? START_ICONS.volume : START_ICONS.mute}</span>
+          <button type="button" class="rw-tray-btn rw-ime-btn" data-tb="ime" title="${esc(tt.taskbar.trayIme)}"
+            aria-haspopup="menu" aria-expanded="false" aria-label="${esc(tt.taskbar.trayIme)}">${esc(tt.langLabel)}</button>
+          ${traySettings('devices', tt.quickSettings.bluetooth, START_ICONS.bluetooth, 'rw-tray-bluetooth' + (state.quick.bluetooth ? '' : ' is-off'))}
+          ${traySettings('quick', copy.wifi, ICONS.thispc, 'rw-tray-network' + (state.quick.wifi ? '' : ' is-off'))}
+          ${traySettings('volume', tt.quickSettings.volume, state.quick.volume ? START_ICONS.volume : START_ICONS.mute, 'rw-tray-audio')}
+          <button type="button" class="rw-tray-clock" data-tb="clock" title="${esc(copy.calendar)}"
+            aria-label="${esc(copy.calendar)}" aria-haspopup="dialog" aria-expanded="false">
+            <b>${esc(timeStr)}</b><span>${esc(dateStr)}</span>
           </button>
-          <div class="rw-tray-clock" title="${esc(tt.taskbar.trayClockTitle)}">
-            <b>${esc(timeStr)}</b>
-            <span>${esc(dateStr)}</span>
-          </div>
           <button type="button" class="rw-tray-btn rw-tray-desktop" data-tb="desktop" aria-pressed="${currentDesktop.showingDesktop}"
-            title="${esc(currentDesktop.showingDesktop ? LAYOUT_COPY[locale].resume : LAYOUT_COPY[locale].desktop)}"
-            aria-label="${esc(currentDesktop.showingDesktop ? LAYOUT_COPY[locale].resume : LAYOUT_COPY[locale].desktop)}"></button>
+            title="${esc(desktopLabel)}" aria-label="${esc(desktopLabel)}"></button>
         </div>
       `;
 
       tb.querySelector('.rw-tb-apps').scrollLeft = appScroll;
-      if (focused?.dataset.tbApp) tb.querySelector(`[data-tb-app="${focused.dataset.tbApp}"]`)?.focus({ preventScroll: true });
-      if (focused?.dataset.tb) tb.querySelector(`[data-tb="${focused.dataset.tb}"]`)?.focus({ preventScroll: true });
+      if (focused) barAnchor(focused).focus({ preventScroll: true });
       if (preview?.anchor && !preview.anchor.isConnected) {
-        preview.anchor = tb.querySelector(`[data-tb-app="${preview.win.appId}"]`);
+        preview.anchor = tb.querySelector('[data-tb-app="' + preview.win.appId + '"]');
         preview.anchor?.setAttribute('aria-expanded', 'true');
         positionTaskPreview();
       }
 
-      tb.onclick = (e) => {
-        const appBtn = e.target.closest('[data-tb-app]');
-        if (appBtn) {
+      tb.onclick = (event) => {
+        const app = event.target.closest('[data-tb-app]');
+        if (app) {
+          closeBarPopup();
           hideTaskPreview();
-          const appId = appBtn.dataset.tbApp;
-          if (appId === 'arch' && preferredArchApp === 'paint' && !windows.some((win) => win.appId === 'arch')) openApp('paint');
-          else toggleTaskbarApp(appId);
+          const id = app.dataset.tbApp;
+          if (id === 'arch' && !windows.some((win) => win.appId === 'arch')) launchFromBar(preferredArchApp);
+          else toggleTaskbarApp(id);
           return;
         }
-        const actBtn = e.target.closest('[data-tb]');
-        if (!actBtn) return;
-        const act = actBtn.dataset.tb;
-        if (act === 'files') { openApp('arke'); return; }
-        if (act === 'desktops') {
+        const button = event.target.closest('[data-tb]');
+        if (!button) return;
+        const action = button.dataset.tb;
+        if (action === 'ime') showTrayLanguages(button);
+        else if (action === 'clock') showTrayCalendar(button);
+        else if (action === 'more') showTaskbarOverflow(button);
+        else if (action === 'desktops') {
+          closeBarPopup();
           toggleOverview();
-          return;
-        }
-        if (act === 'desktop') {
-          toggleDesktop();
-          return;
-        }
-        hideOverview();
-        hideTaskPreview();
-        if (act === 'start') {
-          startOpen = !startOpen;
-          quickOpen = false;
-          switcherOpen = false;
-          renderPopovers();
-          renderTaskbar();
-        } else if (act === 'firewall') {
-          openApp('settings');
-        } else if (act === 'ime') {
-          const order = ['zh-CN', 'en', 'ko'];
-          const next = order[(order.indexOf(locale) + 1) % order.length];
-          setLocale(next);
-        } else if (act === 'quick' || act === 'devices') {
-          quickOpen = act === 'devices' || !quickOpen;
-          startOpen = false;
-          switcherOpen = false;
-          renderPopovers();
-          renderTaskbar();
-          if (act === 'devices') root.querySelector('[data-qs="bt"]')?.focus({ preventScroll: true });
+        } else if (['quick', 'devices', 'volume'].includes(action)) openQuickPane(action);
+        else {
+          closeBarPopup();
+          hideOverview();
+          hideTaskPreview();
+          if (action === 'files') openApp('arke');
+          else if (action === 'desktop') toggleDesktop();
+          else if (action === 'firewall') openApp('settings');
+          else if (action === 'start') {
+            const opening = !startOpen;
+            closeShellPopovers();
+            startOpen = opening;
+            renderPopovers();
+            renderTaskbar();
+            renderMobileDock();
+          }
         }
       };
     }
@@ -1746,16 +2380,24 @@
     }
 
     function buildPreviewThumbnail() {
-      if (!preview) return;
-      const { source, win, frame } = preview;
+      if (preview) buildWindowThumbnail(preview);
+    }
+
+    function buildWindowThumbnail(view, wholeWindow = false) {
+      const { source, win, frame } = view;
       const clone = source.cloneNode(true);
+      if (wholeWindow) {
+        clone.className = 'rw-window-thumbnail';
+        clone.removeAttribute('data-win-id');
+        clone.removeAttribute('style');
+      }
       clone.classList.add('rw-ws-thumbnail-body');
       clone.inert = true;
       const original = [source, ...source.querySelectorAll('*')];
       const copied = [clone, ...clone.querySelectorAll('*')];
-      preview.scrollers = [];
-      preview.fields = [];
-      preview.surfaces = [];
+      view.scrollers = [];
+      view.fields = [];
+      view.surfaces = [];
       for (let i = 0; i < original.length; i++) {
         const from = original[i];
         const to = copied[i];
@@ -1768,21 +2410,21 @@
             canvas.className = to.className;
             to.replaceWith(canvas);
           }
-          preview.surfaces.push([from, canvas]);
-        } else if (from.matches('audio, iframe, object, embed, source')) {
+          view.surfaces.push([from, canvas]);
+        } else if (from.matches('audio, iframe, object, embed, source, .rw-rh')) {
           to.remove();
         } else {
-          if (from.matches('input, textarea, select')) preview.fields.push([from, to]);
+          if (from.matches('input, textarea, select')) view.fields.push([from, to]);
           if (from === source || from.scrollHeight > from.clientHeight || from.scrollWidth > from.clientWidth) {
-            preview.scrollers.push([from, to]);
+            view.scrollers.push([from, to]);
           }
         }
       }
 
-      const size = win.maximized || win.snapped ? layoutBounds(win.maximized ? 'max' : win.snapped) : floatingBounds(win);
+      const size = win.maximized || win.snapped ? layoutBounds(win.maximized ? 'max' : win.snapped, win.desktop) : floatingBounds(win);
       const compact = isMobileWidth(root);
       const width = source.clientWidth || Math.max(1, (compact ? stageEl.clientWidth - 14 : size.w - 2));
-      const height = source.clientHeight || Math.max(1, (compact ? stageEl.clientHeight - 14 : size.h) - 38);
+      const height = source.clientHeight || Math.max(1, (compact ? stageEl.clientHeight - 14 : size.h) - (wholeWindow ? 2 : 38));
       const ratio = Math.min(frame.clientWidth / width, frame.clientHeight / height, 1);
       clone.style.width = `${width}px`;
       clone.style.height = `${height}px`;
@@ -1790,20 +2432,23 @@
       clone.style.top = `${Math.max(0, (frame.clientHeight - height * ratio) / 2)}px`;
       clone.style.transform = `scale(${ratio})`;
       frame.replaceChildren(clone);
-      syncPreviewState();
+      syncWindowThumbnail(view);
     }
 
     function syncPreviewState() {
-      if (!preview) return;
-      for (const [from, to] of preview.fields) {
+      if (preview) syncWindowThumbnail(preview);
+    }
+
+    function syncWindowThumbnail(view) {
+      for (const [from, to] of view.fields) {
         to.value = from.value;
         if (from.matches('[type="radio"],[type="checkbox"]')) to.checked = from.checked;
       }
-      for (const [from, to] of preview.scrollers) {
+      for (const [from, to] of view.scrollers) {
         to.scrollTop = from.scrollTop;
         to.scrollLeft = from.scrollLeft;
       }
-      for (const [from, to] of preview.surfaces) {
+      for (const [from, to] of view.surfaces) {
         const width = from.videoWidth || from.width;
         const height = from.videoHeight || from.height;
         if (!width || !height || (from.tagName === 'VIDEO' && from.readyState < 2)) {
@@ -1907,7 +2552,7 @@
 
     taskbarEl.onpointerover = (e) => {
       const target = previewTarget(e);
-      if (e.pointerType === 'touch' || !target || target.button.contains(e.relatedTarget)) return;
+      if (barPopup || e.pointerType === 'touch' || !target || target.button.contains(e.relatedTarget)) return;
       clearTimeout(previewCloseTimer);
       clearTimeout(previewTimer);
       if (preview?.win === target.win) return;
@@ -1920,18 +2565,31 @@
       if (!target || target.button.contains(e.relatedTarget) || previewPanel.contains(e.relatedTarget)) return;
       queuePreviewClose();
     };
-    taskbarEl.onkeydown = (e) => {
-      const target = previewTarget(e);
-      if (!target || e.key !== 'ArrowUp' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault();
+    function keyboardMenuKey(event) {
+      return event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10');
+    }
+
+    taskbarEl.onkeydown = (event) => {
+      if (keyboardMenuKey(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        taskbarContext(event.target.closest('[data-tb-app], [data-tb]'), event);
+        return;
+      }
+      const target = previewTarget(event);
+      if (!target || event.key !== 'ArrowUp' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      closeBarPopup();
       showTaskPreview(target.win, target.button, true);
     };
-    taskbarEl.oncontextmenu = (e) => {
-      const target = previewTarget(e);
-      if (!target) return;
-      e.preventDefault();
-      showTaskPreview(target.win, target.button, true);
+    taskbarEl.oncontextmenu = (event) => {
+      if (shellStatus !== 'running') return;
+      event.preventDefault();
+      taskbarContext(event.target.closest('[data-tb-app], [data-tb]'), event);
     };
+    root.addEventListener('pointerdown', (event) => {
+      if (barPopup && !barPopup.panel.contains(event.target) && !barPopup.anchor?.contains(event.target)) closeBarPopup();
+    }, true);
 
     function renderMobileDock() {
       const tt = t().mobileDock;
@@ -1975,6 +2633,7 @@
           renderTaskbar();
           renderMobileDock();
         } else if (mode === 'quick') {
+          quickPane = 'all';
           quickOpen = !quickOpen;
           startOpen = false;
           mobileWinPickerOpen = false;
@@ -2003,10 +2662,34 @@
     /* -----------------------------------------------------------
        Popovers: Start Menu, Quick Settings, Switcher, Context Menu
        ----------------------------------------------------------- */
+    let barPopup = null;
+    let quickPane = 'all';
+    let volumeBeforeMute = state.quick.volume;
+    const BAR_COPY = {
+      'zh-CN': {
+        taskbar: '任务栏', taskList: '任务栏应用', calendar: '日历', prevMonth: '上个月', nextMonth: '下个月',
+        wifi: '网络', connected: '已连接', disconnected: '未连接', on: '已开启', off: '已关闭',
+        mute: '静音', unmute: '取消静音', devices: '蓝牙和设备',
+        open: '打开'
+      },
+      en: {
+        taskbar: 'Taskbar', taskList: 'Taskbar apps', calendar: 'Calendar', prevMonth: 'Previous month', nextMonth: 'Next month',
+        wifi: 'Network', connected: 'Connected', disconnected: 'Disconnected', on: 'On', off: 'Off',
+        mute: 'Mute', unmute: 'Unmute', devices: 'Bluetooth and devices',
+        open: 'Open'
+      },
+      ko: {
+        taskbar: '작업 표시줄', taskList: '작업 표시줄 앱', calendar: '달력', prevMonth: '이전 달', nextMonth: '다음 달',
+        wifi: '네트워크', connected: '연결됨', disconnected: '연결되지 않음', on: '켜짐', off: '꺼짐',
+        mute: '음소거', unmute: '음소거 해제', devices: '블루투스 및 장치',
+        open: '열기'
+      }
+    };
     let startQuery = '';
     let startAllApps = false;
     const TASKBAR_PINS_KEY = 'rustwindows11.sv09.taskbar';
     const START_ICONS = {
+      more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
       search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>',
       all: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg>',
       next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
@@ -2059,7 +2742,7 @@
       if (id === 'argus') return '<img class="rw-sv-arke-mark" src="assets/argus.svg" width="22" height="22" alt="" draggable="false">';
       return id === 'arke'
         ? '<img class="rw-sv-arke-mark" src="assets/arke.png" width="24" height="24" alt="" draggable="false">'
-        : ICONS[id];
+        : id === 'argus' ? '<img class="rw-sv-app-icon" src="assets/argus.svg" width="24" height="24" alt="" draggable="false">' : ICONS[id];
     }
 
     function getStartCatalog() {
@@ -2120,12 +2803,11 @@
         ${matches.length ? `
           <div class="rw-start-results" role="list">
             ${matches.map((item, idx) => {
-              const arch = item.id === 'arch' || item.id === 'paint';
-              const pinned = taskbarPins.has(arch ? 'arch' : item.id) && (!arch || item.id === preferredArchApp);
+              const pinned = appPinned(item.id);
               const pinLabel = (pinned ? copy.unpin : copy.pin) + ' · ' + item.title;
               return `
                 <div class="rw-start-program" role="listitem">
-                  <button type="button" class="rw-start-item${q && idx === 0 ? ' is-top-hit' : ''}" data-start-launch="${item.id}">
+                  <button type="button" class="rw-start-item${q && idx === 0 ? ' is-top-hit' : ''}" data-start-launch="${item.id}" aria-keyshortcuts="Shift+F10">
                     <span class="rw-start-glyph" data-glyph="${item.id}">${startArtwork(item.id)}</span>
                     <span class="rw-start-meta"><b>${esc(item.title)}</b>${q ? `<small>${esc(item.desc)}</small>` : ''}</span>
                   </button>
@@ -2166,8 +2848,9 @@
       ];
       const places = [
         ['thispc', ICONS.thispc, copy.thispc], ['desktop', ICONS.layout, copy.desktop],
-        ['recycle', ICONS.recycle, copy.recycle], ['network', START_ICONS.network, copy.network],
-        ['settings', ICONS.settings, copy.settings], ['terminal', ICONS.terminal, copy.run]
+        ['network', START_ICONS.network, files.name('network')], ['settings', ICONS.settings, copy.settings],
+        ['devices', START_ICONS.bluetooth, BAR_COPY[locale].devices], ['recycle', ICONS.recycle, copy.recycle],
+        ['terminal', ICONS.terminal, copy.run]
       ];
       pop.innerHTML = `
         <div class="rw-start-apps">
@@ -2182,10 +2865,10 @@
           </div>
         </div>
         <div class="rw-start-system">
-          <div class="rw-start-account">
+          <button type="button" class="rw-start-account" data-start-place="profile" title="${esc(files.name('profile'))}">
             <span>${START_ICONS.user}</span>
-            <div><b>Administrator</b><small>${esc(copy.account)}</small></div>
-          </div>
+            <span><b>Administrator</b><small>${esc(copy.account)}</small></span>
+          </button>
           <button class="rw-start-meters" type="button" data-start-place="argus" aria-label="${esc(t().apps.argus.title)}">
             ${meters.map(({ key, label, value, samples }) => {
               const series = samples.slice(-18);
@@ -2218,6 +2901,35 @@
         startQuery = searchInp.value;
         renderStartResults(pop);
       };
+      function showStartAppMenu(button, event) {
+        if (!button) return;
+        const id = button.dataset.startLaunch;
+        const copy = START_COPY[locale];
+        const item = getStartCatalog().find((app) => app.id === id);
+        if (!item) return;
+        const commands = [{ label: BAR_COPY[locale].open, glyph: startArtwork(id), run: () => launch(id) }];
+        if (id !== 'arke') {
+          commands.push({
+            label: appPinned(id) ? copy.unpin : copy.pin,
+            glyph: START_ICONS.pin,
+            run: () => {
+              renderStartPin(id);
+              pop.querySelector('[data-start-launch="' + id + '"]')?.focus({ preventScroll: true });
+            }
+          });
+        }
+        showBarMenu('start:' + id, item.title, button, commands, event, true);
+      }
+      function renderStartPin(id) {
+        toggleAppPin(id);
+        renderStartResults(pop);
+      }
+      pop.oncontextmenu = (event) => {
+        const button = event.target.closest('.rw-start-program')?.querySelector('[data-start-launch]');
+        if (!button) return;
+        event.preventDefault();
+        showStartAppMenu(button, event);
+      };
       pop.onclick = (e) => {
         const btn = e.target.closest('button');
         if (!btn) return;
@@ -2225,18 +2937,7 @@
           launch(btn.dataset.startLaunch);
         } else if (btn.dataset.startPin) {
           const id = btn.dataset.startPin;
-          const appId = id === 'paint' ? 'arch' : id;
-          if (taskbarPins.has(appId) && (appId !== 'arch' || preferredArchApp === id)) {
-            taskbarPins.delete(appId);
-          } else {
-            taskbarPins.add(appId);
-            if (appId === 'arch') preferredArchApp = id;
-          }
-          try {
-            localStorage.setItem(TASKBAR_PINS_KEY, JSON.stringify({ pins: [...taskbarPins], arch: preferredArchApp }));
-          } catch { /* Pins still apply in memory. */ }
-          renderTaskbar();
-          renderStartResults(pop);
+          renderStartPin(id);
           pop.querySelector(`[data-start-pin="${id}"]`)?.focus({ preventScroll: true });
         } else if (btn.hasAttribute('data-start-programs')) {
           startAllApps = !startAllApps;
@@ -2246,17 +2947,12 @@
           else searchInp.focus({ preventScroll: true });
         } else {
           const place = btn.dataset.startPlace;
-          if (['thispc', 'desktop', 'recycle'].includes(place)) {
+          if (['thispc', 'desktop', 'profile', 'network', 'recycle'].includes(place)) {
             openApp('arke', { path: place });
           } else if (place === 'settings' || place === 'terminal' || place === 'argus') {
             launch(place);
-          } else if (place === 'network') {
-            startOpen = false;
-            quickOpen = true;
-            renderPopovers();
-            renderTaskbar();
-            renderMobileDock();
-            root.querySelector('[data-qs="wifi"]')?.focus({ preventScroll: true });
+          } else if (place === 'devices') {
+            openQuickPane('devices');
           } else if (place === 'show-desktop') {
             if (currentDesktop.showingDesktop || !windows.some(windowIsVisible)) {
               startOpen = false;
@@ -2275,6 +2971,15 @@
 
       pop.onkeydown = (e) => {
         if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (keyboardMenuKey(e)) {
+          const button = e.target.closest('.rw-start-program')?.querySelector('[data-start-launch]');
+          if (button) {
+            e.preventDefault();
+            e.stopPropagation();
+            showStartAppMenu(button, e);
+          }
+          return;
+        }
         if (e.key === 'Escape') {
           e.preventDefault();
           const power = pop.querySelector('.rw-start-power[open]');
@@ -2303,6 +3008,9 @@
         if (fromField && e.key === 'Enter') {
           e.preventDefault();
           launch(selection[0].dataset.startLaunch);
+        } else if (fromIndex >= 0 && (e.key === 'Home' || e.key === 'End')) {
+          e.preventDefault();
+          selection[e.key === 'Home' ? 0 : selection.length - 1].focus();
         } else if ((fromField || fromIndex >= 0) && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
           e.preventDefault();
           const toIndex = fromField
@@ -2325,87 +3033,331 @@
       pop.hidden = !quickOpen;
       if (!quickOpen) return;
       const qs = t().quickSettings;
+      const copy = BAR_COPY[locale];
       const fwOn = state.security.firewallOn;
-
+      const mode = quickPane;
+      const title = mode === 'devices' ? qs.bluetooth : mode === 'volume' ? qs.volume : mode === 'quick' ? copy.wifi : qs.title;
+      const focused = pop.contains(document.activeElement) ? document.activeElement : null;
+      const lastAction = focused?.dataset.qs;
+      const volumeFocused = focused?.hasAttribute('data-qs-vol');
+      const audioGlyph = state.quick.volume ? START_ICONS.volume : START_ICONS.mute;
+      const toggle = (id, label, status, glyph, enabled) => `
+        <button type="button" class="rw-qtile${enabled ? ' is-on' : ''}" data-qs="${id}" aria-pressed="${enabled}">
+          ${glyph}<span><b>${esc(label)}</b><small>${esc(status)}</small></span>
+        </button>
+      `;
+      pop.dataset.trayPane = mode;
+      pop.id = 'rw-sv-tray-pane';
+      pop.setAttribute('role', 'region');
+      pop.setAttribute('aria-label', title);
       pop.innerHTML = `
         <div class="rw-quick-hd">
-          <b>${esc(qs.title)}</b>
-          <span class="rw-mono rw-muted">${esc(t().langLabel)}</span>
+          <b>${esc(title)}</b>
+          <button type="button" class="rw-sv-tray-close" data-qs="dismiss" aria-label="${esc(t().winControls.close)}">${ICONS.close}</button>
         </div>
-        <div class="rw-quick-toggles">
-          <button type="button" class="rw-qtile ${state.quick.wifi ? 'is-on' : ''}" data-qs="wifi">
-            <span>📶</span><b>${esc(qs.wifi)}</b>
-          </button>
-          <button type="button" class="rw-qtile ${state.quick.bluetooth ? 'is-on' : ''}" data-qs="bt">
-            <span>ᛒ</span><b>${esc(qs.bluetooth)}</b>
-          </button>
-          <button type="button" class="rw-qtile is-full ${fwOn ? 'is-safe' : 'is-risk'}" data-qs="fw">
-            ${ICONS.shield}
-            <div>
-              <b>${esc(qs.firewall)}</b>
-              <small>${esc(fwOn ? qs.firewallOn : qs.firewallOff)}</small>
-            </div>
-          </button>
-        </div>
-        <label class="rw-quick-vol">
-          <span>🔊 ${esc(qs.volume)} (${state.quick.volume}%)</span>
-          <input type="range" min="0" max="100" value="${state.quick.volume}" data-qs-vol />
-        </label>
-        <button type="button" class="rw-btn-sm is-accent rw-wfull" data-qs="open-settings">${esc(qs.openSettings)}</button>
+        ${mode !== 'volume' ? `<div class="rw-quick-toggles">
+          ${mode !== 'devices' ? toggle('wifi', qs.wifi, state.quick.wifi ? copy.connected : copy.disconnected, START_ICONS.network, state.quick.wifi) : ''}
+          ${mode !== 'quick' ? toggle('bt', qs.bluetooth, state.quick.bluetooth ? copy.on : copy.off, START_ICONS.bluetooth, state.quick.bluetooth) : ''}
+          ${mode !== 'devices' ? `
+            <button type="button" class="rw-qtile is-full ${fwOn ? 'is-safe' : 'is-risk'}" data-qs="fw" aria-pressed="${fwOn}">
+              ${ICONS.shield}<span><b>${esc(qs.firewall)}</b><small>${esc(fwOn ? qs.firewallOn : qs.firewallOff)}</small></span>
+            </button>` : ''}
+        </div>` : ''}
+        ${mode === 'all' || mode === 'volume' ? `
+          <div class="rw-sv-tray-volume">
+            <button type="button" data-qs="mute" aria-pressed="${!state.quick.volume}"
+              aria-label="${esc(state.quick.volume ? copy.mute : copy.unmute)}">${audioGlyph}</button>
+            <label class="rw-quick-vol">
+              <span>${esc(qs.volume)} (${state.quick.volume}%)</span>
+              <input type="range" min="0" max="100" value="${state.quick.volume}" data-qs-vol>
+            </label>
+          </div>` : ''}
+        ${mode !== 'volume' ? `<button type="button" class="rw-btn-sm rw-wfull" data-qs="open-settings">${esc(qs.openSettings)}</button>` : ''}
       `;
 
-      pop.querySelectorAll('[data-qs]').forEach((btn) => {
-        btn.onclick = () => {
-          const act = btn.dataset.qs;
-          if (act === 'wifi') { state.quick.wifi = !state.quick.wifi; renderQuickSettings(); renderTaskbar(); }
-          else if (act === 'bt') { state.quick.bluetooth = !state.quick.bluetooth; renderQuickSettings(); renderTaskbar(); }
-          else if (act === 'fw') { setFirewall(!state.security.firewallOn); }
-          else if (act === 'open-settings') { openApp('settings'); }
-        };
-      });
+      function dismiss() {
+        quickOpen = false;
+        renderPopovers();
+        renderTaskbar();
+        renderMobileDock();
+        (root.querySelector(mode === 'all' ? '[data-dock="quick"]' : '[data-tb="' + mode + '"]') || root)
+          .focus({ preventScroll: true });
+      }
 
-      const volInp = pop.querySelector('[data-qs-vol]');
-      if (volInp) {
-        volInp.onchange = () => renderTaskbar();
-        volInp.oninput = (e) => {
-          state.quick.volume = Number(e.target.value);
-          const lbl = pop.querySelector('.rw-quick-vol span');
-          if (lbl) lbl.textContent = `🔊 ${qs.volume} (${state.quick.volume}%)`;
+      pop.onclick = (event) => {
+        const action = event.target.closest('[data-qs]')?.dataset.qs;
+        if (action === 'dismiss') dismiss();
+        else if (action === 'open-settings') openApp('settings');
+        else if (action === 'fw') setFirewall(!state.security.firewallOn);
+        else if (action === 'wifi' || action === 'bt' || action === 'mute') {
+          if (action === 'wifi') state.quick.wifi = !state.quick.wifi;
+          if (action === 'bt') state.quick.bluetooth = !state.quick.bluetooth;
+          if (action === 'mute') {
+            if (state.quick.volume) {
+              volumeBeforeMute = state.quick.volume;
+              state.quick.volume = 0;
+            } else state.quick.volume = volumeBeforeMute || 72;
+          }
+          renderQuickSettings();
+          renderTaskbar();
+        }
+      };
+      pop.onkeydown = (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          dismiss();
+        }
+      };
+
+      const volume = pop.querySelector('[data-qs-vol]');
+      if (volume) {
+        volume.onchange = () => renderTaskbar();
+        volume.oninput = () => {
+          state.quick.volume = Number(volume.value);
+          if (state.quick.volume) volumeBeforeMute = state.quick.volume;
+          const mute = pop.querySelector('[data-qs="mute"]');
+          mute.innerHTML = state.quick.volume ? START_ICONS.volume : START_ICONS.mute;
+          mute.setAttribute('aria-label', state.quick.volume ? copy.mute : copy.unmute);
+          mute.setAttribute('aria-pressed', String(!state.quick.volume));
+          pop.querySelector('.rw-quick-vol span').textContent = qs.volume + ' (' + state.quick.volume + '%)';
         };
       }
+      if (volumeFocused) volume?.focus({ preventScroll: true });
+      if (lastAction) pop.querySelector('[data-qs="' + lastAction + '"]')?.focus({ preventScroll: true });
+    }
+
+    function openSwitcher(direction = 0, origin = document.activeElement) {
+      if (shellStatus !== 'running' || !desktopEditor.hidden) return;
+      if (switcherOpen) {
+        if (direction) {
+          switcherOpen.waitForAlt = true;
+          stepSwitcher(direction);
+        }
+        return;
+      }
+
+      // SV09 puts the foreground task first and freezes the Z order while browsing.
+      const front = currentDesktop.showingDesktop ? null : currentDesktop.activeWinId;
+      const cards = desktopWindows().sort((a, b) =>
+        Number(b.id === front) - Number(a.id === front) || b.z - a.z);
+      if (direction && !cards.length) return;
+      const selected = direction < 0 ? cards.length - 1 :
+        direction > 0 && cards.length > 1 && cards[0].id === front ? 1 : 0;
+
+      cancelGesture?.();
+      cancelArkeDrag();
+      hideOverview();
+      hideTaskPreview();
+      closeShellPopovers();
+      switcherOpen = { cards, selected, origin, waitForAlt: Boolean(direction) };
+      renderPopovers();
+      renderTaskbar();
+      renderMobileDock();
+    }
+
+    function finishSwitcher(accept, restoreFocus = true) {
+      if (!switcherOpen) return;
+      const { cards, selected, origin } = switcherOpen;
+      const win = cards[selected];
+      switcherOpen = null;
+      if (accept && windows.includes(win) && win.desktop === currentDesktop) {
+        focusWindowContent(win.id);
+        return;
+      }
+      renderSwitcher();
+      if (restoreFocus) {
+        const target = origin?.isConnected && !origin.closest('[hidden], [inert]') ? origin : root;
+        target.focus({ preventScroll: true });
+      }
+    }
+
+    function reflectSwitcherSelection() {
+      const panel = root.querySelector('.rw-switcher-card');
+      const options = panel?.querySelectorAll('[data-sw-win]');
+      if (!options?.length) {
+        panel?.focus({ preventScroll: true });
+        return;
+      }
+      const chosen = options[switcherOpen.selected];
+      for (const option of options) {
+        const selected = option === chosen;
+        option.classList.toggle('is-active', selected);
+        option.setAttribute('aria-selected', String(selected));
+      }
+      chosen.focus({ preventScroll: true });
+      if (chosen.offsetTop < panel.scrollTop) panel.scrollTop = chosen.offsetTop - 4;
+      const bottom = chosen.offsetTop + chosen.offsetHeight + 4;
+      if (bottom > panel.scrollTop + panel.clientHeight) panel.scrollTop = bottom - panel.clientHeight;
+    }
+
+    function stepSwitcher(direction) {
+      const list = switcherOpen;
+      if (!list?.cards.length) return;
+      list.selected = (list.selected + direction + list.cards.length) % list.cards.length;
+      reflectSwitcherSelection();
     }
 
     function renderSwitcher() {
       const ov = root.querySelector('.rw-switcher-overlay');
+      clearSwitcherThumbnails?.();
+      clearSwitcherThumbnails = null;
       ov.hidden = !switcherOpen;
-      if (!switcherOpen) return;
-      const sw = t().switcher;
-      const sorted = desktopWindows().sort((a, b) => b.z - a.z);
+      if (!switcherOpen) {
+        ov.replaceChildren();
+        return;
+      }
 
+      const list = switcherOpen;
+      const oldChoice = list.cards[list.selected];
+      list.cards = list.cards.filter((win) => windows.includes(win) && win.desktop === currentDesktop);
+      if (oldChoice && !list.cards.length) {
+        finishSwitcher(false);
+        return;
+      }
+      const keptChoice = list.cards.indexOf(oldChoice);
+      list.selected = keptChoice >= 0 ? keptChoice : Math.min(list.selected, Math.max(0, list.cards.length - 1));
+
+      const copy = LAYOUT_COPY[locale];
+      const sw = t().switcher;
       ov.innerHTML = `
-        <div class="rw-switcher-card">
-          <div class="rw-switcher-hd">
-            <b>${esc(sw.title)}</b>
-            <span>${esc(sw.closeHint)}</span>
-          </div>
-          ${sorted.length ? `
-            <div class="rw-switcher-grid">
-              ${sorted.map((win) => `
-                <button type="button" class="rw-switcher-item ${currentDesktop.activeWinId === win.id && windowIsVisible(win) ? 'is-active' : ''}" data-sw-win="${esc(win.id)}">
-                  <span class="rw-switcher-glyph">${ICONS[win.appId === 'arch' && state.arch.tab === 'paint' ? 'paint' : win.appId]}</span>
-                  <b>${esc(getAppTitle(win))}</b>
-                  <small>${esc(win.minimized ? sw.minimized : currentDesktop.activeWinId === win.id && windowIsVisible(win) ? sw.active : '')}</small>
-                </button>
-              `).join('')}
+        <section class="rw-switcher-card" role="dialog" aria-label="${esc(copy.switcher)}" tabindex="-1">
+          ${list.cards.length ? `
+            <div class="rw-switcher-grid" role="listbox" aria-label="${esc(copy.switcher)}">
+              ${list.cards.map((win) => {
+                const title = getAppTitle(win);
+                const label = win.minimized ? title + ' · ' + sw.minimized : title;
+                return `
+                  <div class="rw-switcher-item" data-sw-win="${esc(win.id)}" role="option"
+                       aria-selected="false" aria-label="${esc(label)}" tabindex="-1">
+                    <div class="rw-switcher-label">
+                      <span class="rw-switcher-glyph" aria-hidden="true">${windowIcon(win)}</span>
+                      <span class="rw-switcher-name">${esc(title)}</span>
+                    </div>
+                    <div class="rw-switcher-thumb" aria-hidden="true"></div>
+                  </div>
+                `;
+              }).join('')}
             </div>
-          ` : `<p class="rw-muted rw-pad-sm">${esc(sw.empty)}</p>`}
-        </div>
+          ` : `<p class="rw-switcher-empty">${esc(sw.empty)}</p>`}
+        </section>
       `;
 
-      ov.querySelectorAll('[data-sw-win]').forEach((btn) => {
-        btn.onclick = () => focusWindowContent(btn.dataset.swWin);
+      const panel = ov.querySelector('.rw-switcher-card');
+      const w = ov.clientWidth;
+      const padding = clamp(Math.round(w * .017), 12, 24);
+      const gap = w < 600 ? 9 : 12;
+      const room = Math.max(1, w - 2 * (padding + 8));
+      const cardWidth = Math.min(room, clamp(Math.round(w * .247), 132, 358));
+      const capacity = Math.max(1, Math.floor((room + gap) / (cardWidth + gap)));
+      const rows = Math.max(1, Math.ceil(list.cards.length / capacity));
+      const columns = Math.max(1, Math.ceil(list.cards.length / rows));
+      panel.style.setProperty('--sv-cycle-pad', `${padding}px`);
+      panel.style.setProperty('--sv-cycle-gap', `${gap}px`);
+      panel.style.setProperty('--sv-cycle-width', `${cardWidth}px`);
+      panel.style.setProperty('--sv-cycle-row', `${columns * cardWidth + (columns - 1) * gap}px`);
+
+      const views = [...ov.querySelectorAll('[data-sw-win]')].flatMap((option, index) => {
+        option.onclick = () => {
+          list.selected = index;
+          finishSwitcher(true);
+        };
+        // Pointer movement changes the choice. Opening under a stationary pointer does not.
+        option.onpointermove = (event) => {
+          if (event.pointerType === 'touch' || list.selected === index) return;
+          list.selected = index;
+          reflectSwitcherSelection();
+        };
+        const win = list.cards[index];
+        const source = root.querySelector(`.rw-windows-layer .rw-win[data-win-id="${win.id}"]`);
+        if (!source) return [];
+        const view = { win, source, frame: option.querySelector('.rw-switcher-thumb') };
+        buildWindowThumbnail(view, true);
+        return [view];
       });
+      if (views.length) {
+        const observers = views.map((view) => {
+          if (!('MutationObserver' in window)) return null;
+          const observer = new MutationObserver(() => { view.dirty = true; });
+          observer.observe(view.source, {
+            childList: true, characterData: true, subtree: true,
+            attributes: true, attributeFilter: ['class', 'd', 'hidden', 'src', 'points']
+          });
+          return observer;
+        });
+        const timer = setInterval(() => {
+          for (const view of views) {
+            if (view.dirty) {
+              view.dirty = false;
+              buildWindowThumbnail(view, true);
+            } else {
+              syncWindowThumbnail(view);
+            }
+          }
+        }, 250);
+        clearSwitcherThumbnails = () => {
+          clearInterval(timer);
+          for (const observer of observers) observer?.disconnect();
+        };
+      }
+      reflectSwitcherSelection();
     }
+
+
+    function handleSwitcherKeydown(event) {
+      const { key, code, altKey, shiftKey, ctrlKey, metaKey } = event;
+      const cycle = altKey && !ctrlKey && !metaKey && (code === 'KeyQ' || key === 'Tab');
+      if (cycle && event.repeat && !switcherOpen) {
+        if (code === 'KeyQ') event.preventDefault();
+        return true;
+      }
+      if (cycle && shellStatus === 'running' && desktopEditor.hidden) {
+        // Alt+Tab is only observed when the platform supplies it to this page.
+        if (code === 'KeyQ') event.preventDefault();
+        openSwitcher(shiftKey ? -1 : 1);
+        return true;
+      }
+      if (!switcherOpen || ctrlKey || metaKey) return false;
+
+      if (key === 'Escape') finishSwitcher(false);
+      else if (key === 'Enter' || key === ' ') finishSwitcher(true);
+      else if (key === 'Tab') stepSwitcher(shiftKey ? -1 : 1);
+      else if (key === 'ArrowLeft') stepSwitcher(-1);
+      else if (key === 'ArrowRight') stepSwitcher(1);
+      else if (key === 'Home' || key === 'End') {
+        switcherOpen.selected = key === 'Home' ? 0 : Math.max(0, switcherOpen.cards.length - 1);
+        reflectSwitcherSelection();
+      } else if (key === 'ArrowUp' || key === 'ArrowDown') {
+        const options = [...root.querySelectorAll('.rw-switcher-card [data-sw-win]')];
+        const chosen = options[switcherOpen.selected];
+        if (chosen) {
+          const direction = key === 'ArrowUp' ? -1 : 1;
+          const row = options.filter((option) => (option.offsetTop - chosen.offsetTop) * direction > 0);
+          row.sort((a, b) => Math.abs(a.offsetTop - chosen.offsetTop) - Math.abs(b.offsetTop - chosen.offsetTop) ||
+            Math.abs(a.offsetLeft - chosen.offsetLeft) - Math.abs(b.offsetLeft - chosen.offsetLeft));
+          if (row.length) {
+            switcherOpen.selected = options.indexOf(row[0]);
+            reflectSwitcherSelection();
+          }
+        }
+      } else {
+        return false;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      return true;
+    }
+
+    const onSwitcherKeyup = (event) => {
+      if (switcherOpen?.waitForAlt && event.key === 'Alt' && !event.altKey) finishSwitcher(true);
+    };
+    const onSwitcherBlur = () => finishSwitcher(false, false);
+    const onSwitcherFocusOut = (event) => {
+      if (switcherOpen && event.relatedTarget && !event.relatedTarget.closest?.('.rw-switcher-card')) onSwitcherBlur();
+    };
+    const onSwitcherVisibility = () => {
+      if (document.hidden) onSwitcherBlur();
+    };
 
     function renderMobileWinPicker() {
       const el = root.querySelector('.rw-mobile-winpicker');
@@ -2712,6 +3664,7 @@
       renderMobileWinPicker();
       renderLayouts();
       renderOverview();
+      renderSnapAssist();
     }
 
     /* -----------------------------------------------------------
@@ -2784,7 +3737,9 @@
       const bezelBtn = e.target.closest('[data-bezel]');
       if (!bezelBtn) return;
       const act = bezelBtn.dataset.bezel;
-      if (act === 'crash') {
+      if (act === 'switcher') {
+        openSwitcher(0, bezelBtn);
+      } else if (act === 'crash') {
         triggerRecovery();
       } else if (act === 'fullscreen') {
         toggleFullscreen();
@@ -2820,9 +3775,7 @@
       if (!e.target.closest('.rw-quick-popover') && !e.target.closest('[data-tb="quick"]')) {
         if (quickOpen) { quickOpen = false; renderQuickSettings(); renderTaskbar(); renderMobileDock(); }
       }
-      if (!e.target.closest('.rw-switcher-card')) {
-        if (switcherOpen) { switcherOpen = false; renderSwitcher(); }
-      }
+      if (switcherOpen && !e.target.closest('.rw-switcher-card')) finishSwitcher(false);
       if (!e.target.closest('.rw-context-menu')) {
         if (contextMenu) { contextMenu = null; renderContextMenu(); }
       }
@@ -2882,7 +3835,7 @@
     // Keep keyboard focus inside #desktop-os after clicks or inner app re-renders
     root.addEventListener('click', () => {
       if (!root.contains(document.activeElement)) {
-        root.focus({ preventScroll: true });
+        focusFrontSurface();
       }
     });
 
@@ -2890,6 +3843,7 @@
     const onRootKeydown = (e) => {
       const hasFocus = root.contains(document.activeElement) || document.activeElement === root || cssFullscreen;
       if (!hasFocus || e.defaultPrevented || e.isComposing) return;
+      if (handleSwitcherKeydown(e)) return;
 
       if (e.key === 'Escape' && cancelGesture) {
         e.preventDefault();
@@ -2955,7 +3909,7 @@
           else {
             toggleDesktop();
             if (layoutsOpen) layoutsPanel.querySelector('button[data-wm="desktop"]:enabled, button[data-wm="switcher"]')?.focus({ preventScroll: true });
-            else root.focus({ preventScroll: true });
+            else focusFrontSurface();
           }
           return;
         }
@@ -2969,7 +3923,7 @@
         hideTaskPreview();
         startOpen = !startOpen;
         quickOpen = false;
-        switcherOpen = false;
+        switcherOpen = null;
         layoutsOpen = false;
         renderPopovers();
         renderTaskbar();
@@ -2981,33 +3935,17 @@
         return;
       }
 
-      if (altOnly && e.code === 'KeyQ') {
-        e.preventDefault();
-        hideOverview();
-        hideTaskPreview();
-        switcherOpen = !switcherOpen;
-        startOpen = false;
-        quickOpen = false;
-        layoutsOpen = false;
-        renderPopovers();
-        renderTaskbar();
-        renderMobileDock();
-        if (switcherOpen) (root.querySelector('[data-sw-win]') || root).focus({ preventScroll: true });
-        return;
-      }
-
       if (e.key === 'Escape') {
         if (overviewOpen || preview) {
           e.preventDefault();
           e.stopPropagation();
           if (overviewOpen) hideOverview(true);
           else hideTaskPreview(previewPanel.contains(document.activeElement));
-        } else if (switcherOpen || startOpen || quickOpen || contextMenu || mobileWinPickerOpen || layoutsOpen) {
+        } else if (startOpen || quickOpen || contextMenu || mobileWinPickerOpen || layoutsOpen) {
           e.preventDefault();
           e.stopPropagation();
           const hadLayouts = layoutsOpen;
           const hadPicker = mobileWinPickerOpen;
-          switcherOpen = false;
           startOpen = false;
           quickOpen = false;
           contextMenu = null;
@@ -3028,6 +3966,10 @@
       }
     };
     root.addEventListener('keydown', onRootKeydown);
+    root.addEventListener('focusout', onSwitcherFocusOut);
+    window.addEventListener('keyup', onSwitcherKeyup);
+    window.addEventListener('blur', onSwitcherBlur);
+    document.addEventListener('visibilitychange', onSwitcherVisibility);
 
     function cancelArkeDrag(win = root.querySelector('.rw-win[data-app-id="arke"]')) {
       const body = win?.querySelector('.rw-win-body');
@@ -3066,12 +4008,15 @@
       cancelArkeDrag();
       layoutDesktopIcons();
       renderWindows();
+      renderSnapAssist();
       if (changed) {
         hideTaskPreview();
         if (!compact) mobileWinPickerOpen = false;
         renderTaskbar();
         renderPopovers();
         renderMobileDock();
+      } else if (switcherOpen) {
+        renderSwitcher();
       } else if (preview) {
         positionTaskPreview();
         buildPreviewThumbnail();
@@ -3275,6 +4220,13 @@
       document.removeEventListener('visibilitychange', scheduleWallpaper);
       document.removeEventListener('metal-pause', onMotionChange);
       root.removeEventListener('keydown', onRootKeydown);
+      root.removeEventListener('keydown', onSnapKeydown, true);
+      document.removeEventListener('pointerdown', onSnapOutside, true);
+      root.removeEventListener('focusout', onSwitcherFocusOut);
+      window.removeEventListener('keyup', onSwitcherKeyup);
+      window.removeEventListener('blur', onSwitcherBlur);
+      document.removeEventListener('visibilitychange', onSwitcherVisibility);
+      clearSwitcherThumbnails?.();
       document.removeEventListener('keydown', onArkeEscape, true);
       document.removeEventListener('keydown', onDocEscapeForCssFs);
       document.removeEventListener('fullscreenchange', onFsChange);

@@ -367,7 +367,7 @@
   gap: 8px;
   padding: 1px 0;
 }
-.rw-start-account > span {
+.rw-start-account > span:first-child {
   flex: none;
   display: grid;
   place-items: center;
@@ -594,5 +594,261 @@
 @media (hover: none) {
   .rw-start-pin {
     opacity: 1;
+  }
+}
+
+/* Native taskbar menus and separate tray flyouts. */
+.rw-os-root .rw-taskbar .rw-sv-popup-open {
+  background: #c5c5e326;
+  border-color: #e0daf239;
+}
+.rw-os-root .rw-taskbar .rw-sv-more {
+  flex: none;
+  width: 26px;
+  min-width: 26px;
+  color: #cbd0e5;
+}
+.rw-os-root .rw-taskbar .rw-sv-more svg {
+  width: 19px;
+  height: 19px;
+}
+.rw-os-root .rw-taskbar .rw-tray-btn.is-off {
+  opacity: .48;
+}
+.rw-os-root .rw-taskbar .rw-tray-clock {
+  justify-content: center;
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+}
+.rw-os-root .rw-taskbar .rw-tray-clock:is(:hover, .rw-sv-popup-open) {
+  background: #d5d2f31a;
+  border-color: #ffffff16;
+}
+.rw-sv-app-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  object-fit: contain;
+}
+.rw-os-root .rw-start-account {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.rw-os-root .rw-start-account:is(:focus-visible, :hover) {
+  background: #d4d9ee16;
+  border-color: #eeeaff15;
+}
+.rw-os-root .rw-start-account > span + span {
+  min-width: 0;
+}
+.rw-os-root .rw-start-account > span + span :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rw-sv-bar-popup {
+  position: absolute;
+  z-index: 58;
+  width: max-content;
+  min-width: min(184px, calc(100% - 12px));
+  max-width: min(286px, calc(100% - 12px));
+  max-height: calc(100% - 12px);
+  padding: 5px;
+  overflow: auto;
+  border: 1px solid #dbd9f344;
+  border-radius: 7px;
+  background: linear-gradient(150deg, #2b2b34fa, #1d1e26fa);
+  box-shadow: 0 13px 34px #03040799;
+  color: #eeedf4;
+  backdrop-filter: blur(20px) saturate(1.1);
+  scrollbar-width: thin;
+}
+.rw-sv-bar-popup hr {
+  border: 0;
+  border-top: 1px solid #e6e3f719;
+  margin: 4px 5px;
+}
+.rw-sv-menu-row {
+  width: 100%;
+  min-height: 34px;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: inherit;
+  font-size: 12.5px;
+  text-align: left;
+}
+.rw-sv-menu-row > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rw-sv-menu-row:is(:hover, :focus-visible):enabled,
+.rw-sv-menu-row[aria-checked="true"] {
+  border-color: #c5cff730;
+  background: #8da9eb22;
+}
+.rw-sv-menu-row:disabled {
+  opacity: .42;
+}
+.rw-sv-menu-glyph {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  position: relative;
+  color: #b7cbf3;
+}
+.rw-sv-menu-glyph :is(svg, img) {
+  width: 17px;
+  height: 17px;
+}
+.rw-sv-menu-row[aria-checked="true"] .rw-sv-menu-glyph:empty::before {
+  content: "";
+  width: 8px;
+  height: 5px;
+  transform: rotate(-45deg) translateY(-2px);
+  border-bottom: 2px solid #a0c8ff;
+  border-left: 2px solid #a0c8ff;
+}
+.rw-sv-calendar {
+  width: min(286px, calc(100% - 12px));
+  padding: 8px;
+}
+.rw-sv-calendar header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 1px 6px 4px;
+}
+.rw-sv-calendar header b {
+  flex: 1 1 auto;
+  font-size: 13px;
+  color: #e9e8f5;
+}
+.rw-sv-calendar header button,
+.rw-sv-tray-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  color: #d1d7ec;
+}
+.rw-sv-calendar header button:is(:hover, :focus-visible),
+.rw-sv-calendar-today:is(:hover, :focus-visible),
+.rw-sv-tray-close:is(:hover, :focus-visible) {
+  background: #dfe7ff1b;
+}
+.rw-sv-calendar :is(header button, .rw-sv-calendar-today, .rw-sv-tray-close) svg,
+.rw-sv-tray-close svg {
+  width: 16px;
+  height: 16px;
+}
+.rw-sv-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.rw-sv-calendar-grid :is(b, span) {
+  font-size: 12px;
+  padding: 4px 0;
+}
+.rw-sv-calendar-grid b {
+  color: #bac2d5;
+}
+.rw-sv-calendar-grid [aria-current="date"] {
+  color: #161c2b;
+  background: #acd2ff;
+  border-radius: 4px;
+  font-weight: 650;
+}
+.rw-sv-calendar-today {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 30px;
+  padding: 4px;
+  border: 1px solid #e6e3f724;
+  border-radius: 5px;
+  color: #ccd9f4;
+  font-size: 12px;
+}
+.rw-os-root .rw-quick-popover[data-tray-pane] {
+  right: 7px;
+  bottom: 7px;
+  max-width: calc(100% - 14px);
+  max-height: calc(100% - 14px);
+  overflow: auto;
+  padding: 10px;
+  border-color: #d7d5f341;
+  border-radius: 7px;
+  background: linear-gradient(147deg, #292c38f6, #191b26f7);
+}
+.rw-quick-popover[data-tray-pane] .rw-quick-toggles {
+  grid-template-columns: minmax(0, 1fr);
+}
+.rw-quick-popover[data-tray-pane] .rw-qtile {
+  justify-content: flex-start;
+  border-radius: 5px;
+  padding: 8px;
+}
+.rw-quick-popover[data-tray-pane] .rw-qtile span {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+}
+.rw-quick-popover[data-tray-pane] .rw-qtile small {
+  color: #bec9e0;
+}
+.rw-quick-popover[data-tray-pane] .rw-qtile svg,
+.rw-sv-tray-volume > button svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.rw-sv-tray-volume {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rw-sv-tray-volume > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfe7ff2b;
+  border-radius: 5px;
+  color: #d9e7ff;
+  width: 34px;
+  height: 34px;
+}
+.rw-sv-tray-volume > button:hover {
+  background: #dfe7ff18;
+}
+.rw-sv-tray-volume .rw-quick-vol {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.rw-os-root.rw-wm-compact .rw-taskbar .rw-fw-badge {
+  display: none;
+}
+.rw-os-root.rw-wm-compact .rw-taskbar .rw-tray-clock {
+  min-height: 31px;
+}
+.rw-os-root.rw-wm-compact .rw-start-system .rw-start-account {
+  display: none;
+}
+@media (max-width: 375px) {
+  .rw-os-root.rw-wm-compact .rw-taskbar .rw-tray-clock span {
+    display: none;
   }
 }

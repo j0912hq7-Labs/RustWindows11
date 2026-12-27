@@ -1,0 +1,215 @@
+.rw-os-root {
+  --rw-snap-accent: #67cafa;
+  --rw-snap-ink: #f3f5f8;
+  --rw-snap-line: #ffffff20;
+}
+
+.rw-os-root .rw-wm-snap-preview {
+  border: 2px solid var(--rw-snap-accent);
+  border-radius: 8px;
+  background: rgba(60, 166, 222, .15);
+  box-shadow: inset 0 0 20px rgba(103, 202, 250, .15), 0 0 0 1px #1c435c;
+}
+
+.rw-os-root .rw-sv-snap-assist {
+  position: absolute;
+  z-index: 27;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+  overflow: hidden;
+  color: var(--rw-snap-ink);
+  border: 1px solid #75b7dd66;
+  border-radius: 8px;
+  background: #25272d;
+  box-shadow: 0 12px 30px #090c115c;
+}
+
+.rw-os-root :is(.rw-sv-snap-assist, .rw-sv-snap-divider)[hidden] {
+  display: none;
+}
+
+.rw-os-root .rw-sv-snap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.rw-os-root .rw-sv-snap-head h2 {
+  margin: 0;
+  color: inherit;
+  font: 600 13px/1.4 var(--os-font, system-ui, sans-serif);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.rw-os-root .rw-sv-snap-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--rw-snap-ink);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rw-os-root .rw-sv-snap-close:hover {
+  border-color: var(--rw-snap-line);
+  background: #ffffff12;
+}
+
+.rw-os-root .rw-sv-snap-close svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.rw-os-root .rw-sv-snap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #626975 #25272d;
+}
+
+.rw-os-root .rw-sv-snap-choice {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  color: var(--rw-snap-ink);
+  border: 1px solid var(--rw-snap-line);
+  border-radius: 6px;
+  background: #2b2c30;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rw-os-root .rw-sv-snap-choice:hover {
+  border-color: #67cafa99;
+  background: #30343b;
+}
+
+.rw-os-root :is(.rw-sv-snap-choice, .rw-sv-snap-close):focus-visible {
+  outline: 2px solid var(--rw-snap-accent);
+  outline-offset: 0;
+}
+
+.rw-os-root .rw-sv-snap-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.rw-os-root .rw-sv-snap-title > span:first-child {
+  display: grid;
+  align-items: center;
+  flex: none;
+}
+
+.rw-os-root .rw-sv-snap-title > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rw-os-root :is(.rw-sv-snap-title, .rw-sv-snap-thumb) > :is(svg, img),
+.rw-os-root .rw-sv-snap-title > span > :is(svg, img) {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+
+.rw-os-root .rw-sv-snap-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  width: 100%;
+  max-height: 180px;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  color: #91d7fa;
+  border: 1px solid #ffffff10;
+  border-radius: 3px;
+  background: #1c1d21;
+  pointer-events: none;
+}
+
+.rw-os-root .rw-sv-snap-divider {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  outline: none;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: col-resize;
+}
+
+.rw-os-root .rw-sv-snap-divider::before {
+  width: 4px;
+  height: min(36px, 65%);
+  border-radius: 3px;
+  background: #a9aebcaa;
+  box-shadow: 0 0 0 1px #17191e;
+  content: '';
+}
+
+.rw-os-root .rw-sv-snap-divider:is(:hover, :focus-visible, .is-dragging)::before {
+  background: var(--rw-snap-accent);
+  box-shadow: 0 0 8px #67cafa99;
+}
+
+.rw-os-root .rw-wm-panel {
+  --rw-wm-accent: var(--rw-snap-accent);
+  border-color: var(--rw-snap-line);
+  background: #25272d;
+}
+
+.rw-os-root .rw-wm-panel kbd {
+  color: #b9d8e9;
+  border-color: #ffffff25;
+}
+
+.rw-os-root .rw-wm-panel select {
+  background: #1c1e22;
+}
+
+.rw-os-root .rw-wm-panel .rw-wm-action.is-primary {
+  color: #112a39;
+  background: #85d4fa;
+}
+
+.rw-os-root .rw-wm-panel .rw-wm-action.is-primary:hover:not(:disabled) {
+  background: #afe2fa;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rw-os-root .rw-sv-snap-assist:not([hidden]) {
+    animation: rw-sv-snap-enter 110ms ease-out both;
+  }
+
+  @keyframes rw-sv-snap-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

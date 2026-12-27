@@ -1,14 +1,14 @@
-<p align="right"><a href="README.md">中文</a> &nbsp;·&nbsp; <b>English</b> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a></p>
-
-<a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/alloy.png"><img width="100%" src="docs/readme/alloy.webp" alt="RustWindows11 · Windows 11 IoT Enterprise · 29716.1001 · Arke + Argus"></picture></a>
-
-<h1 align="center">The Windows desktop, rewritten in Rust</h1>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-en-dark.svg"><img src="docs/readme/intro-en-light.svg" width="740" alt="The Windows desktop, rewritten in Rust"></picture></p>
 
 <p align="center">RustWindows11 turns a Windows Server preview build into a Windows client. Arke provides the desktop, taskbar, Start menu and file manager. Argus provides Task Manager. The kernel, drivers, Win32 and Settings come from Windows.</p>
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><b>Open the SV09 web desktop ↗</b></a> &nbsp;·&nbsp; <a href="#install"><b>Download the SV09 ISO</b></a> &nbsp;·&nbsp; <a href="#build"><b>Get the source</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-launch-en-dark.svg"><img src="docs/readme/intro-launch-en-light.svg" width="164" alt="Open web desktop"></picture></a> &nbsp; <a href="#install"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-secondary-en-dark.svg"><img src="docs/readme/intro-secondary-en-light.svg" width="164" alt="Download SV09 ISO"></picture></a></p>
 
-<p align="center"><a href="#web">Desktop controls</a> &nbsp;·&nbsp; <a href="#architecture">System layers</a> &nbsp;·&nbsp; <a href="#footage">Recordings</a> &nbsp;·&nbsp; <a href="CHANGES.en.md">Changelog</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/en.html">Project website</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/en.html">More projects by the author</a></p>
+<p align="center"><a href="README.md">中文</a> &nbsp;·&nbsp; <b>English</b> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a></p>
+
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><img src="docs/readme/sv09-ripple.webp" width="740" alt="Silver liquid-metal artwork for RustWindows11 SV09"></a></p>
+
+<p align="center"><a href="#build"><b>Get the source</b></a> &nbsp;·&nbsp; <a href="#web">Desktop controls</a> &nbsp;·&nbsp; <a href="#architecture">System layers</a> &nbsp;·&nbsp; <a href="#footage">Recordings</a> &nbsp;·&nbsp; <a href="CHANGES.en.md">Changelog</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/en.html">Project website</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/en.html">More projects by the author</a></p>
 <p align="center"><a href="#safe">Before going online</a> &nbsp;·&nbsp; <a href="#getlogs">Diagnostics</a> &nbsp;·&nbsp; <a href="#report">Feedback &amp; contact</a> &nbsp;·&nbsp; <a href="#license">Copyright &amp; licences</a></p>
 
 <a id="testing"></a>
@@ -19,23 +19,27 @@
 
 ## Use the SV09 desktop in your browser
 
-The web desktop follows the SV09 source and virtual-machine recordings, from the two-column Start menu and Arke’s favourites and vertical tabs to the process and performance views in Argus.
+The web desktop follows the SV09 source and virtual-machine recordings. Open two windows on a wide screen before trying the switcher and edge snapping.
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><img width="846" src="docs/readme/sv09-desk.webp" alt="Preview of the SV09 web desktop showing Arke and the liquid-metal wallpaper."></a><br><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><sub>SV09 web desktop screenshot · Click to open</sub></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><img src="docs/readme/sv09-motion.webp" width="846" alt="The SV09 web desktop with the task switcher over open windows and liquid-metal wallpaper"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en">Captured in the SV09 web desktop · Click to try it</a></sub></p>
 
-<p align="center"><img width="846" src="docs/readme/anterior-webos-en.svg" alt="Right-click · Open the desktop menu. Select files · Drag across icons. Move files · Drop into a folder. Liquid wallpaper · Drag a window to stretch it"></p>
+1. **Start and the taskbar.** Open the two-column Start menu from the taskbar. Click a taskbar icon to return to an app.
+2. **Switch windows.** Hold <kbd>Alt</kbd> and press <kbd>Q</kbd> to change the selection. Release <kbd>Alt</kbd> to switch to that window.
+3. **Snap side by side.** Drag a window by its title bar to the left or right edge, then release it when the layout preview appears.
+4. **Drag through liquid metal.** The metal draws into strands along the window edges. Try dragging at different speeds and changing direction to see how the metal flows back after release.
+
+<details>
+<summary>File operations, virtual desktops and shell recovery</summary>
+
+Arke’s favourites and vertical tabs and Argus’s process and performance views also follow SV09.
 
 1. **Right-click the desktop.** Open the menu from an empty spot to refresh, arrange icons or create a folder.
 2. **Select multiple items.** Drag a box across desktop icons. Hold <kbd>Ctrl</kbd> and click to add or remove items. In Arke, hold <kbd>Shift</kbd> and click to select a range.
 3. **Move files.** In Arke, drag selected sample files onto the desktop, into a folder or to the Recycle Bin.
-4. **Drag a window.** Move it by the title bar. The metal clings to the window edges and stretches into strands. Release it and the strands flow back into the wallpaper.
 
 The sample files and changes live in memory for the current page session. If you drop files from your computer, the page only records their names and sizes. It does not read or upload file contents. These browser interactions are independent of the SV09 image.
 
-<details>
-<summary>Window layouts, virtual desktops and shell recovery</summary>
-
-- Drag windows to opposite screen edges or choose a side-by-side layout from Window layouts. This requires a wide enough screen.
+- You can also choose a side-by-side layout from the window layout menu.
 - Press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> to open virtual desktops. Move a window from its title bar menu. Hover over its taskbar icon to preview it.
 - End the simulated `explorer.exe` in Argus to watch the desktop recover with other windows still open.
 - On the [project website](https://j0912hq7-labs.github.io/RustWindows11/en.html), pull apart the metal on the first screen and let it merge again. Press <kbd>/</kbd> there to find an app or command.
@@ -44,7 +48,7 @@ The sample files and changes live in memory for the current page session. If you
 
 <a id="architecture"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-en-dark.svg"><img width="846" src="docs/readme/how-en-light.svg" alt="How it is built"></picture></h2>
+## System layers
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/layers-en-dark.svg"><img width="100%" src="docs/readme/layers-en-light.svg" alt="System layers: a Rust desktop on top, Windows underneath"></picture></p>
 
@@ -56,7 +60,7 @@ SV09 connects its Rust programs to the Windows shell and Task Manager entry poin
 
 <a id="footage"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/shots-en-dark.svg"><img width="846" src="docs/readme/shots-en-light.svg" alt="Real footage"></picture></h2>
+## SV09 recordings
 
 These recordings show SV09 running Start, window switching, the file manager, Task Manager, shell recovery and the firewall.
 
@@ -71,11 +75,13 @@ These recordings show SV09 running Start, window switching, the file manager, Ta
 
 [Desktop reel](docs/readme/hero.webp) · [Desktop still](docs/readme/hero-still.webp)
 
+[Original liquid-metal cover](docs/readme/alloy.webp) · [Still image](docs/readme/alloy.png)
+
 <p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#gallery"><b>Watch the full demo</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><b>Try the Interactive Web OS</b></a></p>
 
 <a id="changes"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/better-en-dark.svg"><img width="846" src="docs/readme/better-en-light.svg" alt="What got better"></picture></h2>
+## What improved in SV09
 
 - **Shell recovery**\
   Kill the desktop process and the taskbar and icons are back in about a second. Your open windows stay open.
@@ -94,7 +100,7 @@ These recordings show SV09 running Start, window switching, the file manager, Ta
 
 <a id="install"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/install-en-dark.svg"><img width="846" src="docs/readme/install-en-light.svg" alt="Download and install"></picture></h2>
+## Download and install
 
 **SV09 · 29716.1001 · x64 UEFI · Simplified Chinese**
 
@@ -133,7 +139,7 @@ The joined ISO is 4,939,122,688 bytes
 
 <a id="safe"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/safe-en-dark.svg"><img width="846" src="docs/readme/safe-en-light.svg" alt="Four steps before you go online"></picture></h2>
+## Four steps before going online
 
 After setup, Windows signs in to Administrator with a blank password. The firewall and UAC are off by default, and there is no built-in antivirus. **Stay offline**, open Command Prompt as administrator and run these commands in order.
 
@@ -200,7 +206,7 @@ The script builds the programs without installing them or replacing system files
 
 <a id="getlogs"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/logs-en-dark.svg"><img width="846" src="docs/readme/logs-en-light.svg" alt="When it fails, record it first"></picture></h2>
+## Capture diagnostic logs
 
 If WSL, Wi-Fi, Bluetooth or audio fails, start recording before you reproduce the issue.
 
@@ -223,7 +229,7 @@ e7cc37b4a9e3090b70d7c01adc7515809218ac06bbb89d2d13fb5c6a7cc5f752
 
 <a id="report"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/report-en-dark.svg"><img width="846" src="docs/readme/report-en-light.svg" alt="Tell me what broke"></picture></h2>
+## Feedback and contact
 
 Double-click `Collect-SV09.cmd` and press Y to save `S2C-Logs-*.log` and a ZIP with the same name to the desktop. In your issue, include the time of the failure, your hardware, what you expected and the steps to reproduce it. If you want to attach a log, review the `.log`, remove private information and attach only the reviewed `.log`. Attachments are public. Results from physical PCs are especially welcome. You can also reach me on WeChat.
 

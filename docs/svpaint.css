@@ -1,0 +1,185 @@
+/* Paint uses a light ribbon and a blue-grey workspace like the SV09 recording. */
+.rw-os-root .rw-win[data-app-id="arch"]:has(.sv-paint) {
+  border-color: #7c879c;
+  border-radius: 4px;
+  background: #fafafa;
+  color: #161b24;
+}
+.rw-os-root .rw-win[data-app-id="arch"]:has(.sv-paint).is-active { border-color: #338ad2; }
+.rw-os-root .rw-win:has(.sv-paint) .rw-win-bar {
+  background: #fcfcfe;
+  border-color: #d7dbe2;
+  color: #282d39;
+}
+.rw-os-root .rw-win:has(.sv-paint) :is(.rw-win-name,.rw-wc-btn) { color: #2a303e; }
+.rw-os-root .rw-win:has(.sv-paint) .rw-wc-btn:hover { background: #e0e7f3; box-shadow: none; }
+.rw-os-root .rw-win:has(.sv-paint) .rw-wc-btn.is-close:hover { background: #bd3a4e; color: #fff; }
+.rw-os-root .rw-win:has(.sv-paint) .rw-win-glyph { color: #3578b0; }
+
+.sv-paint {
+  --sv-paint-text: #212831;
+  --sv-paint-line: #d3dbe8;
+  --sv-paint-blue: #126bb4;
+  --sv-paint-ribbon: #f5f7fb;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  color: var(--sv-paint-text);
+  background: #cbd5e4;
+  font: 12px/1.3 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.sv-paint [hidden] { display: none !important; }
+
+.sv-paint button {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  padding: 3px 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.sv-paint button:hover:not(:disabled) { background: #e0eafa; border-color: #b6cdec; }
+.sv-paint button[aria-pressed="true"] { background: #dfebfc; border-color: #8db7e3; }
+.sv-paint button:disabled { opacity: .38; cursor: default; }
+.sv-paint button:focus-visible,.sv-paint input:focus-visible { outline: 2px solid #276eb0; outline-offset: -1px; }
+.sv-paint svg { flex: none; width: 17px; height: 17px; vertical-align: middle; }
+.sv-paint input[type="range"] { min-width: 0; width: 68px; margin: 0; accent-color: var(--sv-paint-blue); }
+.sv-paint-tabs {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  min-height: 26px;
+  gap: 1px;
+  padding-right: 5px;
+  background: #fafbfe;
+  border-bottom: 1px solid var(--sv-paint-line);
+}
+.sv-paint-tabs .sv-paint-file { min-width: 52px; background: var(--sv-paint-blue); color: #fff; border-radius: 0; }
+.sv-paint-tabs .sv-paint-file:hover:not(:disabled) { background: #075895; }
+.sv-paint-quick { display: flex; margin-left: auto; }
+.sv-paint-quick button { padding-inline: 6px; }
+.sv-paint-quick button span { display: none; }
+.sv-paint-ribbon {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  min-height: 72px;
+  padding: 3px 5px 0;
+  border-bottom: 1px solid #a5b7ce;
+  background: var(--sv-paint-ribbon);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.sv-paint-group {
+  flex: none;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  min-height: 61px;
+  padding: 3px 8px 2px;
+  border-right: 1px solid var(--sv-paint-line);
+}
+.sv-paint-group > span { font-size: 10px; color: #4a5567; }
+.sv-paint-group > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 92px;
+  text-align: center;
+}
+.sv-paint-tool-row { display: flex; align-items: center; gap: 3px; min-height: 36px; }
+.sv-paint-tool-row button { display: grid; place-items: center; width: 29px; height: 31px; padding: 0; color: #455b78; }
+.sv-paint-tool-row button[data-tool="brush"] { color: #a44c2f; }
+.sv-paint-px { min-width: 32px; font-variant-numeric: tabular-nums; text-align: center; }
+.sv-paint-swatches { display: grid; align-items: stretch; grid-template-rows: repeat(2, 13px); grid-auto-flow: column; gap: 2px; }
+.sv-paint-swatches :is(button,span) { display: block; width: 13px; padding: 0; background: var(--swatch); border: 1px solid #78859890; }
+.sv-paint-swatches button:hover:not(:disabled),.sv-paint-swatches button[aria-pressed="true"] {
+  background: var(--swatch); outline: 1px solid #236ab0; z-index: 1;
+}
+.sv-paint-swatches .sv-paint-current {
+  grid-row: 1 / -1; width: 28px; margin-right: 5px; border: 3px solid #fff; outline: 1px solid #7c9ac0;
+}
+.sv-paint-file-menu {
+  position: absolute;
+  z-index: 4;
+  top: 25px;
+  left: 0;
+  display: grid;
+  min-width: 162px;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #93abc7;
+  background: #f8fbff;
+  box-shadow: 0 6px 18px #22375035;
+}
+.sv-paint-file-menu button { display: flex; align-items: center; gap: 7px; text-align: left; }
+
+.sv-paint-well {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  overflow: auto;
+  padding: 8px 16px 16px 8px;
+  scrollbar-color: #a3adc0 #dfe6f2;
+  scrollbar-width: thin;
+}
+.sv-paint-sheet {
+  position: relative;
+  isolation: isolate;
+  width: var(--paint-zoom);
+  width: calc(min(100cqw, 100cqh * var(--paint-ratio)) * var(--paint-scale));
+  max-width: 1100px;
+  aspect-ratio: var(--paint-ratio);
+  background: #fff;
+  box-shadow: 0 0 0 1px #8c9bb34d, 1px 2px 2px #657a9a4d;
+}
+.sv-paint-sheet canvas,.sv-paint-sheet .sv-paint-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sv-paint-sheet canvas { touch-action: none; cursor: crosshair; }
+.sv-paint-sheet .sv-paint-picture { pointer-events: none; }
+.sv-paint-sheet .sv-paint-capture { object-fit: contain; }
+
+.sv-paint-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  min-height: 25px;
+  padding: 2px 8px;
+  border-top: 1px solid #aebbd0;
+  background: #f8f9fc;
+  color: #414c5f;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.sv-paint-footer span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sv-paint-footer label { display: flex; align-items: center; gap: 6px; }
+.sv-paint-footer output { min-width: 29px; text-align: right; }
+
+@container (max-width: 480px) {
+  .sv-paint-ribbon { min-height: 58px; padding-inline: 2px; }
+  .sv-paint-group { min-height: 56px; padding-inline: 4px; gap: 3px; }
+  .sv-paint-tool-row { min-height: 30px; }
+  .sv-paint-tool-row button { width: 23px; height: 26px; }
+  .sv-paint-swatches { grid-template-rows: repeat(2, 10px); }
+  .sv-paint-swatches :is(button,span) { width: 10px; }
+  .sv-paint-swatches .sv-paint-current { display: none; }
+  .sv-paint-size { max-width: 45px; }
+  .sv-paint-well { padding: 5px; }
+}

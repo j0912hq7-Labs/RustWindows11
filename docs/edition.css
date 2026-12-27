@@ -1,0 +1,65 @@
+/* Silver and graphite. Keep the controls outside the Windows work area. */
+:root{--accent:#d6dee9;--accent-rgb:200 211 226;--hot:#dee5ee;--brass:#db9856;--ink:#f1f4f8;--soft:#b9c1cd;--mute:#9ca6b3}
+body:not(.sv-standalone),body .sec,body>footer{background:#000}
+body .sec>.wrap>.label{color:#adb7c4;letter-spacing:.12em}
+body .sec :is(.btn-ember,.btn-primary),body .os-head .sv-pop{background:linear-gradient(#fff,#ced6df 54%,#eef1f5);border:0;border-radius:40px;color:#0b1015;font-weight:600;box-shadow:none}
+body .os-head .sv-pop{padding:9px 17px}
+body .sv-notes a{color:#dfe4ed;border-bottom:1px solid #d18646}
+body .sv-notes,body #desktop-os .os-head p{color:#b8bfca}
+body #os-mount{border-color:#dfe5ef36;box-shadow:none;background:#08090b}
+#os-mount .rw-bezel-bar,#os-mount .rw-bezel-foot{background:#121417;color:#b6bdc6}
+#os-mount .rw-bezel-bar .rw-bezel-btn{display:inline-flex;align-items:center;gap:6px;color:#e1e5eb;border:1px solid #ffffff19;background:#ffffff07;box-shadow:none;white-space:nowrap}
+#os-mount .rw-bezel-btn:is(:hover,:focus-visible){background:#ffffff1a}
+#os-mount .rw-bezel-btn svg{color:#ccd7e4}
+#os-mount .rw-bezel-actions .is-primary{background:linear-gradient(#fbfdff,#ced5de);color:#0a1015}
+#os-mount .sv-watch svg{color:#df9c5f}
+#os-mount .sv-return::before{color:#dee1e6}
+#os-mount .rw-wm-dragging{border-color:#ebf1f7;box-shadow:0 0 6px #eff7ff66,0 12px 40px #0009}
+#os-mount .rw-taskbar [data-tb=desktops],#os-mount .rw-taskbar .rw-tb-pill{color:#c9d5e0}
+#os-mount .rw-taskbar .rw-tb-app:not(.is-active) .rw-tb-pill{background:#959ba3}
+#os-mount .rw-bezel-foot :is(strong,span){color:#bfc5cf}
+#os-mount .rw-bezel .sv-film{
+ position:fixed;inset:0;margin:auto;padding:0;width:min(1140px,94vw,129dvh);max-height:95dvh;
+ border:1px solid #fff3;border-radius:12px;color:#fff;background:#141619;
+ box-shadow:0 18px 110px #000;overflow:auto
+}
+.sv-film::backdrop{background:#010204bf;backdrop-filter:blur(7px)}
+.sv-film video{display:block;width:100%;aspect-ratio:16/9;background:black;object-fit:contain}
+.sv-film-nav,.sv-chapters{display:flex;align-items:center;padding:10px 15px;gap:12px;white-space:nowrap}
+.sv-film-nav{justify-content:space-between}
+.sv-chapters{overflow-x:auto;justify-content:safe center}
+#os-mount .sv-film button{font:inherit;font-size:13px;cursor:pointer;border:0;color:#c5cbd4;background:transparent;padding:6px 3px;white-space:nowrap}
+#os-mount .sv-film button[aria-pressed=true],#os-mount .sv-film button:hover{color:white;box-shadow:0 1px #dc9854}
+#os-mount .sv-guide{background:#191b1ff7;color:#eef1f6;border-color:#ffffff33}
+@media(max-width:1000px){
+ #os-mount .rw-bezel-bar :is(.sv-switch,.sv-watch) span{display:none}
+ #os-mount .rw-bezel-bar :is(.sv-switch,.sv-watch){padding:5px 7px;min-width:27px;justify-content:center}
+}
+@media(max-width:740px){
+ #os-mount .rw-bezel-bar .rw-sim-badge,#os-mount .rw-bezel-left .rw-bezel-title{display:none}
+ #os-mount .rw-bezel-actions{gap:4px;flex-shrink:1}
+ #os-mount .rw-bezel-left{min-width:auto}
+ #os-mount .rw-bezel-bar{gap:3px;padding-inline:5px}
+ #os-mount .rw-bezel-bar .rw-bezel-btn{min-width:23px;padding-inline:5px;font-size:11px;gap:3px}
+ #os-mount .rw-bezel-bar .sv-return{min-width:20px}
+}
+@media(max-width:480px){
+ #os-mount .rw-bezel-left .rw-bezel-led{display:none}
+ #os-mount .rw-bezel-actions .rw-wm-trigger span{display:none}
+ #os-mount .rw-bezel-actions .rw-wm-trigger{display:inline-flex;justify-content:center;width:27px;height:28px}
+ #os-mount .rw-bezel-bar .rw-bezel-left{gap:0}
+ body .os-head .sv-pop{padding:7px 10px}
+}
+#os-mount .rw-bezel-btn[hidden],#os-mount .rw-bezel-btn[data-bezel=layouts]:disabled{display:none}
+#os-mount .rw-bezel-actions .rw-wm-trigger svg{display:block;width:15px;height:15px}
+#os-mount .rw-win[data-app-id="arch"]:has(.sv-paint) .rw-win-bar{background:#fff;color:#202328}
+#os-mount .rw-win[data-app-id="arch"]:has(.sv-paint) .rw-wc-btn:not(:hover){color:#202328}
+#os-mount .rw-win[data-app-id="arch"]:has(.sv-paint) .rw-win-name{color:#202328}
+#os-mount .rw-switcher-thumb .rw-win{box-shadow:none}
+@media(min-width:1200px){#os-mount .rw-taskbar .rw-tb-apps .rw-tb-app.is-open{width:clamp(154px,16vw,215px);max-width:215px}}
+#os-mount .rw-win.is-active[data-app-id="arch"]:has(.sv-paint) .rw-win-bar{background:#0878c5}
+#os-mount .rw-win.is-active[data-app-id="arch"]:has(.sv-paint) :is(.rw-win-name,.rw-wc-btn:not(:hover),.rw-win-glyph){color:white}
+#os-mount .rw-window-thumbnail[data-app-id="arch"]:has(.sv-paint) .rw-win-bar{background:#fafafa}
+#os-mount .rw-window-thumbnail[data-app-id="arch"]:has(.sv-paint) :is(.rw-win-name,.rw-wc-btn){color:#2a303e}
+#os-mount .rw-wm-compact .rw-wm-trigger{display:none}
+@media(max-width:480px){#os-mount .rw-bezel-bar .rw-bezel-actions{gap:3px}}

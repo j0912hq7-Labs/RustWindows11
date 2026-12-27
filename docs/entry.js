@@ -27,6 +27,51 @@
   title.replaceWith(link);
   link.append(title);
   const controls=mount.querySelector('.rw-bezel-actions');
+  // The reference clips stay separate from the live, local desktop.
+  const words={
+    zh:['SV09 实录','开始菜单','切换窗口','文件管理','任务管理','回到桌面','按住 Alt，再按 Q 预览窗口，松开 Alt 切换。加按 Shift 可以反向切换。','把标题栏拖到左边或右边，选择另一扇窗口。拖中缝调宽，双击恢复等宽。四角可分成四格，拖到顶部最大化。'],
+    en:['SV09 footage','Start','Switch windows','Files','Task Manager','Back to desktop','Hold Alt and press Q to browse windows. Release Alt to switch. Add Shift to go back.','Drag a title bar to a side and pick a second window. Drag the divider or double-click to reset it. Use a corner for a quarter, or the top edge to maximize.'],
+    ko:['SV09 실녹화','시작 메뉴','창 전환','파일 관리','작업 관리자','바탕 화면으로','Alt를 누른 채 Q로 창을 고르고 Alt를 놓아 전환합니다. Shift를 더하면 역순으로 이동합니다.','제목 표시줄을 양옆으로 끌고 다른 창을 선택하세요. 가운데 선을 끌거나 두 번 클릭하면 폭이 조절됩니다. 모서리로 끌면 4분할, 위로 끌면 최대화됩니다.']
+  }[lang];
+  const trigger=document.createElement('button');
+  trigger.type='button';
+  trigger.className='rw-bezel-btn sv-watch';
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.setAttribute('aria-label',words[0]);
+  trigger.title=words[0];
+  trigger.innerHTML='<svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="9" cy="9" r="8"/><path fill="currentColor" d="M7 5.7 12 9 7 12.3Z"/></svg><span>'+words[0]+'</span>';
+  controls.prepend(trigger);
+  const reference=document.createElement('dialog');
+  reference.className='sv-film';
+  reference.setAttribute('aria-label',words[0]);
+  reference.innerHTML='<div class="sv-film-nav"><strong>'+words[0]+'</strong><button type="button" class="sv-back">'+words[5]+' ×</button></div><video muted playsinline controls preload="none"></video><div class="sv-chapters"></div>';
+  const video=reference.querySelector('video');
+  const bar=reference.querySelector('.sv-chapters');
+  function chapter(i){
+    const key=['start','switch','arke','argus'][i];
+    Array.from(bar.children).forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+    video.setAttribute('aria-label',words[i+1]);
+    video.poster='media/'+key+'.webp';
+    video.src='media/'+key+'.mp4';
+    video.play().catch(()=>{ /* The native controls remain available. */ });
+  }
+  words.slice(1,5).forEach((label,i)=>{
+    const tab=document.createElement('button');
+    tab.type='button';
+    tab.textContent=label;
+    tab.onclick=()=>chapter(i);
+    bar.append(tab);
+  });
+  reference.querySelector('.sv-back').onclick=()=>reference.close();
+  reference.addEventListener('keydown',ev=>ev.stopPropagation());
+  reference.addEventListener('close',()=>{
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    trigger.focus({preventScroll:true});
+  });
+  mount.querySelector('.rw-bezel').append(reference);
+  trigger.onclick=()=>{reference.showModal();chapter(0)};
   const info=document.createElement('button'),pause=document.createElement('button');
   info.className=pause.className='rw-bezel-btn';
   info.textContent=guide[0];
@@ -35,7 +80,7 @@
   dialog.className='sv-guide';
   dialog.setAttribute('aria-labelledby','sv-how');
   dialog.innerHTML='<form method="dialog"><strong id="sv-how">'+guide[0]+'</strong><button aria-label="OK">×</button></form>'+
-    guide.slice(2,6).map(line=>'<p>'+line+'</p>').join('')+'<p><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd>　'+guide[8]+'</p>';
+    [guide[2],words[6],words[7],...guide.slice(3,6)].map(line=>'<p>'+line+'</p>').join('')+'<p><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd>　'+guide[8]+'</p>';
   mount.querySelector('.rw-bezel').append(dialog);
   info.onclick=()=>dialog.showModal();
   dialog.addEventListener('keydown',e=>e.stopPropagation());

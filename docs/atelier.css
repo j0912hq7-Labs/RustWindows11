@@ -1,0 +1,508 @@
+/* Project landing page */
+.sitebar {
+  --hot: #d9dee7;
+  top: 0;
+  background: #000;
+}
+
+.sitebar .nav {
+  min-height: 68px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: #b5bac3;
+}
+
+.sitebar .brand {
+  font-size: 16px;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+
+.sitebar .brand img,
+.sitebar #launcher kbd {
+  display: none;
+}
+
+.sitebar nav {
+  margin-inline-start: auto;
+  gap: clamp(15px, 2vw, 31px);
+}
+
+.sitebar .tools {
+  gap: clamp(11px, 1.2vw, 21px);
+}
+
+.sitebar #launcher {
+  min-width: 36px;
+  min-height: 40px;
+  padding: 0;
+  justify-content: center;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #b5bac3;
+}
+
+.sitebar #launcher svg {
+  color: currentColor;
+}
+
+.sitebar #launcher:focus-visible {
+  outline-color: var(--hot);
+}
+
+.sitebar :is(#launcher:hover, nav a:hover, .tools a:hover, .tools summary:hover) {
+  color: #fff;
+}
+
+.sitebar .languages {
+  background: #0d0d10;
+  border-color: #fff3;
+  border-radius: 8px;
+}
+
+.sitebar .languages [aria-current] {
+  color: #fff;
+}
+
+.hero {
+  --hot: #d9dee7;
+  background: #000;
+  overflow: visible;
+}
+
+.hero::before,
+.hero::after {
+  content: none;
+}
+
+.hero .stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding: clamp(94px, 13.5svh, 126px) 0 44px;
+}
+
+.hero .intro {
+  width: 100%;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.hero .intro h1 {
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: .025em 0 .075em;
+  color: #f3f5f8;
+  font: 700 clamp(56px, 6.65vw, 108px)/1.06 G, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  letter-spacing: -.042em;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+.hero .intro h1:lang(en) {
+  font-size: clamp(46px, 5.43vw, 88px);
+  letter-spacing: -.064em;
+}
+
+.hero .intro h1:lang(ko) {
+  font-family: G, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: clamp(46px, 5.55vw, 90px);
+}
+
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .hero .intro h1 {
+      color: transparent;
+      background: linear-gradient(166deg, #fff 13%, #e9edf3 47%, #a4adb9 100%);
+      background-clip: text;
+    }
+  }
+}
+
+.hero .intro p {
+  max-width: min(38em, 100%);
+  margin: clamp(14px, 2.1vw, 28px) auto 0;
+  color: #bac0ca;
+  font-size: clamp(16px, 1.34vw, 20px);
+  line-height: 1.57;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+
+.hero .intro .go {
+  justify-content: center;
+  gap: 12px clamp(18px, 2.15vw, 30px);
+  margin-top: clamp(18px, 2.15vw, 29px);
+}
+
+.hero .intro .btn {
+  min-height: 48px;
+  padding: 10px 23px;
+  border: 1px solid #f9fbfe;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, #e2e7ed 57%, #c5cbd3);
+  box-shadow: none;
+  color: #0a0b0d;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.hero .intro .btn svg {
+  display: none;
+}
+
+.hero .intro .hero-download {
+  position: relative;
+  min-height: 48px;
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #eef0f4;
+  font-weight: 400;
+}
+
+.hero .intro .hero-download::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 7px;
+  height: 1px;
+  background: #c48a56;
+}
+
+.hero .machine {
+  --metal-gap: clamp(29px, calc(5vw - 18px), 49px);
+  position: relative;
+  inset: auto;
+  width: min(90vw, 1600px);
+  margin: var(--metal-gap) 0 0;
+  aspect-ratio: auto;
+  order: 0;
+  transform: none;
+}
+
+.hero .orbital,
+.hero .sculpture::before {
+  display: none;
+}
+
+.hero .machine .sculpture {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: clamp(420px, 48vw, 860px);
+  margin: 0;
+  aspect-ratio: auto;
+  order: 0;
+  overflow: visible;
+}
+
+.hero .sculpture img {
+  object-fit: contain;
+  object-position: center top;
+}
+
+.hero .sculpture #venom-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.hero .hero-metal-tools,
+.hero .hero-motion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero .hero-metal-tools {
+  position: absolute;
+  inset: max(-43px, calc(-1 * var(--metal-gap))) 0 auto;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.hero .hero-metal-tools button {
+  pointer-events: auto;
+}
+
+.hero .haptic {
+  max-width: 23em;
+  margin: 0 auto 0 0;
+  color: #aeb4be;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.hero .haptic svg {
+  display: none;
+}
+
+.hero .assay {
+  position: static;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 0;
+  gap: 2px 7px;
+  justify-content: center;
+  flex-wrap: wrap;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  transform: none;
+}
+
+.hero .assay button {
+  min-height: 38px;
+  padding: 6px 5px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #b2b7c1;
+  font-size: 13px;
+}
+
+.hero .assay button:hover,
+.hero .assay button[aria-pressed=true] {
+  color: #fff;
+}
+
+.hero .assay button[aria-pressed=true] {
+  border-bottom-color: #bfc6d1;
+}
+
+.hero .assay i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  background: linear-gradient(132deg, #17191e 8%, #a8aeb9 42%, #393f48 48%, #0c0e13 73%);
+}
+
+.hero .assay button:nth-child(2) i {
+  background: linear-gradient(132deg, #4c535d 8%, #f5f7fc 41%, #8d97a5 62%, #d6dce5);
+}
+
+.hero .assay button:nth-child(3) i {
+  background: linear-gradient(132deg, #614733 7%, #f2d8b4 41%, #9a7753 61%, #ccb495);
+}
+
+.hero .assay button:nth-child(4) i {
+  background: linear-gradient(132deg, #343d49 6%, #c6ced8 41%, #525c6d 52%, #7a8392);
+}
+
+.hero .hero-motion {
+  gap: 5px;
+  flex: none;
+}
+
+.hero .hero-motion :is(.pause, .show-split) {
+  position: static;
+  width: auto;
+  min-width: 38px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #b5bbc5;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.hero .hero-motion button:hover {
+  color: #fff;
+}
+
+.hero .hero-motion svg {
+  width: 16px;
+  color: currentColor;
+}
+
+.hero .baseline {
+  position: static;
+  width: 100%;
+  min-height: 0;
+  margin-top: 27px;
+  gap: 12px 24px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: #b2b7c1;
+  font-size: 13px;
+}
+
+.hero .sv-quick,
+.hero .hero-links {
+  display: flex;
+  align-items: center;
+  gap: 5px 11px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.hero .sv-quick span::after,
+.hero .hero-links i {
+  display: none;
+}
+
+.hero .sv-quick button {
+  background: none;
+  color: #bfc4ce;
+}
+
+.hero .sv-quick button:hover {
+  color: white;
+}
+
+.hero .sv-quick :is(img, svg) {
+  width: 17px;
+  height: 17px;
+}
+
+.hero .hero-links {
+  gap: 8px 20px;
+}
+
+.hero .hero-links svg {
+  width: 14px;
+}
+
+@media (min-width: 801px) and (max-height: 760px) {
+  .hero .stage {
+    padding-top: clamp(80px, 12.5svh, 95px);
+  }
+
+  .hero .intro p {
+    margin-top: 17px;
+  }
+
+  .hero .intro .go {
+    margin-top: 18px;
+  }
+
+  .hero .machine {
+    --metal-gap: 30px;
+  }
+}
+
+@media (max-width: 800px) {
+  .sitebar .nav {
+    min-height: 56px;
+  }
+
+  .hero .stage {
+    padding: 77px 0 26px;
+  }
+
+  .hero .intro h1 {
+    font-size: clamp(35px, 8.9vw, 66px);
+  }
+
+  .hero .intro h1:lang(en),
+  .hero .intro h1:lang(ko) {
+    font-size: clamp(32px, 8.3vw, 58px);
+  }
+
+  .hero .intro p {
+    max-width: 34em;
+    margin-top: 15px;
+    font-size: 15px;
+  }
+
+  .hero .intro .btn {
+    min-height: 44px;
+    padding-inline: 18px;
+    font-size: 14px;
+  }
+
+  .hero .intro .hero-download {
+    padding-inline: 0;
+  }
+
+  .hero .machine {
+    --metal-gap: 34px;
+  }
+
+  .hero .machine .sculpture {
+    height: clamp(186px, 56vw, 454px);
+  }
+
+  .hero .hero-metal-tools {
+    position: static;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 11px;
+  }
+
+  .hero .assay {
+    margin-left: 0;
+  }
+
+  .hero .assay button,
+  .hero .hero-motion :is(.pause, .show-split),
+  .hero .sv-quick button {
+    min-height: 44px;
+  }
+
+  .hero .baseline,
+  .hero .hero-links {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .hero .baseline {
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero .assay {
+    column-gap: 2px;
+  }
+
+  .hero .assay button {
+    gap: 3px;
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 800px) and (prefers-reduced-motion: reduce) {
+  .hero .machine .sculpture {
+    height: auto;
+    aspect-ratio: 1600 / 850;
+  }
+}
+
+@media (forced-colors: active) {
+  .hero .intro h1 {
+    background: none;
+    color: CanvasText;
+  }
+
+  .hero .intro .btn-ember {
+    border-color: ButtonText;
+  }
+
+  .hero .intro .hero-download {
+    text-decoration: underline;
+  }
+
+  .hero .assay button[aria-pressed=true] {
+    border-bottom-color: Highlight;
+  }
+}

@@ -1,14 +1,14 @@
-<p align="right"><b>中文</b> &nbsp;·&nbsp; <a href="README.en.md">English</a> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a></p>
-
-<a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/alloy.png"><img width="100%" src="docs/readme/alloy.webp" alt="RustWindows11 · Windows 11 IoT Enterprise · 29716.1001 · Arke + Argus"></picture></a>
-
-<h1 align="center">用 Rust 重写 Windows 桌面</h1>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-zh-dark.svg"><img src="docs/readme/intro-zh-light.svg" width="740" alt="用 Rust 重写 Windows 桌面"></picture></p>
 
 <p align="center">RustWindows11 从 Windows Server 预览版转制而来。Arke 重写桌面、任务栏、开始菜单和文件管理器，Argus 重写任务管理器。内核、驱动、Win32 和系统设置沿用 Windows。</p>
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><b>打开 SV09 网页桌面 ↗</b></a> &nbsp;·&nbsp; <a href="#install"><b>下载 SV09 ISO</b></a> &nbsp;·&nbsp; <a href="#build"><b>获取源码</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-launch-zh-dark.svg"><img src="docs/readme/intro-launch-zh-light.svg" width="146" alt="打开网页桌面"></picture></a> &nbsp; <a href="#install"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-secondary-zh-dark.svg"><img src="docs/readme/intro-secondary-zh-light.svg" width="146" alt="下载 SV09 ISO"></picture></a></p>
 
-<p align="center"><a href="#web">桌面操作</a> &nbsp;·&nbsp; <a href="#architecture">系统分层</a> &nbsp;·&nbsp; <a href="#footage">实拍</a> &nbsp;·&nbsp; <a href="CHANGES.md">更新记录</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/">项目官网</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/">作者项目</a></p>
+<p align="center"><b>中文</b> &nbsp;·&nbsp; <a href="README.en.md">English</a> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a></p>
+
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><img src="docs/readme/sv09-ripple.webp" width="740" alt="RustWindows11 SV09 的银色液态金属主视觉"></a></p>
+
+<p align="center"><a href="#build"><b>获取源码</b></a> &nbsp;·&nbsp; <a href="#web">桌面操作</a> &nbsp;·&nbsp; <a href="#architecture">系统分层</a> &nbsp;·&nbsp; <a href="#footage">实拍</a> &nbsp;·&nbsp; <a href="CHANGES.md">更新记录</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/">项目官网</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/">作者项目</a></p>
 <p align="center"><a href="#safe">联网前四步</a> &nbsp;·&nbsp; <a href="#getlogs">诊断</a> &nbsp;·&nbsp; <a href="#report">反馈与联络</a> &nbsp;·&nbsp; <a href="#license">版权与许可</a></p>
 
 <a id="testing"></a>
@@ -19,23 +19,27 @@
 
 ## 在浏览器里操作 SV09 桌面
 
-开始菜单的双栏布局、Arke 的收藏区与纵向标签、Argus 的进程与性能视图，都参照 SV09 源码和虚拟机实录重做。
+网页桌面参照 SV09 的源码和虚拟机实录重做。先在宽屏上打开两个窗口，再试窗口切换和贴边分屏。
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><img width="846" src="docs/readme/sv09-desk.webp" alt="SV09 网页桌面预览，展示 Arke 文件管理器和液态金属壁纸。"></a><br><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><sub>SV09 网页桌面截图 · 点击进入体验</sub></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><img src="docs/readme/sv09-motion.webp" width="846" alt="SV09 网页桌面中打开了任务切换界面，叠在窗口和液态金属壁纸上"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/a/">SV09 网页桌面实录 · 点击进入体验</a></sub></p>
 
-<p align="center"><img width="846" src="docs/readme/anterior-webos-zh.svg" alt="桌面右键 · 排列图标、建文件夹. 框选与多选 · 拖过图标或按 Ctrl 加选. 拖放文件 · 拖到桌面或文件夹. 液态壁纸 · 拖窗拉丝，松手回流"></p>
+1. **开始菜单和任务栏。** 从任务栏打开双栏开始菜单，再点任务栏图标切回应用。
+2. **切换窗口。** 按住 <kbd>Alt</kbd>，按 <kbd>Q</kbd> 切换选择，松开 <kbd>Alt</kbd> 进入选中的窗口。
+3. **贴边分屏。** 抓住标题栏，把窗口拖到屏幕左侧或右侧边缘，出现预览后松手。
+4. **拖动液态金属。** 移动窗口时，金属会沿窗口边缘拉丝。试试快拉、慢拉和转向，观察松手后金属怎样回流。
+
+<details>
+<summary>文件操作、虚拟桌面和桌面自愈</summary>
+
+Arke 的收藏区与纵向标签、Argus 的进程与性能视图也参照 SV09 重做。
 
 1. **右键桌面。** 右键单击空白处，试试刷新、排列图标或新建文件夹。
 2. **框选和多选。** 从桌面空白处拖出选框。按住 <kbd>Ctrl</kbd> 点选或取消单项。在 Arke 里按住 <kbd>Shift</kbd> 点选连续范围。
 3. **移动文件。** 打开 Arke，把选中的演示文件拖到桌面、文件夹或回收站。
-4. **拖动窗口。** 按住标题栏移动窗口。金属会吸附在窗口边缘并拉出细丝，松手后回流到壁纸中。
 
 演示文件和操作只在当前网页会话的内存中保留。拖入电脑上的文件时，页面只记录文件名和大小，不读取内容，也不会上传。这里的交互独立于 SV09 镜像。
 
-<details>
-<summary>窗口布局、虚拟桌面和桌面自愈</summary>
-
-- 把窗口拖到屏幕边缘，或从窗口布局菜单选并排布局。并排操作需要足够宽的屏幕。
+- 也可以从窗口布局菜单选并排布局。
 - 按 <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> 开启虚拟桌面。用窗口标题栏上的菜单移动窗口。悬停在任务栏图标上可以预览窗口。
 - 用 Argus 结束模拟的 `explorer.exe`，观察桌面恢复，已开的应用窗口仍在。
 - [项目官网](https://j0912hq7-labs.github.io/RustWindows11/)的首屏金属也可以用鼠标吸附、拉开和融合。按 <kbd>/</kbd> 可在官网搜索应用或命令。
@@ -44,7 +48,7 @@
 
 <a id="architecture"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-zh-dark.svg"><img width="846" src="docs/readme/how-zh-light.svg" alt="怎么做到的"></picture></h2>
+## 系统分层
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/layers-zh-dark.svg"><img width="100%" src="docs/readme/layers-zh-light.svg" alt="系统分层：上面是 Rust 写的桌面，下面仍是 Windows"></picture></p>
 
@@ -56,7 +60,7 @@ SV09 把 Rust 程序接到 Windows 的外壳与任务管理器入口。
 
 <a id="footage"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/shots-zh-dark.svg"><img width="846" src="docs/readme/shots-zh-light.svg" alt="实拍"></picture></h2>
+## SV09 实拍
 
 以下为 SV09 实拍，涵盖开始菜单、窗口切换、文件管理器、任务管理器、桌面恢复和防火墙。
 
@@ -71,11 +75,13 @@ SV09 把 Rust 程序接到 Windows 的外壳与任务管理器入口。
 
 [桌面主录屏](docs/readme/hero.webp) · [桌面静帧](docs/readme/hero-still.webp)
 
+[原版金属封面](docs/readme/alloy.webp) · [静帧](docs/readme/alloy.png)
+
 <p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/#gallery"><b>看完整实拍演示</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><b>在网页端直接体验交互系统</b></a></p>
 
 <a id="changes"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/better-zh-dark.svg"><img width="846" src="docs/readme/better-zh-light.svg" alt="好在哪里"></picture></h2>
+## SV09 的改进
 
 - **桌面自愈**\
   桌面程序被强行结束，约一秒后任务栏和图标自己回来，开着的窗口还在。
@@ -94,7 +100,7 @@ SV09 把 Rust 程序接到 Windows 的外壳与任务管理器入口。
 
 <a id="install"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/install-zh-dark.svg"><img width="846" src="docs/readme/install-zh-light.svg" alt="下载和安装"></picture></h2>
+## 下载和安装
 
 **SV09 · 29716.1001 · x64 UEFI · 简体中文**
 
@@ -133,7 +139,7 @@ SV09 把 Rust 程序接到 Windows 的外壳与任务管理器入口。
 
 <a id="safe"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/safe-zh-dark.svg"><img width="846" src="docs/readme/safe-zh-light.svg" alt="联网前，先做四步"></picture></h2>
+## 联网前四步
 
 装好后会用空密码的 Administrator 自动登录。防火墙和 UAC 默认关闭，也没有内置杀毒软件。**请保持离线**，以管理员身份打开命令提示符并依次执行。
 
@@ -200,7 +206,7 @@ winget install Mozilla.Firefox -s winget
 
 <a id="getlogs"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/logs-zh-dark.svg"><img width="846" src="docs/readme/logs-zh-light.svg" alt="出错时，先录下来"></picture></h2>
+## 采集诊断日志
 
 启用 WSL 出错，或者 Wi-Fi、蓝牙、声音没反应？先开始记录，再让它错一次。
 
@@ -223,7 +229,7 @@ e7cc37b4a9e3090b70d7c01adc7515809218ac06bbb89d2d13fb5c6a7cc5f752
 
 <a id="report"></a>
 
-<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/report-zh-dark.svg"><img width="846" src="docs/readme/report-zh-light.svg" alt="把问题告诉我"></picture></h2>
+## 反馈与联络
 
 双击 `Collect-SV09.cmd` 并按 Y，桌面会生成 `S2C-Logs-*.log` 和同名 ZIP。用适合你的语言提交 Issue，写明故障时间、硬件、预期行为和复现步骤。需要附件时，先打开 `.log` 检查并删去私人信息。只附检查过的 `.log`，附件会公开。欢迎提供真机结果，也可以用微信直接联系。
 

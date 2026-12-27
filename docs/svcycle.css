@@ -1,0 +1,119 @@
+/* SV09 window switcher. The working desktop remains visible around the picker. */
+.rw-os-root .rw-switcher-overlay {
+  z-index: 75;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 8px;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.rw-os-root .rw-switcher-card {
+  position: relative;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--sv-cycle-pad, 18px);
+  border: 0;
+  border-radius: 0;
+  background: #25262d;
+  color: #f4f4f5;
+  box-shadow: none;
+}
+
+.rw-os-root .rw-switcher-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sv-cycle-gap, 12px);
+  width: var(--sv-cycle-row, 100%);
+  max-width: 100%;
+}
+
+.rw-os-root .rw-switcher-item {
+  flex: 0 1 var(--sv-cycle-width, 264px);
+  min-width: 0;
+  max-width: 100%;
+  gap: 4px;
+  padding: clamp(5px, 1.1vw, 9px);
+  border-radius: 7px;
+  border: 1px solid #333438;
+  background: #262627;
+  color: inherit;
+  cursor: pointer;
+}
+
+.rw-os-root .rw-switcher-item.is-active {
+  border-color: transparent;
+  background: #2e2f34;
+  outline: 3px solid #49bdf1;
+  outline-offset: 0;
+}
+
+.rw-os-root .rw-switcher-item:focus-visible:not(.is-active) {
+  outline: 2px solid #8edaff;
+  outline-offset: 0;
+}
+
+.rw-os-root .rw-switcher-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  font-size: clamp(11px, 1.25vw, 15px);
+  line-height: 1.25;
+  font-weight: 400;
+}
+
+.rw-os-root .rw-switcher-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rw-os-root .rw-switcher-glyph {
+  flex: none;
+  color: #8edaff;
+}
+
+.rw-os-root .rw-switcher-glyph > :is(img, svg) {
+  width: 16px;
+  height: 16px;
+}
+
+.rw-os-root .rw-switcher-thumb {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1.6;
+  pointer-events: none;
+}
+
+.rw-os-root .rw-window-thumbnail.rw-ws-thumbnail-body {
+  display: flex;
+  flex-direction: column;
+  background: #252527;
+  border-radius: 2px;
+}
+
+.rw-os-root .rw-window-thumbnail[data-app-id="argus"] .rw-win-body {
+  overflow: hidden;
+  background: #212124;
+}
+
+.rw-os-root .rw-switcher-empty {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+@media (forced-colors: active) {
+  .rw-os-root .rw-switcher-item.is-active {
+    outline-color: Highlight;
+  }
+}

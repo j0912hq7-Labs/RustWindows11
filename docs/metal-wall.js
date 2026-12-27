@@ -21,94 +21,85 @@
     }
     float light(float x,float u,float w){float a=(x-u)/w;return exp(-a*a);}
     float gate(float x,float a,float b,float r){return smoothstep(a-r,a+r,x)*(1.-smoothstep(b-r,b+r,x));}
-    vec3 studio(vec3 r,vec3 p,float rim){
-      float u=r.x-.22*r.y+.21*r.z, v=r.y+.18*r.x+.13*r.z;
-      float spread=clamp(.32*length(fwidth(r)),.0,.12);
-      float line=v+sin(u*2.+p.y*3.+t*.28)*.093;
-      vec3 silver=vec3(.85,.89,1.),iridium=vec3(.53,.41,.99);
-      vec3 c=vec3(.016,.019,.033);
-      c+=silver*(.36*light(line,.84,.29)+.23*light(line,-.64,.22)+.19*light(u,-.76,.29));
-      c+=silver*(1.28*gate(line,.38,.56,.048+spread)*smoothstep(-.62,.47,r.z)+.83*light(v,.06,.027+spread)*(.027/(.027+spread))*smoothstep(-.3,.55,-u));
-      c+=silver*(.84*gate(u,-.73,-.55,.036+spread)*smoothstep(-.15,.43,r.z)+.81*light(line,-.41,.017+spread)*(.017/(.017+spread)));
-      c+=vec3(.99,.92,.87)*.78*gate(r.z,-.58,-.2,.083)*smoothstep(-.38,.84,v);
-      c+=vec3(.92,.87,1.)*(.46*light(u,.68,.045)+.87*light(r.z,.11,.016+spread)*(.016/(.016+spread))*smoothstep(-.17,.45,-u));
-      c+=iridium*(.46*light(r.z,.0,.1)+.85*light(r.z,-.85,.08))*smoothstep(-.2,.78,u);
-      c+=.43*vec3(1.,.58,.28)*light(line,.29,.05)*smoothstep(.06,.7,u)*foil.z;
-      float f=fluid.w;
-      c=pow(c,vec3(1.64-(f==1.?.87:0.)));
-      c+=.53*silver*rim*rim+.1*iridium*rim;
-      c+=vec3(.066,.048,.108)*(.5+.5*sin(14.*rim+3.2*sin(8.*p.x+3.*p.y+t)));
-      if(f==2.)c=c*vec3(1.28,.87,.57)+.023*vec3(1.,.61,.28);
-      if(f==3.)c=c*vec3(.74,.69,1.36)+vec3(.016,.012,.045);
-      return min(c,vec3(.76))+.24*(1.-exp(-4.*max(c-.76,vec3(0.))));
-    }
-    // Each wet contact has a thick foot, fine neck, and a retracting bead.
-    float web(vec2 q,float span,float space,float velocity,float seed){
-      float force=fluid.y,reach=min(.63,space*.94),d=1.;
-      if(q.x<-.17||q.x>reach+.15||reach<.018)return d;
-      float speed=abs(velocity);
+    uniform vec4 wake; // previous drag vector, release progress and stored energy
+    ${window.SVStudio}
+    // Local x points away from the edge. The longest threads form in its wake.
+    float web(vec2 q,float span,float space,vec2 velocity,vec2 history,float seed){
+      if(q.x<-.16||space<.012||q.x>.89)return 1.;
+      float d=1., force=fluid.y;
+      float speed=fluid.z;
+      float trail=max(0.,-velocity.x);
+      float shear=abs(velocity.y);
+      float pressure=max(0.,velocity.x);
+      float inverse=saturate(-history.x);
+      float reach=min(.81,space*.94);
       for(int i=0;i<5;i++){
-        float n=float(i), a=n*7.21+seed;
-        float f=smoothstep(.0,.9,force*(1.08-.032*n));
-        float len=reach*(.50+.31*sin(a*2.14)+.095*speed);
-        float root=len*(1.-f)-.009*f;
+        float fi=float(i),a=fi*7.21+seed;
+        float f=smoothstep(.0,.86,force*(1.06-.028*fi));
+        float bias=.56+.33*sin(a*2.14);
+        float wet=.24+.59*trail+.18*shear-.17*pressure;
+        wet+=.21*inverse*(.5+.5*sin(a));
+        float len=reach*min(1.,(.38+bias)*wet);
+        float retraction=smoothstep(.07+.025*fi,.98,wake.z);
+        len*=1.-retraction*(.93-.12*sin(a));
+        float root=-.008;
         float s=saturate((q.x-root)/max(.0001,len-root));
-        float flow=.5+.5*cos(t*.94+a);
-        float bend=(.075+.095*speed)*sin(a+.81*t);
-        float center=(.38*sin(a*1.57+t*.28))*span;
-        float arc=center+bend*s*(2.-s)+s*s*.064*cos(t+a)-.059*s*velocity;
-        float radius=(.014+.014*flow)*(1.+.8*speed);
-        float width=radius*(.12+1.96*pow(1.-s,5.)+.81*pow(s,6.));
-        float ripple=.0032*sin(12.*s-2.1*t+a);
-        width+=.0014+ripple*.25;
+        float wave=.5+.5*cos(t*.94+a);
+        float center=.375*sin(a*1.57+t*.23)*span;
+        float sway=.058*sin(a+.9*t)*s*(2.-s);
+        float slide=mix(velocity.y,history.y,s);
+        float arc=center+sway-.235*s*slide+.013*sin(7.*s+t+a)*speed;
+        float radius=(.013+.013*wave)*(1.+.42*pressure+.32*trail);
+        float width=radius*(.16-.095*speed+2.62*pow(1.-s,5.)+.63*pow(s,6.));
+        width+=.0016+.0008*sin(11.*s-2.1*t+a);
         float line=length(vec2(max(max(root-q.x,q.x-len),0.),q.y-arc))-width*f;
-        float z=mix(root,len,.7+.21*sin(2.1*t+a));
-        float drop=length(q-vec2(z,arc+ripple+.012*cos(2.*t+a)))-.008*f;
+        float beadPos=mix(root,len,.62+.26*sin(t*1.4+a));
+        float drop=length(q-vec2(beadPos,arc+.01*cos(t+a)))-.011*f;
         d=meld(d,min(line,drop),.018);
       }
-      return d+.6*(1.-smoothstep(-.17,-.012,q.x))+.085*(1.-smoothstep(.13,.68,force));
+      return d+.55*(1.-smoothstep(-.16,-.01,q.x))+.075*(1.-smoothstep(.05,.42,force));
     }
     void main(){
       vec2 frame=size/min(size.x,size.y);
       vec2 uv=gl_FragCoord.xy/size,px=uv*frame;
       t=fluid.x;
-      vec2 mid=frame*vec2(mix(.525,.601,smoothstep(1.,1.81,frame.x)),.492);
+      vec2 mid=frame*vec2(.55,.48);
       vec2 v=px-mid;
-      float brightness=light(length((v+vec2(.10,.26))*vec2(.71,1.)),0.,.57);
-      vec3 bg=vec3(.013,.016,.031)+vec3(.063,.093,.208)*brightness;
-      bg+=vec3(.117,.052,.221)*light(length(v-vec2(.38,-.15)),0.,.55);
-      bg+=vec3(.053,.042,.103)*light(length(v+vec2(.12,-.21)),0.,.58);
-      bg+=vec3(.026,.063,.13)*light(length(v+vec2(.54,.05)),0.,.37);
+      vec3 bg=vec3(.018,.021,.026)+vec3(.063,.071,.085)*bell(length(v+vec2(.2,-.3)),0.,.68);
       vec2 p=v;
       vec2 h=px-pointer.xy;
-      p-=.023*h/(.063+dot(h,h))*(1.-fluid.y);
+      p-=.018*h/(.053+dot(h,h))*(1.-fluid.y);
       vec2 snap=clamp(px,vec2(pane.x,pane.w),vec2(pane.z,pane.y));
       vec2 tug=px-snap;
-      p+=fluid.y*(.25*tug-.048*pointer.zw)*exp(-dot(tug,tug)*9.);
-      p.x-=.037*sin(.73*t)-.088*p.y;
-      p.y+=.037*cos(.93*t+3.*p.x)-.18*p.x;
-      p*=mat2(.97,.24,-.24,.97);
-      p.x*=mix(.91,.68,smoothstep(1.,1.9,frame.x));
+      float wt=fluid.y*exp(-dot(tug,tug)*10.);
+      p+=wt*(.28*tug-.098*pointer.zw-.034*wake.xy);
+      p*=mat2(.916,-.401,.401,.916);
+      p.x-=.068*sin(.52*t);
+      p.y+=.089*sin(.67*t+3.5*p.x)-.078*p.x;
+      p.x*=mix(.94,.69,smoothstep(1.,1.85,frame.x));
       vec2 twist=sin(4.7*p.yx+vec2(.58*t,-.68*t)+vec2(.8,2.2));
-      p+=.048*twist+.018*sin(p*9.4+twist*2.41+vec2(t,-t));
+      p+=.043*twist+.017*sin(p*9.4+twist*2.41+vec2(t,-t));
       float r=length(p), a=atan(p.y,p.x);
-      float plume=.307+.067*sin(2.*a+.53*t)+.026*cos(3.*a-.67*t)+.009*sin(7.*a+.48*t);
-      float w=.086+.052*sin(3.*a-.76*t+.4)+.033*sin(a+t*.6)+.015*cos(5.*a-.52*t);
+      float plume=.305+.055*sin(2.*a+.53*t)+.023*cos(3.*a-.67*t)+.012*sin(5.*a+.48*t);
+      float w=.119+.062*sin(3.*a-.76*t+.4)+.054*sin(a+t*.6)+.019*cos(5.*a-.52*t);
+      float calm=smoothstep(.028,.148,r);
+      plume=mix(.275,plume,calm);w=mix(.086,w,calm);
       float ridge=r-plume;
-      float d=abs(ridge)-w;
-      float hgt=1.4*w*w-ridge*ridge;
-      float ripple=.0016*sin(5.*a+t+19.*r)+.0027*cos(4.*a-1.26*t+13.*r);
-      for(int i=1;i<4;i++){
+      float d=sqrt(ridge*ridge+.00045)-w;
+      float hgt=1.43*w*w-ridge*ridge;
+      float ripple=.007*sin(3.*a+t+28.*r)+.006*cos(4.*a-1.26*t+13.*r)
+        +.003*sin(33.*p.y+4.*sin(6.*p.x+t));
+      for(int i=1;i<3;i++){
         float j=float(i);
         float arc=a*2.+.44*t+.72*j;
-        float away=r-(plume+.15*sin(arc)+.054*j*cos(a+.75*t+j));
+        float away=r-plume-calm*(.126*sin(arc)+.054*j*cos(a+.75*t+j));
         float width=.013+.009*cos(5.*a-j*t)+.015*cos(arc*2.+t);
         if(i==1)width+=.021;
-        float secondary=abs(away)-width;
+        float secondary=sqrt(away*away+.000047)-width;
         d=meld(d,secondary,.046);
         hgt=-meld(-hgt,away*away-width*width,.003);
       }
-      for(int i=0;i<10;i++){
+      for(int i=0;i<7;i++){
         float fi=float(i);
         float ang=fi*2.41+t*(.12+.01*fi);
         float rad=.42+.127*sin(fi*7.+t*.58);
@@ -121,27 +112,27 @@
       if(fluid.y>.001){
         vec2 m=.5*(pane.xy+pane.zw);
         float rh=pane.y-pane.w, rw=pane.z-pane.x;
-        threads=web(vec2(px.x-pane.z,px.y-m.y),rh,frame.x-pane.z,pointer.w,2.1);
-        threads=min(threads,web(vec2(pane.x-px.x,px.y-m.y),rh,pane.x,pointer.w,3.3));
-        threads=min(threads,web(vec2(px.y-pane.y,px.x-m.x),rw,frame.y-pane.y,pointer.z,4.5));
-        threads=min(threads,web(vec2(pane.w-px.y,px.x-m.x),rw,pane.w,pointer.z,1.5));
+        threads=web(vec2(px.x-pane.z,px.y-m.y),rh,frame.x-pane.z,pointer.zw,wake.xy,2.1);
+        threads=min(threads,web(vec2(pane.x-px.x,px.y-m.y),rh,pane.x,pointer.zw*vec2(-1.,1.),wake.xy*vec2(-1.,1.),3.3));
+        threads=min(threads,web(vec2(px.y-pane.y,px.x-m.x),rw,frame.y-pane.y,pointer.wz,wake.yx,4.5));
+        threads=min(threads,web(vec2(pane.w-px.y,px.x-m.x),rw,pane.w,pointer.wz*vec2(-1.,1.),wake.yx*vec2(-1.,1.),1.5));
         d=meld(d,threads,.023);
       }
       float liquid=smoothstep(.005,.041,-d);
       float slope=mix(1.,.57,smoothstep(0.,.036,-d));
-      float height=sqrt(max(.0,-d))*.203*slope+.46*sqrt(max(.0,hgt)+.00023)+liquid*ripple;
+      float height=sqrt(max(.0,-d))*.139*slope+.39*sqrt(.5*(hgt+sqrt(hgt*hgt+.000006))+.00013)+liquid*ripple;
       height+=.0021*sin(29.*p.y+3.*sin(p.x*17.-t)+t)*liquid;
       float delta=min(size.x,size.y);
       vec3 N=normalize(vec3(-dFdx(height)*delta,-dFdy(height)*delta,.7));
-      vec3 V=normalize(vec3(-v*.24,1.));
-      float rim=saturate(1.-dot(V,N));
-      vec3 M=studio(reflect(-V,N),vec3(p,height),rim);
-      float shadow=1.-.6*light(d,.0,.022);
-      vec3 backdrop=bg*shadow+vec3(.075,.059,.15)*exp(-abs(d)*16.);
+      vec3 V=normalize(vec3(-v*.24+vec2(.0,-.29),1.));
+      vec4 finish=vec4(equal(ivec4(0,1,2,3),ivec4(int(fluid.w))));
+      vec3 M=castSilver(V,N,p,t,finish,foil.z);
+      float shadow=1.-.62*bell(d,.0,.025);
+      vec3 backdrop=bg*shadow+vec3(.062,.066,.074)*exp(-abs(d)*16.);
       float aa=max(.65/delta,.48*fwidth(d));
       vec3 color=mix(backdrop,M,1.-smoothstep(-aa,aa,d));
-      color*=.77+.23*mix(.5,1.,smoothstep(.04,.32,uv.x));
-      color+=.009*(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5);
+      color*=.56+.39*smoothstep(-.16,.34,uv.x);
+      color+=.016*filmGrain(gl_FragCoord.xy);
       outColor=vec4(color,1.);
     }`;
   function compile(gl) {
@@ -156,7 +147,7 @@
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     const loc={};
-    for(const id of ['size','fluid','pane','pointer','foil'])loc[id]=gl.getUniformLocation(program,id);
+    for(const id of ['size','fluid','pane','pointer','foil','wake'])loc[id]=gl.getUniformLocation(program,id);
     return {program,loc};
   }
   window.SV09Alloy=function(canvas) {
@@ -169,18 +160,44 @@
     }
     init();
     if(!gl)canvas.dataset.backend='poster';
-    let x=.53,y=.47,gx=x,gy=y,vx=0,vy=0,held=false,force=0,velocity=0,quality=1;
+    let x=.53,y=.47,gx=x,gy=y,vx=0,vy=0,held=false,force=0,quality=1;
     let box={x:0,y:0,w:0,h:0},time=1.49,slow=0,fast=0;
     const {min,max,exp}=Math;
-    function attach(win) {
+    let last=0,sx=0,sy=0,mx=0,my=0,energy=0,age=0,returnTime=.42,progress=1;
+    function attach(win,pt,stamp=performance.now()) {
+      const px=pt?.x??win.x,py=pt?.y??win.y;
       if(held){
-        vx+=.3*((win.x-box.x)/18-vx);vy+=.3*((box.y-win.y)/18-vy);
+        const elapsed=(stamp-last)*.001;
+        if(elapsed>0&&(px!==sx||py!==sy)){
+          const dt=max(.004,elapsed);
+          const follow=1-exp(-dt*26);
+          const rate=max(470,min(canvas.clientWidth,canvas.clientHeight)*1.13)*dt;
+          // Two response times preserve the previous motion through a reversal.
+          const dx=(px-sx)/rate,dy=(sy-py)/rate;
+          const norm=max(1,Math.hypot(dx,dy)/3);
+          vx+=(dx/norm-vx)*follow;
+          vy+=(dy/norm-vy)*follow;
+          mx+=(vx-mx)*(1-exp(-dt*6));
+          my+=(vy-my)*(1-exp(-dt*6));
+          energy=max(energy,Math.tanh(Math.hypot(vx,vy)));
+          last=stamp;sx=px;sy=py;
+        }
+      }else{
+        sx=px;sy=py;last=stamp;
+        vx=vy=0;mx*=.36;my*=.36;energy*=.38;
       }
-      held=true;
+      held=true;age=progress=0;
       box={x:win.x,y:win.y,w:win.w,h:win.h};
-      force=max(force,.48);
+      force=max(force,.64);
     }
-    const reset=()=>{held=false;velocity=vx=vy=force=0;};
+    function release(){
+      if(!held)return;
+      held=false;
+      age=0;returnTime=.36+.61*energy;
+    }
+    function reset(){
+      held=false;force=vx=vy=mx=my=energy=age=0;progress=1;
+    }
     function update(dt,mat) {
       const {viscosity:k,tension:s,emberGlow:e}=mat.physics;
       const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -200,21 +217,29 @@
       time+=dt*(.68-.29*k);
       const follow=1-exp(-dt*(13-6*k));
       x+=(gx-x)*follow; y+=(gy-y)*follow;
-      const steps=Math.ceil(dt*120);
-      for(let i=0;i<steps;i++){
-        const step=dt/steps;
-        velocity+=((held?1:0)-force)*(held?390:62+s*46)*step;
-        velocity*=exp(-step*(held?23:12+4*k));
-        force=max(0,min(1,force+step*velocity));
+      if(held){
+        force+=(1-force)*(1-exp(-dt*18));
+        if(performance.now()-last>55){
+          vx*=exp(-dt*8);vy*=exp(-dt*8);
+          mx*=exp(-dt*4);my*=exp(-dt*4);
+        }
+        energy*=exp(-dt*1.5);
+      }else if(force){
+        age+=dt;
+        progress=min(1,age/(returnTime*(.94+.38*k-.21*s)));
+        const f=1-progress*progress*(3-2*progress);
+        force=f*(1+.085*energy*Math.sin(progress*13));
+        if(progress===1)reset();
       }
-      if(force<.002&&!held)velocity=force=0;
-      vx*=exp(-dt*4.7);vy*=exp(-dt*4.7);
+      const fade=1-progress;
+      const inertia=fade*(1-.87*Math.sin(progress*3.1416));
       const {loc}=gpu,m=min(w,h),limit=v=>Math.tanh(v);
+      gl.uniform4f(loc.wake,limit(mx)*fade,limit(my)*fade,progress,energy);
       const tone=['obsidian-symbiote','liquid-titanium','palladium-ember','iridium-obsidian'].indexOf(mat.preset);
       gl.uniform2f(loc.size,width,height);
-      gl.uniform4f(loc.fluid,time,force,Math.hypot(vx,vy),tone);
+      gl.uniform4f(loc.fluid,time,force,energy*fade,tone);
       gl.uniform4f(loc.pane,box.x/m,(h-box.y)/m,(box.x+box.w)/m,(h-box.y-box.h)/m);
-      gl.uniform4f(loc.pointer,x*w/m,(1-y)*h/m,limit(vx),limit(vy));
+      gl.uniform4f(loc.pointer,x*w/m,(1-y)*h/m,limit(vx)*inertia,limit(vy)*inertia);
       gl.uniform3f(loc.foil,k,s,e);
       gl.drawArrays(gl.TRIANGLES,0,3);
       const phase=held?'attached':force?'returning':'flow';
@@ -223,7 +248,7 @@
     const lost=e=>{e.preventDefault();canvas.dataset.backend='poster';reset();};
     canvas.addEventListener('webglcontextlost',lost);
     canvas.addEventListener('webglcontextrestored',init);
-    return {attach,reset,update,release(){held=false;},point(u,v){gx=u;gy=v;},
+    return {attach,reset,update,release,point(u,v){gx=u;gy=v;},
       active(){return held||force>0;},
       dispose(){
         canvas.removeEventListener('webglcontextlost',lost);
