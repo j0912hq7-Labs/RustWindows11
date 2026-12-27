@@ -1,14 +1,14 @@
 <p align="right"><a href="README.md">中文</a> &nbsp;·&nbsp; <b>English</b> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a></p>
 
-<a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#desktop-os"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/alloy.png"><img width="100%" src="docs/readme/alloy.webp" alt="RustWindows11 · Windows 11 IoT Enterprise · 29716.1001 · Arke + Argus"></picture></a>
+<a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/alloy.png"><img width="100%" src="docs/readme/alloy.webp" alt="RustWindows11 · Windows 11 IoT Enterprise · 29716.1001 · Arke + Argus"></picture></a>
 
 <h1 align="center">The Windows desktop, rewritten in Rust</h1>
 
-<p align="center">RustWindows11 converts a Windows Server preview into a Windows client. Arke runs the desktop, taskbar, Start menu and file manager. Argus runs Task Manager. The kernel, drivers, Win32 and Settings come from Windows.</p>
+<p align="center">RustWindows11 turns a Windows Server preview build into a Windows client. Arke provides the desktop, taskbar, Start menu and file manager. Argus provides Task Manager. The kernel, drivers, Win32 and Settings come from Windows.</p>
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#desktop-os"><b>Try the Web OS</b></a> &nbsp;·&nbsp; <a href="#install"><b>Download the SV09 ISO</b></a> &nbsp;·&nbsp; <a href="#build"><b>Get the source</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><b>Open the SV09 web desktop ↗</b></a> &nbsp;·&nbsp; <a href="#install"><b>Download the SV09 ISO</b></a> &nbsp;·&nbsp; <a href="#build"><b>Get the source</b></a></p>
 
-<p align="center"><a href="#web">Web OS guide</a> &nbsp;·&nbsp; <a href="#architecture">System layers</a> &nbsp;·&nbsp; <a href="#footage">Recordings</a> &nbsp;·&nbsp; <a href="CHANGES.en.md">Changelog</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/en.html">Project website</a></p>
+<p align="center"><a href="#web">Desktop controls</a> &nbsp;·&nbsp; <a href="#architecture">System layers</a> &nbsp;·&nbsp; <a href="#footage">Recordings</a> &nbsp;·&nbsp; <a href="CHANGES.en.md">Changelog</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/en.html">Project website</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/en.html">More projects by the author</a></p>
 <p align="center"><a href="#safe">Before going online</a> &nbsp;·&nbsp; <a href="#getlogs">Diagnostics</a> &nbsp;·&nbsp; <a href="#report">Feedback &amp; contact</a> &nbsp;·&nbsp; <a href="#license">Copyright &amp; licences</a></p>
 
 <a id="testing"></a>
@@ -17,16 +17,30 @@
 
 <a id="web"></a>
 
-## Try it in your browser
+## Use the SV09 desktop in your browser
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#desktop-os"><img width="846" src="docs/readme/anterior-webos-en.svg" alt="Web OS controls. Press slash to search, drag windows to opposite edges and end the shell in Task Manager to simulate recovery."></a></p>
+The web desktop follows the SV09 source and virtual-machine recordings, from the two-column Start menu and Arke’s favourites and vertical tabs to the process and performance views in Argus.
 
-1. **Search.** Open the [Web OS](https://j0912hq7-labs.github.io/RustWindows11/en.html#desktop-os) and press <kbd>/</kbd> to find an app or command.
-2. **Snap windows.** Open two apps and drag their title bars to opposite edges, or choose a side-by-side layout from Window layouts. This requires a wide enough window.
-3. **Simulate shell recovery.** End `explorer.exe` in the web Task Manager and watch the desktop return with app windows still open.
-4. **Virtual desktops.** Press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> to create or switch desktops. Move a window from its title bar menu. Closing a desktop moves its windows to another desktop. Hover over a taskbar icon to preview, minimize or close a window.
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><img width="846" src="docs/readme/sv09-desk.webp" alt="Preview of the SV09 web desktop showing Arke and the liquid-metal wallpaper."></a><br><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><sub>SV09 web desktop screenshot · Click to open</sub></a></p>
 
-On the [project homepage](https://j0912hq7-labs.github.io/RustWindows11/en.html), the metal draws toward the pointer and stretches into strands. Drag it to split it, then release to let it merge again. Try Obsidian, Titanium, Palladium and Iridium.
+<p align="center"><img width="846" src="docs/readme/anterior-webos-en.svg" alt="Right-click · Open the desktop menu. Select files · Drag across icons. Move files · Drop into a folder. Liquid wallpaper · Drag a window to stretch it"></p>
+
+1. **Right-click the desktop.** Open the menu from an empty spot to refresh, arrange icons or create a folder.
+2. **Select multiple items.** Drag a box across desktop icons. Hold <kbd>Ctrl</kbd> and click to add or remove items. In Arke, hold <kbd>Shift</kbd> and click to select a range.
+3. **Move files.** In Arke, drag selected sample files onto the desktop, into a folder or to the Recycle Bin.
+4. **Drag a window.** Move it by the title bar. The metal clings to the window edges and stretches into strands. Release it and the strands flow back into the wallpaper.
+
+The sample files and changes live in memory for the current page session. If you drop files from your computer, the page only records their names and sizes. It does not read or upload file contents. These browser interactions are independent of the SV09 image.
+
+<details>
+<summary>Window layouts, virtual desktops and shell recovery</summary>
+
+- Drag windows to opposite screen edges or choose a side-by-side layout from Window layouts. This requires a wide enough screen.
+- Press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> to open virtual desktops. Move a window from its title bar menu. Hover over its taskbar icon to preview it.
+- End the simulated `explorer.exe` in Argus to watch the desktop recover with other windows still open.
+- On the [project website](https://j0912hq7-labs.github.io/RustWindows11/en.html), pull apart the metal on the first screen and let it merge again. Press <kbd>/</kbd> there to find an app or command.
+
+</details>
 
 <a id="architecture"></a>
 
@@ -57,7 +71,7 @@ These recordings show SV09 running Start, window switching, the file manager, Ta
 
 [Desktop reel](docs/readme/hero.webp) · [Desktop still](docs/readme/hero-still.webp)
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#gallery"><b>Watch the full demo</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#desktop-os"><b>Try the Interactive Web OS</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#gallery"><b>Watch the full demo</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><b>Try the Interactive Web OS</b></a></p>
 
 <a id="changes"></a>
 

@@ -15,7 +15,11 @@
 <link rel="stylesheet" href="glass.css?v=flow27b">
 <link rel="stylesheet" href="wm.css?v=flow27a">
 <link rel="stylesheet" href="workspace.css?v=flow27a">
-<link rel="stylesheet" href="launch.css?v=flow27a"></head>
+<link rel="stylesheet" href="launch.css?v=flow27a"><link rel="stylesheet" href="selection.css?v=sv09g1">
+<link rel="stylesheet" href="arke.css?v=sv09g1">
+<link rel="stylesheet" href="svargus.css?v=sv09g1">
+<link rel="stylesheet" href="svbar.css?v=sv09g1">
+<link rel="stylesheet" href="specimen.css?v=sv09g1"></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
@@ -33,8 +37,9 @@
 <div class="eyebrow"><span></span>SV09 <em></em> BUILD 29716.1001 <b>/</b> x64</div>
 <h1 translate="no" aria-label="RustWindows11"><span class="word">Rust<i class="pulse-star" aria-hidden="true"></i></span><span class="word">Windows<strong>11</strong></span></h1>
 <h2>Rewrite the Windows desktop in Rust</h2>
-<p>A Windows Server build converted to a desktop OS, with the Start menu, taskbar, file manager and Task Manager rewritten in Rust.</p>
+<p>Arke replaces the desktop, Start, taskbar and file manager. Argus replaces Task Manager. Both are built in Rust on a converted Windows Server image.</p>
 <div class="go"><a class="btn btn-ember" href="#desktop-os"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Launch Web OS</a><a class="btn" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download ISO</a><a class="btn ghost" href="https://github.com/j0912hq7-Labs/RustWindows11/tree/main/source">Explore source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+<div class="sv-quick"><span>Launch</span><button data-sv-app="arke" type="button"><img src="assets/arke.png" alt="" width="22" height="22">Arke</button><button data-sv-app="argus" type="button"><img src="assets/argus.svg" alt="" width="20" height="20">Argus</button><button data-sv-app="terminal" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#24345b" stroke="#9cbeff"/><path d="m6 8 4 4-4 4m6-1h5" stroke="white" stroke-width="1.5"/></svg>PowerShell</button></div>
 </div>
 <div class="machine"><div class="orbital" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="sculpture" aria-hidden="true"><img src="venom-hero.webp?v=flow27a" alt="" fetchpriority="high" width="1500" height="1500"><canvas id="venom-canvas"></canvas></div>
 <div class="assay" role="group" aria-label="Choose a metal finish"><button type="button" data-finish="0" aria-pressed="true"><i></i>Obsidian</button><button type="button" data-finish="1" aria-pressed="false"><i></i>Titanium</button><button type="button" data-finish="2" aria-pressed="false"><i></i>Palladium</button><button type="button" data-finish="3" aria-pressed="false"><i></i>Iridium</button></div>
@@ -43,9 +48,10 @@
 <div class="haptic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18m-12-6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Hover to draw out strands. Drag to split, release to merge.</div><button type="button" class="show-split" title="Preview the metal splitting and merging" aria-label="Preview the metal splitting and merging" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4c6 0 4 12 10 12h3m-3-3 3 3-3 3M4 18h4c2 0 2.6-.7 3-1.4M14 8c1-1.4 2-2 4-2h3m-3-3 3 3-3 3"/></svg>Demo</button><button type="button" class="pause" data-pause="Pause animation" data-play="Play animation" aria-label="Pause animation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M9 6v12m6-12v12"/><path class="pl" d="M8 5 18 12 8 19Z"/></svg></button></div>
 </div></section>
 <section class="sec" id="desktop-os"><div class="wrap">
-<div class="label"><span>01</span> WEB OS</div>
-<div class="os-head"><h2><span class="wide">Drag a window to the edge</span><span class="narrow">Explore the web desktop</span></h2><p><span class="wide">Press / to search, snap windows to either edge, or open virtual desktops with Alt + Shift + W.</span><span class="narrow">Tap an icon to launch an app. Use the taskbar to switch windows and desktops.</span></p></div>
+<div class="label"><span>01</span> ARKE &nbsp; + &nbsp; ARGUS</div>
+<div class="os-head"><h2>SV09 web desktop</h2><p><span class="wide">Open Arke at bottom left and drag its title bar to pull the metal.</span><span class="narrow">Tap an icon to launch an app. Switch windows on the taskbar.</span></p><a class="sv-pop" href="a/?lang=en" target="_blank" rel="noopener">Open desktop <span aria-hidden="true">↗</span></a></div>
 <div id="os-mount" class="os-mount" data-locale="en"></div>
+<div class="sv-notes"><span>Right-click to create a folder. Drag a selection around files and drop them into it. This demo resets on reload.</span><a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/en.html">j0912hq7 · Creator ↗</a></div>
 </div></section>
 <section class="sec" id="gallery"><div class="wrap">
 <div class="label"><span>02</span> DESKTOP</div><div class="linehead"><h2>The desktop in action</h2>
@@ -83,7 +89,14 @@ sc.exe config luafv start= auto</pre></li></ol><p>After the restart, programs th
 <footer class="foot"><p>Thanks to Koimsurai (Arke, AGPL-3.0-only), Ray-lea (Argus, AGPL-3.0-or-later), Lemxy and the contributors to WinRust (HuhDept/WinRust, MIT), and gelenmedya, author of rustyfiles (MIT). This is an independent community project. Microsoft and the upstream authors were not involved and do not endorse it.</p><p><a href="https://github.com/j0912hq7-Labs/RustWindows11/blob/main/NOTICE.md">Copyright and licenses</a> · <a href="https://github.com/j0912hq7-Labs/RustWindows11">GitHub</a> · <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/en.html">j0912hq7’s home page</a></p></footer></section>
 </main>
 <script type="application/json" id="clips">{"list": [["start", "Start menu", "Tap Win, type the pinyin for Paint, press Enter."], ["switch", "Switching windows", "Alt+Tab and Win+Tab both show previews, and the mouse works too."], ["arke", "File manager", "Open a tab, switch tabs, and drag a photo straight to the desktop."], ["argus", "Task Manager", "Look at processes and performance. Startup items can be turned off and on again."], ["recover", "It comes back", "Kill the desktop process and the taskbar and icons are back in about a second. The open window stays."], ["firewall", "Firewall in one line", "The firewall is off by default. One command, and about 3 seconds later the red shield turns green."], ["boot", "Power on", "From the boot screen to the desktop."]], "keys": [["输入 ", "type "], ["空格", "Space"]]}</script>
-<script src="flux.js?v=flow27a" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=flow27a" defer></script><script src="os-apps.js?v=flow27a" defer></script><script src="os-shell.js?v=flow27a" defer></script><script src="page.js?v=ir27d" defer></script>
+<script src="flux.js?v=flow27a" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=sv09g1" defer></script>
+<script src="files.js?v=sv09g1" defer></script>
+<script src="os-apps.js?v=sv09g1" defer></script>
+<script src="svargus.js?v=sv09g1" defer></script>
+<script src="metal-wall.js?v=sv09g1" defer></script>
+<script src="os-shell.js?v=sv09g1" defer></script>
+<script src="page.js?v=sv09g1" defer></script>
+<script src="entry.js?v=sv09g1" defer></script>
 <script src="demo-data.js?v=20261226v3" defer></script><script src="player.js?v=flow27a" defer></script>
 <script src="launch.js?v=flow27a" defer></script><script src="foundry.js?v=flow27a" defer></script>
 </body></html>

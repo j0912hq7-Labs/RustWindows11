@@ -45,7 +45,43 @@
   const LAYOUT_SHORTCUT = 'Alt+Shift+L';
   const DESKTOP_SHORTCUT = 'Alt+Shift+D';
   const WORKSPACE_SHORTCUT = 'Alt+Shift+W';
-  const DESKTOP_GRID = { width: 116, height: 56, gapX: 6, gapY: 3, insetX: 12, insetY: 8 };
+  const DESKTOP_GRID = { width: 104, height: 76, gapX: 6, gapY: 4, insetX: 10, insetY: 9 };
+  const DESKTOP_VIEW_SIZES = {
+    small: { width: 90, height: 63 },
+    medium: {},
+    large: { width: 114, height: 94 }
+  };
+  const DESKTOP_MENU_COPY = {
+    'zh-CN': {
+      group: '桌面图标', menu: '桌面菜单', network: '网络', settings: '控制面板',
+      view: '查看', sort: '排序方式', new: '新建', large: '大图标', medium: '中等图标', small: '小图标', name: '名称', type: '项目类型',
+      open: '打开', cut: '剪切', copy: '复制', paste: '粘贴', rename: '重命名', delete: '移到回收站',
+      personalize: '个性化', desktop: '桌面', moveTo: '移动到 ', copyTo: '复制到 ', moveGroup: '移动图标', selected: ' 个项目',
+      cancel: '取消', save: '保存', invalidName: '请使用未被占用的有效文件名', noPaste: '请先剪切或复制桌面文件', selectAll: '全选'
+    },
+    en: {
+      group: 'Desktop icons', menu: 'Desktop menu', network: 'Network', settings: 'Control Panel',
+      view: 'View', sort: 'Sort by', new: 'New', large: 'Large icons', medium: 'Medium icons', small: 'Small icons', name: 'Name', type: 'Item type',
+      open: 'Open', cut: 'Cut', copy: 'Copy', paste: 'Paste', rename: 'Rename', delete: 'Move to Recycle Bin',
+      personalize: 'Personalize', desktop: 'Desktop', moveTo: 'Move to ', copyTo: 'Copy to ', moveGroup: 'Move icons', selected: ' items',
+      cancel: 'Cancel', save: 'Save', invalidName: 'Enter a valid name that is not already in use', noPaste: 'Cut or copy a desktop file first', selectAll: 'Select all'
+    },
+    ko: {
+      group: '바탕 화면 아이콘', menu: '바탕 화면 메뉴', network: '네트워크', settings: '제어판',
+      view: '보기', sort: '정렬 기준', new: '새로 만들기', large: '큰 아이콘', medium: '보통 아이콘', small: '작은 아이콘', name: '이름', type: '항목 유형',
+      open: '열기', cut: '잘라내기', copy: '복사', paste: '붙여넣기', rename: '이름 바꾸기', delete: '휴지통으로 이동',
+      personalize: '개인 설정', desktop: '바탕 화면', moveTo: '이동: ', copyTo: '복사: ', moveGroup: '아이콘 이동', selected: '개 항목',
+      cancel: '취소', save: '저장', invalidName: '사용 중이지 않은 올바른 이름을 입력하세요', noPaste: '파일을 잘라내거나 복사하세요', selectAll: '모두 선택'
+    }
+  };
+  const DESKTOP_ART = {
+    folder: '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 10a2 2 0 0 1 2-2h9l4 3h13a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#ae7b28" stroke="#f5ce8a"/><path d="M3 15h29l-1 13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#efbd58" stroke="#ffe3a6"/><path d="M5 17h23M6 28h23" fill="none" stroke="#fff0c0" opacity=".65"/></svg>',
+    thispc: '<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="6" width="30" height="21" rx="2" fill="#283e53" stroke="#c3d8e3"/><rect x="5.5" y="8.5" width="25" height="15.5" rx=".5" fill="#4eaace"/><path d="M6 23 29 9H6Z" fill="#9ddbf0" opacity=".58"/><path d="M15 27h6v4h5v1H10v-1h5Z" fill="#b8c4d1" stroke="#728397"/></svg>',
+    network: '<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="9" y="12" width="24" height="17" rx="2" fill="#29384f" stroke="#b3cbe4"/><rect x="11.5" y="14.5" width="19" height="11.5" fill="#54a3cd"/><path d="M11 24 27 15H11z" fill="#9dd4eb" opacity=".5"/><path d="M19 29h5v3h4v1H15v-1h4Z" fill="#b9c7d3"/><circle cx="11" cy="11" r="8" fill="#5599c8" stroke="#c3e9f7"/><path d="M3 11h16M11 3c-5 4-5 12 0 16m0-16c5 4 5 12 0 16" stroke="#d8f5ff" fill="none"/></svg>',
+    recycle: '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 10h22l-3 22H10Z" fill="#aab9c4" stroke="#ebf3f9"/><path d="M5 8h26v4H5zM13 5h10v3H13z" fill="#dbe6ed" stroke="#8a9ea9"/><path d="m17 15 4 1 2 3-4-1m5 4-2 4-4 1 2-4m-6 3-3-2 1-4 2 3" stroke="#347bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+    settings: '<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="7" width="30" height="23" rx="2" fill="#6cb6db" stroke="#9cdbf0"/><rect x="5" y="9" width="26" height="19" rx="1" fill="#e7f0f5" stroke="#8faabd"/><path d="M17 12v6h6a6 6 0 1 1-6-6Z" fill="#428cb4"/><path d="M18 11v6h6a6 6 0 0 0-6-6Z" fill="#f0ac4c"/><path d="M24 20h4m-4 4h4M8 25h8" stroke="#607f9e" stroke-linecap="round"/></svg>',
+    file: '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 4h14l6 6v22H8Z" fill="#e0e7ee" stroke="#8497aa"/><path d="M22 4v7h6M12 15h12m-12 4h12m-12 4h9m-9 4h6" fill="none" stroke="#758baa"/></svg>'
+  };
   const WORKSPACE_COPY = {
     'zh-CN': {
       title: '虚拟桌面', desktop: '桌面 {n}', add: '新建桌面', done: '关闭面板', merge: '关闭 {desktop}，保留窗口',
@@ -69,8 +105,8 @@
 
   function createDesktop(number) {
     return {
-      number, activeWinId: null, showingDesktop: false, selectedIcon: null,
-      sortIcons: false, iconSlots: new Map(), wallpaper: 'venom'
+      number, activeWinId: null, showingDesktop: false, selectedIcons: new Set(),
+      iconAnchor: null, sortIcons: '', iconSize: 'medium', iconSlots: new Map(), wallpaper: 'venom'
     };
   }
 
@@ -126,19 +162,19 @@
     let cancelGesture = null;
     let desktopIconGesture = false;
     let iconGrid = null;
+    let dropTargetEl = null;
 
-    // Pinned desktop icons (base 8 + user pinned items from Arke)
-    const baseDesktopIcons = [
-      { id: 'thispc', appId: 'arke', openPath: 'thispc', icon: 'thispc', labelKey: 'thispc' },
-      { id: 'arke', appId: 'arke', openPath: 'windows', icon: 'arke', labelKey: 'arke' },
-      { id: 'argus', appId: 'argus', icon: 'argus', labelKey: 'argus' },
-      { id: 'terminal', appId: 'terminal', icon: 'terminal', labelKey: 'terminal' },
-      { id: 'settings', appId: 'settings', icon: 'settings', labelKey: 'settings' },
-      { id: 'arch', appId: 'arch', icon: 'arch', labelKey: 'arch' },
-      { id: 'footage', appId: 'footage', icon: 'footage', labelKey: 'footage' },
-      { id: 'recycle', appId: 'arke', openPath: 'recycle', icon: 'recycle', labelKey: 'recycle' }
-    ];
-    const pinnedDesktopItems = [];
+    function systemDesktopIcons() {
+      const labels = t().desktop.icons;
+      const copy = desktopCopy();
+      return [
+        { id: 'profile', appId: 'arke', openPath: 'profile', icon: 'folder', label: 'Administrator' },
+        { id: 'thispc', appId: 'arke', openPath: 'thispc', icon: 'thispc', label: labels.thispc },
+        { id: 'network', appId: 'arke', openPath: 'network', icon: 'network', label: copy.network },
+        { id: 'recycle', appId: 'arke', openPath: 'recycle', dest: 'recycle', icon: 'recycle', label: labels.recycle },
+        { id: 'settings', appId: 'settings', icon: 'settings', label: copy.settings }
+      ];
+    }
 
     // Open windows registry
     const windows = [];
@@ -147,13 +183,15 @@
     const desktops = [currentDesktop];
     const desktopWindows = (desk = currentDesktop) => windows.filter((win) => win.desktop === desk);
     const workspaceCopy = () => WORKSPACE_COPY[locale];
+    const desktopCopy = () => DESKTOP_MENU_COPY[locale];
     const desktopName = (desk) => workspaceCopy().desktop.replace('{n}', desk.number);
-    const windowIcon = (win) => ICONS[win.appId === 'arch' && state.arch.tab === 'paint' ? 'paint' : win.appId];
+    const windowIcon = (win) => win.appId === 'arke' ? '<img class="sv-app-icon" alt="" src="assets/arke.png">' :
+      win.appId === 'argus' ? '<img class="sv-app-icon" alt="" src="assets/argus.svg">' : ICONS[win.appId === 'arch' && state.arch.tab === 'paint' ? 'paint' : win.appId];
 
     // Default staggered bounds cleanly separated from the left icon column (Column 1 <= 136px)
     const DEFAULT_GEOM = {
-      arke: { x: 146, y: 20, w: 780, h: 430 },
-      argus: { x: 196, y: 42, w: 740, h: 420 },
+      arke: { x: 162, y: 20, w: 812, h: 526 },
+      argus: { x: 182, y: 32, w: 810, h: 460 },
       terminal: { x: 224, y: 64, w: 700, h: 400 },
       settings: { x: 172, y: 32, w: 760, h: 440 },
       arch: { x: 208, y: 44, w: 740, h: 440 },
@@ -168,7 +206,25 @@
     root.setAttribute('aria-label', 'RustWindows11 Web OS');
     hostContainer.appendChild(root);
 
+    root.addEventListener('rw-arke-location', e => {
+      const win=e.target.closest('.rw-win');
+      if (!win) return;
+      const title=e.detail.name + ' - Arke';
+      win.querySelector('.rw-win-name').textContent=title;
+      win.setAttribute('aria-label',title);
+      const task=root.querySelector('[data-tb-app="arke"]');
+      if (task?.querySelector('.rw-tb-app-txt')) {
+        task.querySelector('.rw-tb-app-txt').textContent=title;
+        task.title=title; task.setAttribute('aria-label',title);
+      }
+    });
+
     function getAppTitle(win) {
+      if (win.appId === 'argus') return 'Argus';
+      if (win.appId === 'arke') {
+        const tab = state.arke.tabs.find(x => x.id === state.arke.activeTabId);
+        if (tab) return files.name(tab.path) + ' - Arke';
+      }
       const tt = t();
       if (win.appId === 'arch' && state.arch.tab === 'paint') {
         return tt.startMenu.items.paint.name;
@@ -198,12 +254,19 @@
       }
     }
 
-    function pinDesktopItem(item) {
-      if (pinnedDesktopItems.some((x) => x.id === item.id)) return false;
-      pinnedDesktopItems.push(item);
-      renderDesktopIcons();
-      return true;
-    }
+    const files = window.RWFiles.create(state.arke, {
+      locale: () => locale,
+      toast: showToast,
+      changed: () => {
+        const arkeWin = windows.find((w) => w.appId === 'arke');
+        if (arkeWin) {
+          arkeWin.needsRender = true;
+          renderWindows();
+        }
+        renderDesktopIcons();
+      },
+      open: (path) => openApp('arke', { path })
+    });
 
     function triggerRecovery() {
       // Idempotency lock: repeated triggers during recovery window are no-ops
@@ -218,6 +281,7 @@
       hideOverview();
       hideTaskPreview();
       cancelGesture?.();
+      cancelArkeDrag();
 
       renderBezel();
       renderPopovers();
@@ -304,16 +368,49 @@
       return true;
     }
 
+    // A metadata drop and a drop from Arke both use the cursor's actual grid cell.
+    function atDesktopPoint(e, perform) {
+      const before = new Set(files.list('desktop').map(item => item.id));
+      const point = stagePoint(e);
+      if (!perform() || !iconGrid) return;
+      const added = files.list('desktop').map(item => item.id).filter(id => !before.has(id));
+      if (!added.length) return;
+      const { columns, rows, slots, metrics } = iconGrid;
+      const { width, height, gapX, gapY, insetX, insetY } = metrics;
+      const col = clamp(Math.floor((point.x-insetX+gapX/2)/(width+gapX)),0,columns-1);
+      const row = clamp(Math.floor((point.y-insetY+gapY/2+desktopIconsLayer.scrollTop)/(height+gapY)),0,rows-1);
+      const taken = new Set();
+      for (const [id, slot] of slots) {
+        if (!added.includes(id)) taken.add(slot.column*rows+slot.row);
+      }
+      const cells=[];
+      for(let c=0;c<columns;c++)for(let r=0;r<rows;r++){
+        if(!taken.has(c*rows+r))cells.push({column:c,row:r,d:((c-col)*(width+gapX))**2+((r-row)*(height+gapY))**2});
+      }
+      cells.sort((a,b)=>a.d-b.d);
+      const next = new Map([...slots,...currentDesktop.iconSlots]);
+      added.forEach((id,i)=>{if(cells[i]) next.set(id,{column:cells[i].column,row:cells[i].row});});
+      currentDesktop.iconSlots=next;
+      currentDesktop.selectedIcons=new Set(added);
+      currentDesktop.iconAnchor=added[0];
+      layoutDesktopIcons();
+      syncDesktopSelection();
+    }
+
     const appApi = {
+      atDesktopPoint,
       t,
       state,
-      toast: (msg) => showToast(msg),
+      files,
+      toast: (msg) => {
+        // Arke updates the shared clipboard before announcing its cut or copy action.
+        syncDesktopSelection();
+        showToast(msg);
+      },
       setFirewall,
-      pinDesktopItem,
       triggerRecovery,
       getShellStatus: () => shellStatus,
       onMaterialChange: () => {
-        wpDrawDirty = true;
         drawWallpaper();
       }
     };
@@ -352,6 +449,8 @@
     function setCurrentDesktop(desk) {
       if (desk === currentDesktop) return;
       cancelGesture?.();
+      cancelArkeDrag();
+      if (!desktopEditor.hidden) closeDesktopEditor(false);
       currentDesktop = desk;
       repairDesktopFocus(desk);
       stageEl.dataset.wallpaper = desk.wallpaper;
@@ -406,11 +505,14 @@
         needsRerender = true;
       }
 
-      if (appId === 'arke' && opts.path) {
+      if (appId === 'arke' && opts.path && files.has(opts.path)) {
         const activeTab = state.arke.tabs.find((tb) => tb.id === state.arke.activeTabId) || state.arke.tabs[0];
         if (activeTab) {
           activeTab.path = opts.path;
-          activeTab.selectedId = state.arke.fs[opts.path]?.[0]?.id || null;
+          activeTab.selectedId = opts.fileId || null;
+          activeTab.selectedIds = opts.fileId ? [opts.fileId] : [];
+          activeTab.anchorId = opts.fileId || null;
+          activeTab.query = '';
           needsRerender = true;
         }
       }
@@ -522,9 +624,11 @@
         </div>
 
         <div class="rw-os-viewport">
-          <div class="rw-desktop-stage" data-wallpaper="venom">
+          <div class="rw-desktop-stage" data-wallpaper="venom" data-file-dest="desktop">
             <canvas class="rw-wallpaper-canvas" aria-hidden="true"></canvas>
             <div class="rw-desktop-icons" role="group"></div>
+            <div class="rw-desktop-selection" aria-hidden="true" hidden></div>
+            <div class="rw-desktop-drag-label" aria-hidden="true" hidden></div>
             <div class="rw-windows-layer"></div>
             <div class="rw-wm-snap-preview" hidden aria-hidden="true"></div>
             <canvas class="rw-shatter-canvas" aria-hidden="true"></canvas>
@@ -533,7 +637,8 @@
             <div class="rw-start-popover" hidden></div>
             <div class="rw-quick-popover" hidden></div>
             <div class="rw-switcher-overlay" hidden></div>
-            <div class="rw-context-menu" hidden></div>
+            <div class="rw-context-menu" role="menu" hidden></div>
+            <div class="rw-desktop-editor" hidden></div>
             <div id="rw-ws-compact-windows" class="rw-mobile-winpicker" hidden></div>
             <section id="rw-wm-layout-panel" class="rw-wm-panel" hidden></section>
             <section id="rw-ws-overview" class="rw-ws-panel rw-ws-overview" role="dialog" hidden></section>
@@ -553,9 +658,12 @@
 
     const stageEl = root.querySelector('.rw-desktop-stage');
     const desktopIconsLayer = root.querySelector('.rw-desktop-icons');
-    for (const [property, value] of Object.entries(DESKTOP_GRID)) {
-      desktopIconsLayer.style.setProperty(`--rw-icon-${property}`, `${value}px`);
-    }
+    const desktopSelection = stageEl.querySelector('.rw-desktop-selection');
+    const desktopDragLabel = stageEl.querySelector('.rw-desktop-drag-label');
+    const desktopEditor = stageEl.querySelector('.rw-desktop-editor');
+    desktopEditor.addEventListener('pointerdown', (event) => {
+      if (event.target === desktopEditor) closeDesktopEditor();
+    });
     const snapPreview = root.querySelector('.rw-wm-snap-preview');
     const layoutButton = root.querySelector('[data-bezel="layouts"]');
     const layoutsPanel = root.querySelector('.rw-wm-panel');
@@ -686,6 +794,12 @@
     function layoutDesktopIcons() {
       const layer = desktopIconsLayer;
       const icons = Array.from(layer.querySelectorAll('.rw-desk-icon'));
+      const size = currentDesktop.iconSize;
+      const metrics = { ...DESKTOP_GRID, ...DESKTOP_VIEW_SIZES[size] };
+      layer.dataset.iconSize = size;
+      for (const [property, value] of Object.entries(metrics)) {
+        layer.style.setProperty(`--rw-icon-${property}`, `${value}px`);
+      }
       const wide = !isMobileWidth(root);
       layer.classList.toggle('rw-icons-grid', wide);
       if (!wide) {
@@ -694,7 +808,7 @@
         return;
       }
 
-      const { width, height, gapX, gapY, insetX, insetY } = DESKTOP_GRID;
+      const { width, height, gapX, gapY, insetX, insetY } = metrics;
       const columnCount = (availableWidth) => Math.max(1, Math.floor((availableWidth - 2 * insetX + gapX) / (width + gapX)));
       const fitRows = Math.max(1, Math.floor((stageEl.clientHeight - 2 * insetY + gapY) / (height + gapY)));
       const fitColumns = columnCount(stageEl.clientWidth);
@@ -726,7 +840,7 @@
         while (occupied.has(nextCell)) nextCell++;
         place(icon, { column: Math.floor(nextCell / rows), row: nextCell % rows });
       }
-      iconGrid = { columns, rows, slots, occupied };
+      iconGrid = { columns, rows, slots, occupied, metrics };
     }
 
     function applyIconSlot(el, { column, row }) {
@@ -734,121 +848,332 @@
       el.style.setProperty('--rw-icon-row', String(row + 1));
     }
 
+    function selectedDesktopFiles() {
+      const selected = currentDesktop.selectedIcons;
+      return files.list('desktop').filter((item) => selected.has(item.id)).map((item) => item.id);
+    }
+
+    function syncDesktopSelection() {
+      const clipboard = state.arke.clipboard;
+      for (const icon of desktopIconsLayer.querySelectorAll('.rw-desk-icon')) {
+        const id = icon.dataset.iconId;
+        const selected = currentDesktop.selectedIcons.has(id);
+        icon.classList.toggle('is-selected', selected);
+        icon.setAttribute('aria-pressed', String(selected));
+        icon.classList.toggle('is-cut', clipboard?.move === true && clipboard.ids.includes(id));
+      }
+    }
+
+    function desktopIconsInOrder() {
+      const icons = Array.from(desktopIconsLayer.querySelectorAll('.rw-desk-icon'));
+      if (iconGrid) {
+        const cell = (icon) => {
+          const slot = iconGrid.slots.get(icon.dataset.iconId);
+          return slot ? slot.column * iconGrid.rows + slot.row : Number.MAX_SAFE_INTEGER;
+        };
+        icons.sort((a, b) => cell(a) - cell(b));
+      }
+      return icons;
+    }
+
+    function selectDesktopIcon(id, event) {
+      const selected = currentDesktop.selectedIcons;
+      const toggle = event.ctrlKey || event.metaKey;
+      if (event.shiftKey && currentDesktop.iconAnchor) {
+        const ids = desktopIconsInOrder().map((button) => button.dataset.iconId);
+        const from = ids.indexOf(currentDesktop.iconAnchor);
+        const to = ids.indexOf(id);
+        if (!toggle) selected.clear();
+        ids.slice(Math.min(from, to), Math.max(from, to) + 1).forEach((key) => selected.add(key));
+      } else {
+        if (!toggle) selected.clear();
+        if (toggle && selected.has(id)) selected.delete(id);
+        else selected.add(id);
+        currentDesktop.iconAnchor = id;
+      }
+      syncDesktopSelection();
+    }
+
+    function selectAllDesktopIcons() {
+      currentDesktop.selectedIcons = new Set(Array.from(desktopIconsLayer.querySelectorAll('.rw-desk-icon'), (button) => button.dataset.iconId));
+      syncDesktopSelection();
+    }
+
+    function adjacentDesktopIcon(button, key) {
+      const icons = desktopIconsInOrder();
+      const forward = key === 'ArrowDown' || key === 'ArrowRight';
+      if (!iconGrid || !button) return icons[button ? icons.indexOf(button) + (forward ? 1 : -1) : 0] || button;
+      const start = iconGrid.slots.get(button.dataset.iconId);
+      const horizontal = key === 'ArrowLeft' || key === 'ArrowRight';
+      let best = Infinity;
+      let next = button;
+      for (const candidate of icons) {
+        const slot = iconGrid.slots.get(candidate.dataset.iconId);
+        const x = slot.column - start.column;
+        const y = slot.row - start.row;
+        const primary = horizontal ? x : y;
+        if (!primary || (primary > 0) !== forward) continue;
+        const score = Math.hypot(x, y) + Math.abs(horizontal ? y : x) * 2;
+        if (score < best) {
+          best = score;
+          next = candidate;
+        }
+      }
+      return next;
+    }
+
+    function trackDesktopSelection(e) {
+      if (e.button !== 0 || e.pointerType !== 'mouse' || cancelGesture || shellStatus !== 'running') return;
+      const origin = stagePoint(e);
+      const initial = new Set(currentDesktop.selectedIcons);
+      const additive = e.ctrlKey || e.metaKey;
+      let dragged = false;
+      root.focus({ preventScroll: true });
+      if (!additive && !e.shiftKey) {
+        currentDesktop.selectedIcons.clear();
+        currentDesktop.iconAnchor = null;
+        syncDesktopSelection();
+      }
+
+      function move(event) {
+        const point = stagePoint(event);
+        if (!dragged && Math.hypot(point.x - origin.x, point.y - origin.y) < 4) return;
+        dragged = true;
+        desktopSelection.hidden = false;
+        event.preventDefault();
+        const x = clamp(point.x, 0, point.w), y = clamp(point.y, 0, point.h);
+        const left = Math.min(x, origin.x), top = Math.min(y, origin.y);
+        desktopSelection.style.left = left + 'px';
+        desktopSelection.style.top = top + 'px';
+        desktopSelection.style.width = Math.abs(x - origin.x) + 'px';
+        desktopSelection.style.height = Math.abs(y - origin.y) + 'px';
+
+        const box = desktopSelection.getBoundingClientRect();
+        const selected = new Set(additive || e.shiftKey ? initial : []);
+        for (const icon of desktopIconsLayer.querySelectorAll('.rw-desk-icon')) {
+          const bounds = icon.getBoundingClientRect();
+          if (bounds.width <= 0 || bounds.height <= 0 ||
+              bounds.left >= box.right || bounds.right <= box.left ||
+              bounds.top >= box.bottom || bounds.bottom <= box.top) continue;
+          const id = icon.dataset.iconId;
+          if (additive && initial.has(id)) selected.delete(id);
+          else selected.add(id);
+        }
+        currentDesktop.selectedIcons = selected;
+        syncDesktopSelection();
+      }
+
+      desktopIconGesture = true;
+      trackPointer(e, stageEl, move, (drop) => {
+        desktopIconGesture = false;
+        if (drop) move(drop);
+        else currentDesktop.selectedIcons = initial;
+        desktopSelection.hidden = true;
+        syncDesktopSelection();
+      });
+    }
+
+    function hitFileDestination(hit) {
+      if (!hit || !stageEl.contains(hit)) return null;
+      const owner = hit.closest('.rw-win, .rw-desk-icon');
+      if (owner) {
+        const dest = hit.closest('[data-file-dest]');
+        return dest && owner.contains(dest) && files.accepts(dest.dataset.fileDest) ? dest : null;
+      }
+      return hit === stageEl || hit === desktopIconsLayer ? stageEl : null;
+    }
+
+    function highlightFileDestination(element) {
+      if (element === dropTargetEl) return;
+      dropTargetEl?.classList.remove('is-file-drop-target');
+      dropTargetEl = element;
+      dropTargetEl?.classList.add('is-file-drop-target');
+    }
+
+    function translatedIconSlots(grid, ids, columnDelta, rowDelta) {
+      const initial = ids.map((id) => grid.slots.get(id));
+      const minColumn = Math.min(...initial.map((slot) => slot.column));
+      const maxColumn = Math.max(...initial.map((slot) => slot.column));
+      const minRow = Math.min(...initial.map((slot) => slot.row));
+      const maxRow = Math.max(...initial.map((slot) => slot.row));
+      const columns = clamp(columnDelta, -minColumn, grid.columns - 1 - maxColumn);
+      const rows = clamp(rowDelta, -minRow, grid.rows - 1 - maxRow);
+      return new Map(ids.map((id, index) => [id, {
+        column: initial[index].column + columns,
+        row: initial[index].row + rows
+      }]));
+    }
+
+    function applyTranslatedSlots(grid, translated) {
+      const cell = (slot) => slot.column * grid.rows + slot.row;
+      const used = new Set(Array.from(translated.values(), cell));
+      const previous = Array.from(translated.keys(), (id) => grid.slots.get(id));
+      const vacancies = previous.filter((slot) => !used.has(cell(slot)));
+      const slots = new Map([...grid.slots, ...currentDesktop.iconSlots]);
+      for (const [id, slot] of translated) {
+        const occupant = grid.occupied.get(cell(slot));
+        if (occupant && !translated.has(occupant)) slots.set(occupant, vacancies.shift());
+        slots.set(id, slot);
+      }
+      currentDesktop.iconSlots = slots;
+      layoutDesktopIcons();
+    }
+
     function trackDesktopIcon(e, button, didDrag) {
-      if (e.button !== 0 || e.pointerType !== 'mouse' || !iconGrid || cancelGesture || shellStatus !== 'running') return;
+      if (e.button !== 0 || e.pointerType !== 'mouse' || cancelGesture || shellStatus !== 'running') return;
       const id = button.dataset.iconId;
       const grid = iconGrid;
-      const from = grid.slots.get(id);
+      if (!grid && !button.dataset.fileId) return;
       const origin = stagePoint(e);
-      const layer = desktopIconsLayer;
-      const dropMarker = layer.querySelector('.rw-desk-drop');
-      const scrollAtStart = layer.scrollTop;
-      const stepX = DESKTOP_GRID.width + DESKTOP_GRID.gapX;
-      const stepY = DESKTOP_GRID.height + DESKTOP_GRID.gapY;
-      let dragging = false;
-      let target = from;
+      const scrollAtStart = desktopIconsLayer.scrollTop;
+      const dropMarker = desktopIconsLayer.querySelector('.rw-desk-drop');
+      const { width, height, gapX, gapY } = grid?.metrics || DESKTOP_GRID;
+      let draggedIcons = [];
+      let draggedIds = [];
+      let fileIds = [];
+      let position = null;
+      let destination = '';
+      let canPlace = false;
+      let copy = false;
 
       function move(event) {
         const point = stagePoint(event);
         const dx = point.x - origin.x;
-        const dy = point.y - origin.y + layer.scrollTop - scrollAtStart;
-        if (!dragging && Math.hypot(dx, dy) < 5) return;
-        if (!dragging) {
-          dragging = true;
-          currentDesktop.selectedIcon = id;
-          layer.querySelectorAll('.rw-desk-icon').forEach((icon) => icon.classList.toggle('is-selected', icon === button));
-          button.classList.add('is-icon-dragging');
+        const dy = point.y - origin.y + desktopIconsLayer.scrollTop - scrollAtStart;
+        if (!draggedIcons.length && Math.hypot(dx, dy) < 5) return;
+        if (!draggedIcons.length) {
+          if (!currentDesktop.selectedIcons.has(id)) {
+            currentDesktop.selectedIcons = new Set([id]);
+            currentDesktop.iconAnchor = id;
+          }
+          draggedIcons = Array.from(desktopIconsLayer.querySelectorAll('.rw-desk-icon'))
+            .filter((icon) => currentDesktop.selectedIcons.has(icon.dataset.iconId));
+          draggedIds = draggedIcons.map((icon) => icon.dataset.iconId);
+          fileIds = draggedIcons.map((icon) => icon.dataset.fileId).filter(Boolean);
+          syncDesktopSelection();
+          draggedIcons.forEach((icon) => icon.classList.add('is-icon-dragging'));
           button.focus({ preventScroll: true });
         }
         event.preventDefault();
-        button.style.setProperty('--rw-icon-drag-x', `${dx}px`);
-        button.style.setProperty('--rw-icon-drag-y', `${dy}px`);
-        target = {
-          column: clamp(from.column + Math.round(dx / stepX), 0, grid.columns - 1),
-          row: clamp(from.row + Math.round(dy / stepY), 0, grid.rows - 1)
-        };
-        dropMarker.hidden = point.x < 0 || point.y < 0 || point.x >= point.w || point.y >= point.h
-          || (target.column === from.column && target.row === from.row);
-        applyIconSlot(dropMarker, target);
+        for (const icon of draggedIcons) {
+          icon.style.setProperty('--rw-icon-drag-x', `${dx}px`);
+          icon.style.setProperty('--rw-icon-drag-y', `${dy}px`);
+        }
+
+        const hit = document.elementFromPoint(event.clientX, event.clientY);
+        const destEl = fileIds.length ? hitFileDestination(hit) : null;
+        const destPath = destEl?.dataset.fileDest;
+        copy = Boolean((event.ctrlKey || event.metaKey) && destPath !== 'recycle');
+        destination = destPath && destPath !== 'desktop' && !fileIds.some((fileId) => files.get(fileId)?.path === destPath)
+          ? destPath : '';
+        highlightFileDestination(destination ? destEl : null);
+        const onDesktop = hit === stageEl || hit === desktopIconsLayer || desktopIconsLayer.contains(hit);
+        let anchorMoved = false;
+        if (grid) {
+          position = translatedIconSlots(grid, draggedIds, Math.round(dx / (width + gapX)), Math.round(dy / (height + gapY)));
+          const before = grid.slots.get(id), after = position.get(id);
+          anchorMoved = after.column !== before.column || after.row !== before.row;
+          applyIconSlot(dropMarker, after);
+        }
+        canPlace = !destination && onDesktop && anchorMoved;
+        dropMarker.hidden = !canPlace;
+
+        const copyText = desktopCopy();
+        desktopDragLabel.hidden = !destination && !canPlace;
+        desktopDragLabel.textContent = destination
+          ? `${copy ? copyText.copyTo : copyText.moveTo}${files.name(destination)}`
+          : (draggedIcons.length > 1 ? draggedIcons.length + copyText.selected : copyText.moveGroup);
+        desktopDragLabel.style.left = clamp(point.x + 14, 4, Math.max(4, point.w - desktopDragLabel.offsetWidth - 8)) + 'px';
+        desktopDragLabel.style.top = clamp(point.y + 14, 4, Math.max(4, point.h - 34)) + 'px';
       }
 
       desktopIconGesture = true;
       trackPointer(e, button, move, (drop) => {
         desktopIconGesture = false;
         if (drop) move(drop);
-        button.classList.remove('is-icon-dragging');
-        const canPlace = dragging && drop && !dropMarker.hidden;
+        for (const icon of draggedIcons) icon.classList.remove('is-icon-dragging');
         dropMarker.hidden = true;
-        if (dragging) didDrag();
-        if (!canPlace) return;
-
-        const swap = grid.occupied.get(target.column * grid.rows + target.row);
-        // Retain cells temporarily outside the grid when the viewport shrinks.
-        const slots = new Map([...grid.slots, ...currentDesktop.iconSlots]);
-        slots.set(id, target);
-        if (swap) slots.set(swap, from);
-        currentDesktop.iconSlots = slots;
-        layoutDesktopIcons();
+        desktopDragLabel.hidden = true;
+        highlightFileDestination(null);
+        if (draggedIcons.length) didDrag();
+        if (!drop || !draggedIcons.length) return;
+        if (destination === 'recycle') files.remove(fileIds);
+        else if (destination) files.move(fileIds, destination, copy);
+        else if (canPlace) applyTranslatedSlots(grid, position);
       });
+    }
+
+    function openDesktopIcon(button) {
+      if (!button) return;
+      const { appId, openPath, fileId } = button.dataset;
+      openApp(appId, { path: openPath || undefined, fileId: openPath === 'desktop' ? fileId : undefined });
     }
 
     function renderDesktopIcons() {
       if (desktopIconGesture) cancelGesture?.();
-      const tt = t().desktop.icons;
       const layer = desktopIconsLayer;
-      const allIcons = [
-        ...baseDesktopIcons.map((ic) => ({ ...ic, label: tt[ic.labelKey] })),
-        ...pinnedDesktopItems.map((p) => ({
-          id: p.id,
-          appId: p.openApp || 'arke',
-          openPath: p.openPath,
-          icon: p.kind === 'pulse' ? 'argus' : p.kind === 'folder' ? 'arke' : 'file',
-          label: p.label,
-          pinned: true
-        }))
-      ];
-      if (currentDesktop.sortIcons) allIcons.sort((a, b) => a.label.localeCompare(b.label, locale, { numeric: true }));
+      const focusedId = document.activeElement?.closest('.rw-desk-icon')?.dataset.iconId;
+      const items = files.list('desktop').map((item) => ({
+        id: item.id, fileId: item.id, appId: 'arke', openPath: item.path || 'desktop', dest: item.path,
+        icon: item.path ? 'folder' : 'file', label: item.name, type: item.typeKey
+      }));
+      if (currentDesktop.sortIcons) {
+        const byName = (a, b) => a.label.localeCompare(b.label, locale, { numeric: true });
+        items.sort(currentDesktop.sortIcons === 'type'
+          ? (a, b) => String(a.type).localeCompare(String(b.type), locale) || byName(a, b)
+          : byName);
+      }
+      const allIcons = [...systemDesktopIcons(), ...items];
+      const visibleIds = new Set(allIcons.map((icon) => icon.id));
+      for (const desk of desktops) {
+        desk.selectedIcons = new Set(Array.from(desk.selectedIcons).filter((id) => visibleIds.has(id)));
+        if (!visibleIds.has(desk.iconAnchor)) desk.iconAnchor = null;
+        for (const id of desk.iconSlots.keys()) if (!visibleIds.has(id)) desk.iconSlots.delete(id);
+      }
 
-      layer.innerHTML = allIcons.map((ic) => `
-        <button type="button" class="rw-desk-icon ${currentDesktop.selectedIcon === ic.id ? 'is-selected' : ''}" data-icon-id="${esc(ic.id)}" data-app-id="${esc(ic.appId)}" data-open-path="${esc(ic.openPath || '')}">
-          <span class="rw-desk-glyph">${ICONS[ic.icon] || ICONS.file}</span>
-          <span class="rw-desk-label">${esc(ic.label)}</span>
+      layer.setAttribute('aria-label', desktopCopy().group);
+      layer.innerHTML = allIcons.map((icon) => `
+        <button type="button" class="rw-desk-icon" data-icon-id="${esc(icon.id)}" data-app-id="${esc(icon.appId)}"
+          data-open-path="${esc(icon.openPath || '')}" data-file-id="${esc(icon.fileId || '')}" ${icon.dest ? `data-file-dest="${esc(icon.dest)}"` : ''}
+          title="${esc(icon.label)}" aria-pressed="false">
+          <span class="rw-desk-glyph">${DESKTOP_ART[icon.icon]}</span>
+          <span class="rw-desk-label">${esc(icon.label)}</span>
         </button>
       `).join('') + '<span class="rw-desk-drop" aria-hidden="true" hidden></span>';
 
-      layer.querySelectorAll('.rw-desk-icon').forEach((btn) => {
+      layer.querySelectorAll('.rw-desk-icon').forEach((button) => {
         let suppressClick = false;
         let lastDragEnd = -Infinity;
-        btn.onpointerdown = (e) => {
+        button.onpointerdown = (e) => {
           suppressClick = false;
-          trackDesktopIcon(e, btn, () => {
+          trackDesktopIcon(e, button, () => {
             suppressClick = true;
             lastDragEnd = performance.now();
           });
         };
-        btn.onclick = (e) => {
+        button.onclick = (e) => {
           e.stopPropagation();
           if (e.detail && suppressClick) return;
-          currentDesktop.selectedIcon = btn.dataset.iconId;
-          layer.querySelectorAll('.rw-desk-icon').forEach((b) => b.classList.toggle('is-selected', b.dataset.iconId === currentDesktop.selectedIcon));
-          // Single-tap opens immediately on mobile / touch
-          if (isMobileWidth(root) || e.pointerType === 'touch') {
-            openApp(btn.dataset.appId, { path: btn.dataset.openPath || undefined });
+          selectDesktopIcon(button.dataset.iconId, e);
+          if (!e.ctrlKey && !e.metaKey && !e.shiftKey && (e.detail === 0 || isMobileWidth(root) || e.pointerType === 'touch')) {
+            openDesktopIcon(button);
           }
         };
-        btn.ondblclick = (e) => {
+        button.ondblclick = (e) => {
           e.stopPropagation();
-          if (performance.now() - lastDragEnd < 280) return;
-          openApp(btn.dataset.appId, { path: btn.dataset.openPath || undefined });
+          if (performance.now() - lastDragEnd < 350 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+          openDesktopIcon(button);
         };
-        btn.onkeydown = (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            openApp(btn.dataset.appId, { path: btn.dataset.openPath || undefined });
-          }
+        button.onkeydown = (e) => {
+          if (e.key !== ' ' && e.key !== 'Enter') return;
+          e.preventDefault();
+          if (e.key === ' ') selectDesktopIcon(button.dataset.iconId, e);
+          else openDesktopIcon(button);
         };
+        if (focusedId === button.dataset.iconId) button.focus({ preventScroll: true });
       });
       layoutDesktopIcons();
+      syncDesktopSelection();
     }
 
     function clamp(value, min, max) {
@@ -889,7 +1214,10 @@
 
       // Remove closed windows
       for (const [id, el] of existingEls.entries()) {
-        if (!windows.some((w) => w.id === id)) el.remove();
+        if (!windows.some((w) => w.id === id)) {
+          cancelArkeDrag(el);
+          el.remove();
+        }
       }
 
       windows.forEach((win) => {
@@ -936,6 +1264,7 @@
         const title = getAppTitle(win);
         el.setAttribute('aria-label', title);
         const visible = windowIsVisible(win);
+        if (!visible) cancelArkeDrag(el);
         const settled = win.maximized || win.snapped;
         el.classList.toggle('is-active', currentDesktop.activeWinId === win.id && visible);
         el.classList.toggle('is-minimized', !visible);
@@ -1013,6 +1342,11 @@
     }
 
     function bindWindowInteractions(el, win) {
+      if (win.appId === 'arke') {
+        el.addEventListener('focusout', (event) => {
+          if (!el.contains(event.relatedTarget)) cancelArkeDrag(el);
+        });
+      }
       const bringForward = () => {
         if (currentDesktop.activeWinId !== win.id && windowIsVisible(win)) focusWindow(win.id);
       };
@@ -1072,12 +1406,13 @@
             snapPreview.hidden = !candidate;
             if (candidate) applyBounds(snapPreview, layoutBounds(candidate));
           }
-          pushWake(point.x / Math.max(1, point.w), point.y / Math.max(1, point.h), 0.72);
+          if (!reducedMotion && currentDesktop.wallpaper === 'venom') alloy.attach(win);
         };
         trackPointer(e, bar, move, (drop) => {
           if (drop) move(drop);
           snapPreview.hidden = true;
           el.classList.remove('rw-wm-dragging');
+          alloy.release();
           if (!dragging) return;
           lastDragEnd = performance.now();
           if (!drop || candidate) Object.assign(win, previousBounds);
@@ -1258,41 +1593,45 @@
     function renderTaskbar() {
       const tt = t();
       const tb = root.querySelector('.rw-taskbar');
-      const pinnedIds = ['arke', 'argus', 'terminal', 'settings', 'arch', 'footage'];
+      const runningIds = windows.map((win) => win.appId);
+      const openOrPinned = new Set([...[...taskbarPins].filter(id => id !== 'arke'), ...runningIds]);
       const fwOn = state.security.firewallOn;
       const focused = tb.contains(document.activeElement) ? document.activeElement : null;
+      const appScroll = tb.querySelector('.rw-tb-apps')?.scrollLeft ?? 0;
       const now = new Date();
       const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
       const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
 
+      function appButton(appId) {
+        const win = windows.find((item) => item.appId === appId);
+        const isActive = win && currentDesktop.activeWinId === win.id && windowIsVisible(win);
+        const elsewhere = win && win.desktop !== currentDesktop;
+        const arke = appId === 'arke';
+        const paint = appId === 'arch' && (win ? state.arch.tab === 'paint' : preferredArchApp === 'paint');
+        const label = win ? getAppTitle(win) : paint ? tt.startMenu.items.paint.name : tt.apps[appId].title;
+        const title = elsewhere ? `${label} · ${desktopName(win.desktop)}` : label;
+        return `
+          <button type="button" class="rw-tb-app ${arke ? 'rw-tb-arke' : ''} ${win ? 'is-open' : ''} ${isActive ? 'is-active' : ''}${elsewhere ? ' rw-ws-elsewhere' : ''}"
+            data-tb-app="${appId}" title="${esc(title)}" aria-label="${esc(title)}"
+            ${win ? 'aria-haspopup="dialog" aria-controls="rw-ws-preview" aria-keyshortcuts="ArrowUp" aria-expanded="false"' : ''}>
+            ${startArtwork(paint ? 'paint' : appId)}
+            ${win ? `<span class="rw-tb-app-txt">${esc(label)}</span>` : ''}
+            <i class="rw-tb-pill"></i>
+          </button>
+        `;
+      }
+
       tb.innerHTML = `
         <div class="rw-tb-left">
-          <button type="button" class="rw-tb-start ${startOpen ? 'is-open' : ''}" data-tb="start" aria-label="${esc(tt.taskbar.start)}" aria-expanded="${startOpen}">
-            ${ICONS.win}<span>${esc(tt.taskbar.start)}</span>
+          <button type="button" class="rw-tb-start ${startOpen ? 'is-open' : ''}" data-tb="start" aria-label="${esc(tt.taskbar.start)}"
+            title="${esc(tt.taskbar.start)}" aria-expanded="${startOpen}" aria-controls="rw-sv-start-menu" aria-keyshortcuts="Alt+S Control+Space">
+            ${ICONS.win}
           </button>
-          <button type="button" class="rw-tb-search" data-tb="search">
-            <span>⌕</span><span>${esc(tt.taskbar.searchPlaceholder)}</span>
-          </button>
+          ${runningIds.includes('arke') ? `<button type="button" class="rw-tb-app rw-tb-arke" data-tb="files" title="${esc(tt.apps.arke.title)}" aria-label="${esc(tt.apps.arke.title)}">${startArtwork('arke')}</button>` : appButton('arke')}
         </div>
 
         <div class="rw-tb-apps">
-          ${pinnedIds.map((appId) => {
-            const win = windows.find((w) => w.appId === appId);
-            const isActive = win && currentDesktop.activeWinId === win.id && windowIsVisible(win);
-            const isOpen = Boolean(win);
-            const elsewhere = win && win.desktop !== currentDesktop;
-            const label = appId === 'arch' && state.arch.tab === 'paint' ? tt.startMenu.items.paint.name : tt.apps[appId].title;
-            const shortLabel = appId === 'footage'
-              ? (locale === 'zh-CN' ? '实录' : locale === 'ko' ? '녹화' : 'Footage')
-              : label.split(' ')[0];
-            return `
-              <button type="button" class="rw-tb-app ${isOpen ? 'is-open' : ''} ${isActive ? 'is-active' : ''}${elsewhere ? ' rw-ws-elsewhere' : ''}" data-tb-app="${appId}" title="${esc(elsewhere ? `${label} · ${desktopName(win.desktop)}` : label)}" aria-label="${esc(elsewhere ? `${label} · ${desktopName(win.desktop)}` : label)}"${isOpen ? ' aria-haspopup="dialog" aria-controls="rw-ws-preview" aria-keyshortcuts="ArrowUp" aria-expanded="false"' : ''}>
-                ${ICONS[appId === 'arch' && state.arch.tab === 'paint' ? 'paint' : appId]}
-                <span class="rw-tb-app-txt">${esc(shortLabel)}</span>
-                <i class="rw-tb-pill"></i>
-              </button>
-            `;
-          }).join('')}
+          ${[...openOrPinned].map(appButton).join('')}
         </div>
 
         <div class="rw-tb-tray">
@@ -1302,15 +1641,25 @@
           <button type="button" class="rw-tray-btn rw-fw-badge ${fwOn ? 'is-safe' : 'is-risk'}" data-tb="firewall" title="${esc(fwOn ? tt.taskbar.trayFirewallOn : tt.taskbar.trayFirewallOff)}">
             ${ICONS.shield}
           </button>
-          <button type="button" class="rw-tray-btn rw-ime-btn" data-tb="ime" title="${esc(tt.taskbar.trayIme)}">${esc(tt.langLabel)}</button>
-          <button type="button" class="rw-tray-btn ${quickOpen ? 'is-open' : ''}" data-tb="quick" title="${esc(tt.taskbar.trayQuick)}" aria-expanded="${quickOpen}">⚙</button>
+          <button type="button" class="rw-tray-btn rw-ime-btn" data-tb="ime" title="${esc(tt.taskbar.trayIme)}" aria-label="${esc(tt.taskbar.trayIme)}">${esc(tt.langLabel)}</button>
+          <button type="button" class="rw-tray-btn rw-tray-bluetooth${state.quick.bluetooth ? '' : ' is-off'}" data-tb="devices"
+            title="${esc(tt.quickSettings.bluetooth)}" aria-label="${esc(tt.quickSettings.bluetooth)}">${START_ICONS.bluetooth}</button>
+          <button type="button" class="rw-tray-btn rw-tray-connect${quickOpen ? ' is-open' : ''}" data-tb="quick"
+            title="${esc(tt.taskbar.trayQuick)}" aria-label="${esc(tt.taskbar.trayQuick)}" aria-expanded="${quickOpen}">
+            <span aria-hidden="true" class="${state.quick.wifi ? '' : 'is-off'}">${ICONS.thispc}</span>
+            <span aria-hidden="true">${state.quick.volume > 0 ? START_ICONS.volume : START_ICONS.mute}</span>
+          </button>
           <div class="rw-tray-clock" title="${esc(tt.taskbar.trayClockTitle)}">
             <b>${esc(timeStr)}</b>
             <span>${esc(dateStr)}</span>
           </div>
+          <button type="button" class="rw-tray-btn rw-tray-desktop" data-tb="desktop" aria-pressed="${currentDesktop.showingDesktop}"
+            title="${esc(currentDesktop.showingDesktop ? LAYOUT_COPY[locale].resume : LAYOUT_COPY[locale].desktop)}"
+            aria-label="${esc(currentDesktop.showingDesktop ? LAYOUT_COPY[locale].resume : LAYOUT_COPY[locale].desktop)}"></button>
         </div>
       `;
 
+      tb.querySelector('.rw-tb-apps').scrollLeft = appScroll;
       if (focused?.dataset.tbApp) tb.querySelector(`[data-tb-app="${focused.dataset.tbApp}"]`)?.focus({ preventScroll: true });
       if (focused?.dataset.tb) tb.querySelector(`[data-tb="${focused.dataset.tb}"]`)?.focus({ preventScroll: true });
       if (preview?.anchor && !preview.anchor.isConnected) {
@@ -1323,14 +1672,21 @@
         const appBtn = e.target.closest('[data-tb-app]');
         if (appBtn) {
           hideTaskPreview();
-          toggleTaskbarApp(appBtn.dataset.tbApp);
+          const appId = appBtn.dataset.tbApp;
+          if (appId === 'arch' && preferredArchApp === 'paint' && !windows.some((win) => win.appId === 'arch')) openApp('paint');
+          else toggleTaskbarApp(appId);
           return;
         }
         const actBtn = e.target.closest('[data-tb]');
         if (!actBtn) return;
         const act = actBtn.dataset.tb;
+        if (act === 'files') { openApp('arke'); return; }
         if (act === 'desktops') {
           toggleOverview();
+          return;
+        }
+        if (act === 'desktop') {
+          toggleDesktop();
           return;
         }
         hideOverview();
@@ -1341,26 +1697,19 @@
           switcherOpen = false;
           renderPopovers();
           renderTaskbar();
-        } else if (act === 'search') {
-          startOpen = true;
-          quickOpen = false;
-          switcherOpen = false;
-          renderPopovers();
-          renderTaskbar();
-          const inp = root.querySelector('.rw-start-search');
-          if (inp) setTimeout(() => inp.focus(), 10);
         } else if (act === 'firewall') {
           openApp('settings');
         } else if (act === 'ime') {
           const order = ['zh-CN', 'en', 'ko'];
           const next = order[(order.indexOf(locale) + 1) % order.length];
           setLocale(next);
-        } else if (act === 'quick') {
-          quickOpen = !quickOpen;
+        } else if (act === 'quick' || act === 'devices') {
+          quickOpen = act === 'devices' || !quickOpen;
           startOpen = false;
           switcherOpen = false;
           renderPopovers();
           renderTaskbar();
+          if (act === 'devices') root.querySelector('[data-qs="bt"]')?.focus({ preventScroll: true });
         }
       };
     }
@@ -1655,100 +2004,319 @@
        Popovers: Start Menu, Quick Settings, Switcher, Context Menu
        ----------------------------------------------------------- */
     let startQuery = '';
+    let startAllApps = false;
+    const TASKBAR_PINS_KEY = 'rustwindows11.sv09.taskbar';
+    const START_ICONS = {
+      search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>',
+      all: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg>',
+      next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+      back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
+      pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 3 8 8-3 1-3.5 3.5v3l-9-9h3L12 6Zm-3 11-5 5"/></svg>',
+      user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg>',
+      network: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4m-6 4v-4h12v4"/></svg>',
+      bluetooth: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18l5-4-10-9m5-5 5 4L7 16"/></svg>',
+      volume: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg>',
+      mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9Zm12 0 6 6m-6 0 6-6"/></svg>',
+      power: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8m5-5a8 8 0 1 1-10 0"/></svg>'
+    };
+    const START_COPY = {
+      'zh-CN': {
+        frequent: '常用程序', all: '所有程序', back: '返回常用程序', search: '搜索程序和设置…', results: '搜索结果',
+        account: 'SV09 网页会话', mem: '内存', disk: '磁盘', net: '网络', offline: '离线', pin: '固定到任务栏',
+        unpin: '从任务栏取消固定', thispc: '此电脑', desktop: '桌面', recycle: '回收站', network: '网络和设备',
+        settings: '设置', run: '运行命令…', power: '会话', restart: '重启桌面外壳',
+        titles: ['文件资源管理器', '任务管理器', 'PowerShell 7', '控制面板', 'SV09 架构', '桌面实录', '画图']
+      },
+      en: {
+        frequent: 'Frequently used', all: 'All programs', back: 'Back to frequently used', search: 'Search programs and settings…', results: 'Search results',
+        account: 'SV09 web session', mem: 'Memory', disk: 'Disk', net: 'Network', offline: 'Offline', pin: 'Pin to taskbar',
+        unpin: 'Unpin from taskbar', thispc: 'This PC', desktop: 'Desktop', recycle: 'Recycle Bin', network: 'Network and devices',
+        settings: 'Settings', run: 'Run command…', power: 'Session', restart: 'Restart desktop shell',
+        titles: ['File Explorer', 'Task Manager', 'PowerShell 7', 'Control Panel', 'SV09 architecture', 'Desktop recordings', 'Paint']
+      },
+      ko: {
+        frequent: '자주 쓰는 프로그램', all: '모든 프로그램', back: '자주 쓰는 프로그램으로', search: '프로그램 및 설정 검색…', results: '검색 결과',
+        account: 'SV09 웹 세션', mem: '메모리', disk: '디스크', net: '네트워크', offline: '오프라인', pin: '작업 표시줄에 고정',
+        unpin: '작업 표시줄에서 고정 해제', thispc: '내 PC', desktop: '바탕 화면', recycle: '휴지통', network: '네트워크 및 장치',
+        settings: '설정', run: '명령 실행…', power: '세션', restart: '바탕 화면 셸 다시 시작',
+        titles: ['파일 탐색기', '작업 관리자', 'PowerShell 7', '제어판', 'SV09 구조', '바탕 화면 녹화', '그림판']
+      }
+    };
+    const START_APPS = ['arke', 'argus', 'terminal', 'settings', 'arch', 'footage', 'paint'];
+    let preferredArchApp = 'arch';
+    const taskbarPins = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(TASKBAR_PINS_KEY) || 'null');
+      if (Array.isArray(saved?.pins)) {
+        saved.pins.filter((id) => id !== 'arke' && id !== 'paint' && START_APPS.includes(id)).forEach((id) => taskbarPins.add(id));
+      }
+      if (saved?.arch === 'paint') preferredArchApp = 'paint';
+    } catch {
+      // The browser can disable storage. The toolbar still remembers pins in this session.
+    }
+
+    function startArtwork(id) {
+      if (id === 'argus') return '<img class="rw-sv-arke-mark" src="assets/argus.svg" width="22" height="22" alt="" draggable="false">';
+      return id === 'arke'
+        ? '<img class="rw-sv-arke-mark" src="assets/arke.png" width="24" height="24" alt="" draggable="false">'
+        : ICONS[id];
+    }
 
     function getStartCatalog() {
       const items = t().startMenu.items;
-      return [
-        { id: 'arke', icon: 'arke', ...items.arke },
-        { id: 'argus', icon: 'argus', ...items.argus },
-        { id: 'terminal', icon: 'terminal', ...items.terminal },
-        { id: 'settings', icon: 'settings', ...items.settings },
-        { id: 'arch', icon: 'arch', ...items.arch },
-        { id: 'footage', icon: 'footage', ...items.footage },
-        { id: 'paint', icon: 'paint', ...items.paint }
+      const titles = START_COPY[locale].titles;
+      const aliases = [
+        'wenjian ziyuanguanliqi wj explorer arke explorer.exe',
+        'renwuguanliqi rwglq argus taskmgr taskmgr.exe',
+        'mingling minglingtishifu zhongduan powershell pwsh pwsh.exe cmd',
+        'shezhi kongzhimianban kzmb settings control',
+        'jiagou arch architecture',
+        'shilu sl footage video',
+        'huatu ht mspaint paint mspaint.exe'
       ];
+      return START_APPS.map((id, index) => ({
+        ...items[id], id, title: titles[index], aliases: aliases[index], frequent: !['arch', 'footage'].includes(id)
+      }));
     }
 
     function getStartMatches(q) {
       const catalog = getStartCatalog();
-      const norm = q.trim().toLowerCase();
-      return norm
-        ? catalog.filter((item) =>
-            item.name.toLowerCase().includes(norm) ||
-            item.desc.toLowerCase().includes(norm) ||
-            item.keywords.toLowerCase().includes(norm) ||
-            item.id.includes(norm)
-          )
-        : catalog;
+      const normalize = (value) => value.toLowerCase().normalize('NFKC').trim().replace(/\s+/g, ' ');
+      const norm = normalize(q);
+      if (!norm) {
+        return startAllApps
+          ? catalog.sort((a, b) => a.title.localeCompare(b.title, locale, { numeric: true }))
+          : catalog.filter((item) => item.frequent);
+      }
+      const tokens = norm.split(' ');
+      const matched = [];
+      for (const item of catalog) {
+        const title = normalize(item.title);
+        const names = normalize(`${item.name} ${item.id} ${item.aliases}`);
+        const haystack = normalize(`${title} ${names} ${item.keywords} ${item.desc}`);
+        const compact = norm.replace(/\s+/g, '');
+        const exactAlias = names.split(' ').includes(compact);
+        if (title === norm || exactAlias) matched.push({ item, rank: 0 });
+        else if (title.startsWith(norm)) matched.push({ item, rank: 1 });
+        else if (tokens.every((token) => haystack.includes(token))) matched.push({ item, rank: 2 });
+      }
+      return matched.sort((a, b) => a.rank - b.rank).map(({ item }) => item);
     }
 
     function renderStartResults(pop) {
       const host = pop.querySelector('.rw-start-results-host');
       if (!host) return;
       const sm = t().startMenu;
+      const copy = START_COPY[locale];
       const q = startQuery.trim();
       const matches = getStartMatches(startQuery);
+      const allPrograms = pop.querySelector('[data-start-programs]');
+      allPrograms.setAttribute('aria-expanded', String(startAllApps));
+      allPrograms.innerHTML = startAllApps
+        ? `${START_ICONS.back}<span>${esc(copy.back)}</span>`
+        : `${START_ICONS.all}<span>${esc(copy.all)} (${START_APPS.length})</span>${START_ICONS.next}`;
       host.innerHTML = `
-        <div class="rw-start-section-title">${esc(q ? sm.resultsTitle : sm.pinnedTitle)}</div>
+        <div class="rw-start-section-title">${esc(q ? copy.results : startAllApps ? copy.all : copy.frequent)}</div>
         ${matches.length ? `
-          <div class="${q ? 'rw-start-results' : 'rw-start-grid'}">
-            ${matches.map((item, idx) => `
-              <button type="button" class="rw-start-item ${q && idx === 0 ? 'is-top-hit' : ''}" data-start-launch="${item.id}">
-                <span class="rw-start-glyph">${ICONS[item.icon]}</span>
-                <span class="rw-start-meta">
-                  <b>${esc(item.name)}</b>
-                  ${q ? `<small>${esc(item.desc)}</small>` : ''}
-                </span>
-                ${q ? `<span class="rw-start-open-hint">${esc(sm.launchHint)}</span>` : ''}
-              </button>
-            `).join('')}
+          <div class="rw-start-results" role="list">
+            ${matches.map((item, idx) => {
+              const arch = item.id === 'arch' || item.id === 'paint';
+              const pinned = taskbarPins.has(arch ? 'arch' : item.id) && (!arch || item.id === preferredArchApp);
+              const pinLabel = (pinned ? copy.unpin : copy.pin) + ' · ' + item.title;
+              return `
+                <div class="rw-start-program" role="listitem">
+                  <button type="button" class="rw-start-item${q && idx === 0 ? ' is-top-hit' : ''}" data-start-launch="${item.id}">
+                    <span class="rw-start-glyph" data-glyph="${item.id}">${startArtwork(item.id)}</span>
+                    <span class="rw-start-meta"><b>${esc(item.title)}</b>${q ? `<small>${esc(item.desc)}</small>` : ''}</span>
+                  </button>
+                  ${item.id === 'arke' ? '' : `
+                    <button type="button" class="rw-start-pin" data-start-pin="${item.id}" aria-pressed="${pinned}"
+                      title="${esc(pinLabel)}" aria-label="${esc(pinLabel)}">${START_ICONS.pin}</button>`}
+                </div>
+              `;
+            }).join('')}
           </div>
         ` : `<div class="rw-start-empty">${esc(sm.noResults)}</div>`}
       `;
-      host.querySelectorAll('[data-start-launch]').forEach((btn) => {
-        btn.onclick = () => {
-          const id = btn.dataset.startLaunch;
-          startQuery = '';
-          openApp(id, id === 'arch' ? { subtab: 'arch' } : {});
-        };
-      });
     }
 
     function renderStartMenu() {
       const pop = root.querySelector('.rw-start-popover');
+      const opening = startOpen && pop.hidden;
       pop.hidden = !startOpen;
+      pop.id = 'rw-sv-start-menu';
+      pop.setAttribute('role', 'region');
+      pop.setAttribute('aria-label', t().taskbar.start);
       if (!startOpen) return;
+      if (opening) {
+        startQuery = '';
+        startAllApps = false;
+      }
 
       const sm = t().startMenu;
+      const copy = START_COPY[locale];
+      const hist = state.argus.history;
+      const last = (values) => Math.round(values.at(-1) ?? 0);
+      const disk = state.arke.fs?.thispc?.find((item) => item.typeKey === 'drive')?.size || '48.2 GB';
+      const meters = [
+        { key: 'cpu', label: 'CPU', value: `${last(hist.cpu)}%`, samples: hist.cpu },
+        { key: 'mem', label: copy.mem, value: `${(6 * last(hist.mem) / 100).toFixed(1)}/6 G`, samples: hist.mem },
+        { key: 'disk', label: copy.disk, value: disk.split('/')[0].trim(), samples: [] },
+        { key: 'net', label: copy.net, value: state.quick.wifi ? 'WLAN' : copy.offline, samples: [] }
+      ];
+      const places = [
+        ['thispc', ICONS.thispc, copy.thispc], ['desktop', ICONS.layout, copy.desktop],
+        ['recycle', ICONS.recycle, copy.recycle], ['network', START_ICONS.network, copy.network],
+        ['settings', ICONS.settings, copy.settings], ['terminal', ICONS.terminal, copy.run]
+      ];
       pop.innerHTML = `
-        <div class="rw-start-head">
-          <input type="search" class="rw-input rw-start-search" value="${esc(startQuery)}" placeholder="${esc(sm.searchPlaceholder)}" />
+        <div class="rw-start-apps">
+          <div class="rw-start-results-host" id="rw-sv-start-results"></div>
+          <div class="rw-start-bottom">
+            <button type="button" class="rw-start-all" data-start-programs aria-controls="rw-sv-start-results"></button>
+            <label class="rw-start-searchbox">
+              ${START_ICONS.search}
+              <input type="search" class="rw-input rw-start-search" value="${esc(startQuery)}"
+                aria-label="${esc(sm.searchPlaceholder)}" placeholder="${esc(copy.search)}" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
         </div>
-        <div class="rw-start-results-host"></div>
-        <div class="rw-start-foot">
-          <span>${esc(sm.footerBadge)}</span>
+        <div class="rw-start-system">
+          <div class="rw-start-account">
+            <span>${START_ICONS.user}</span>
+            <div><b>Administrator</b><small>${esc(copy.account)}</small></div>
+          </div>
+          <button class="rw-start-meters" type="button" data-start-place="argus" aria-label="${esc(t().apps.argus.title)}">
+            ${meters.map(({ key, label, value, samples }) => {
+              const series = samples.slice(-18);
+              const points = series.map((v, i) => `${Math.round(i * 100 / Math.max(1, series.length - 1))},${(23 - Math.min(100, Math.max(0, v)) * .21).toFixed(1)}`).join(' ');
+              return `<span class="rw-start-meter" data-meter="${key}"><small>${esc(label)}</small><b>${esc(value)}</b>
+                ${points ? `<svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points}" vector-effect="non-scaling-stroke"/></svg>` : ''}
+              </span>`;
+            }).join('')}
+          </button>
+          <div class="rw-start-places">
+            ${places.map(([id, glyph, label]) => `<button type="button" data-start-place="${id}" title="${esc(label)}">${glyph}<span>${esc(label)}</span></button>`).join('')}
+          </div>
+          <details class="rw-start-power">
+            <summary>${START_ICONS.power}<span>${esc(copy.power)}</span>${START_ICONS.next}</summary>
+            <div>
+              <button type="button" data-start-place="restart">${esc(copy.restart)}</button>
+              <button type="button" data-start-place="show-desktop">${esc(LAYOUT_COPY[locale].desktop)}</button>
+            </div>
+          </details>
         </div>
       `;
 
       renderStartResults(pop);
-
       const searchInp = pop.querySelector('.rw-start-search');
-      if (searchInp) {
-        searchInp.oninput = (e) => {
-          startQuery = e.target.value;
+      const launch = (id) => {
+        startQuery = '';
+        openApp(id, id === 'arch' ? { subtab: 'arch' } : {});
+      };
+      searchInp.oninput = () => {
+        startQuery = searchInp.value;
+        renderStartResults(pop);
+      };
+      pop.onclick = (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.startLaunch) {
+          launch(btn.dataset.startLaunch);
+        } else if (btn.dataset.startPin) {
+          const id = btn.dataset.startPin;
+          const appId = id === 'paint' ? 'arch' : id;
+          if (taskbarPins.has(appId) && (appId !== 'arch' || preferredArchApp === id)) {
+            taskbarPins.delete(appId);
+          } else {
+            taskbarPins.add(appId);
+            if (appId === 'arch') preferredArchApp = id;
+          }
+          try {
+            localStorage.setItem(TASKBAR_PINS_KEY, JSON.stringify({ pins: [...taskbarPins], arch: preferredArchApp }));
+          } catch { /* Pins still apply in memory. */ }
+          renderTaskbar();
           renderStartResults(pop);
-        };
-        searchInp.onkeydown = (e) => {
-          if (e.key === 'Enter') {
-            const matches = getStartMatches(startQuery);
-            if (matches.length) {
-              e.preventDefault();
-              const topId = matches[0].id;
-              startQuery = '';
-              openApp(topId, topId === 'arch' ? { subtab: 'arch' } : {});
+          pop.querySelector(`[data-start-pin="${id}"]`)?.focus({ preventScroll: true });
+        } else if (btn.hasAttribute('data-start-programs')) {
+          startAllApps = !startAllApps;
+          searchInp.value = startQuery = '';
+          renderStartResults(pop);
+          if (startAllApps) pop.querySelector('[data-start-launch]')?.focus({ preventScroll: true });
+          else searchInp.focus({ preventScroll: true });
+        } else {
+          const place = btn.dataset.startPlace;
+          if (['thispc', 'desktop', 'recycle'].includes(place)) {
+            openApp('arke', { path: place });
+          } else if (place === 'settings' || place === 'terminal' || place === 'argus') {
+            launch(place);
+          } else if (place === 'network') {
+            startOpen = false;
+            quickOpen = true;
+            renderPopovers();
+            renderTaskbar();
+            renderMobileDock();
+            root.querySelector('[data-qs="wifi"]')?.focus({ preventScroll: true });
+          } else if (place === 'show-desktop') {
+            if (currentDesktop.showingDesktop || !windows.some(windowIsVisible)) {
+              startOpen = false;
+              renderPopovers();
+              renderTaskbar();
+              renderMobileDock();
+              root.focus({ preventScroll: true });
+            } else {
+              toggleDesktop();
+            }
+          } else if (place === 'restart') {
+            triggerRecovery();
+          }
+        }
+      };
+
+      pop.onkeydown = (e) => {
+        if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          const power = pop.querySelector('.rw-start-power[open]');
+          if (power) {
+            power.open = false;
+            power.querySelector('summary').focus({ preventScroll: true });
+          } else {
+            startOpen = false;
+            if (isMobileWidth(root)) {
+              renderPopovers();
+              renderTaskbar();
+              renderMobileDock();
+              root.querySelector('[data-dock="start"]')?.focus({ preventScroll: true });
+            } else {
+              renderPopovers();
+              renderTaskbar();
+              root.querySelector('[data-tb="start"]')?.focus({ preventScroll: true });
             }
           }
-        };
+          return;
+        }
+        const selection = [...pop.querySelectorAll('[data-start-launch]')];
+        if (!selection.length) return;
+        const fromField = e.target === searchInp;
+        const fromIndex = selection.indexOf(e.target.closest('[data-start-launch]'));
+        if (fromField && e.key === 'Enter') {
+          e.preventDefault();
+          launch(selection[0].dataset.startLaunch);
+        } else if ((fromField || fromIndex >= 0) && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+          e.preventDefault();
+          const toIndex = fromField
+            ? (e.key === 'ArrowDown' ? 0 : selection.length - 1)
+            : fromIndex + (e.key === 'ArrowDown' ? 1 : -1);
+          const next = selection[toIndex] || searchInp;
+          next.focus({ preventScroll: true });
+          if (next !== searchInp) next.scrollIntoView({ block: 'nearest' });
+        }
+      };
+      if (opening) {
+        requestAnimationFrame(() => {
+          if (searchInp.isConnected && !pop.hidden) searchInp.focus({ preventScroll: true });
+        });
       }
     }
 
@@ -1789,8 +2357,8 @@
       pop.querySelectorAll('[data-qs]').forEach((btn) => {
         btn.onclick = () => {
           const act = btn.dataset.qs;
-          if (act === 'wifi') { state.quick.wifi = !state.quick.wifi; renderQuickSettings(); }
-          else if (act === 'bt') { state.quick.bluetooth = !state.quick.bluetooth; renderQuickSettings(); }
+          if (act === 'wifi') { state.quick.wifi = !state.quick.wifi; renderQuickSettings(); renderTaskbar(); }
+          else if (act === 'bt') { state.quick.bluetooth = !state.quick.bluetooth; renderQuickSettings(); renderTaskbar(); }
           else if (act === 'fw') { setFirewall(!state.security.firewallOn); }
           else if (act === 'open-settings') { openApp('settings'); }
         };
@@ -1798,6 +2366,7 @@
 
       const volInp = pop.querySelector('[data-qs-vol]');
       if (volInp) {
+        volInp.onchange = () => renderTaskbar();
         volInp.oninput = (e) => {
           state.quick.volume = Number(e.target.value);
           const lbl = pop.querySelector('.rw-quick-vol span');
@@ -1872,67 +2441,266 @@
       });
     }
 
-    function renderContextMenu() {
-      const el = root.querySelector('.rw-context-menu');
-      el.hidden = !contextMenu;
-      if (!contextMenu) return;
-      const ctx = t().desktop.context;
-      el.style.left = `${contextMenu.x}px`;
-      el.style.top = `${contextMenu.y}px`;
-      el.innerHTML = `
-        <button type="button" data-ctx="refresh">${esc(ctx.refresh)}</button>
-        ${!currentDesktop.sortIcons || currentDesktop.iconSlots.size ? `<button type="button" data-ctx="arrange">${esc(workspaceCopy().arrange)}</button>` : ''}
-        ${currentDesktop.sortIcons || currentDesktop.iconSlots.size ? `<button type="button" data-ctx="restore-icons">${esc(workspaceCopy().defaultOrder)}</button>` : ''}
-        <button type="button" data-ctx="folder">${esc(ctx.newFolder)}</button>
-        <button type="button" data-ctx="term">${esc(ctx.openTerminal)}</button>
-        <button type="button" data-ctx="argus">${esc(ctx.openTaskmgr)}</button>
-        <button type="button" data-ctx="wallpaper">${esc(ctx.toggleWallpaper)}</button>
-        <button type="button" class="is-danger" data-ctx="crash">${esc(ctx.crashShell)}</button>
-      `;
+    function copyDesktopSelection(cut) {
+      const ids = selectedDesktopFiles();
+      if (!ids.length) return;
+      state.arke.clipboard = { ids, move: cut };
+      syncDesktopSelection();
+    }
 
-      el.onclick = (e) => {
-        const btn = e.target.closest('[data-ctx]');
-        if (!btn) return;
-        const act = btn.dataset.ctx;
+    function pasteDesktopSelection(dest = 'desktop') {
+      const clipboard = state.arke.clipboard;
+      if (!clipboard || !clipboard.ids.some((id) => files.get(id))) {
+        showToast(desktopCopy().noPaste);
+        return;
+      }
+      if (files.move(clipboard.ids, dest, !clipboard.move) && clipboard.move) {
+        state.arke.clipboard = null;
+        syncDesktopSelection();
+      }
+    }
+
+    function focusDesktopIcon(id) {
+      const icon = Array.from(desktopIconsLayer.querySelectorAll('.rw-desk-icon'))
+        .find((button) => button.dataset.iconId === id);
+      (icon || root).focus({ preventScroll: true });
+    }
+
+    function closeDesktopEditor(focus = true) {
+      const id = desktopEditor.dataset.rename;
+      desktopEditor.hidden = true;
+      desktopEditor.innerHTML = '';
+      delete desktopEditor.dataset.rename;
+      if (focus) focusDesktopIcon(id);
+    }
+
+    function renameDesktopFile(id) {
+      const item = files.list('desktop').find((file) => file.id === id);
+      if (!item) return;
+      const copy = desktopCopy();
+      desktopEditor.dataset.rename = id;
+      desktopEditor.hidden = false;
+      desktopEditor.innerHTML = `
+        <form class="rw-desktop-form" role="dialog" aria-modal="true" aria-label="${esc(copy.rename)}">
+          <label for="rw-rename-desktop">${esc(copy.rename)}</label>
+          <input id="rw-rename-desktop" autocomplete="off" spellcheck="false" maxlength="255"
+            required value="${esc(item.name)}">
+          <div class="rw-desktop-form-actions">
+            <button type="button" data-desk-cancel>${esc(copy.cancel)}</button>
+            <button type="submit">${esc(copy.save)}</button>
+          </div>
+        </form>`;
+      const form = desktopEditor.querySelector('form');
+      const input = form.querySelector('input');
+      input.focus({ preventScroll: true });
+      const extension = item.path ? -1 : item.name.lastIndexOf('.');
+      input.setSelectionRange(0, extension > 0 ? extension : input.value.length);
+      input.addEventListener('input', () => input.setCustomValidity(''));
+      form.querySelector('[data-desk-cancel]').onclick = () => closeDesktopEditor();
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        if (input.value === item.name || files.rename(id, input.value)) {
+          closeDesktopEditor();
+        } else {
+          input.setCustomValidity(copy.invalidName);
+          input.reportValidity();
+        }
+      };
+      form.onkeydown = (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          closeDesktopEditor();
+        }
+        if (event.key !== 'Tab') return;
+        const focusable = [...form.querySelectorAll('input, button')];
+        const index = focusable.indexOf(document.activeElement);
+        if ((event.shiftKey && index === 0) || (!event.shiftKey && index === focusable.length - 1)) {
+          event.preventDefault();
+          focusable[event.shiftKey ? focusable.length - 1 : 0].focus();
+        }
+      };
+    }
+
+    function showDesktopContextMenu(point, returnTo = root, item = null) {
+      hideOverview();
+      hideTaskPreview();
+      closeShellPopovers();
+      if (item && !currentDesktop.selectedIcons.has(item.dataset.iconId)) {
+        currentDesktop.selectedIcons = new Set([item.dataset.iconId]);
+        currentDesktop.iconAnchor = item.dataset.iconId;
+        syncDesktopSelection();
+      }
+      contextMenu = { x: point.x, y: point.y, item, returnTo, panel: '' };
+      renderPopovers();
+      renderTaskbar();
+      renderMobileDock();
+      root.querySelector('.rw-context-menu button:enabled')?.focus({ preventScroll: true });
+    }
+
+    function renderContextMenu() {
+      const element = root.querySelector('.rw-context-menu');
+      element.hidden = !contextMenu;
+      if (!contextMenu) return;
+      const menu = contextMenu;
+      const ctx = t().desktop.context;
+      const copy = desktopCopy();
+      const item = menu.item;
+      const selected = selectedDesktopFiles();
+      const clipReady = state.arke.clipboard?.ids.some((id) => files.get(id));
+      const canRename = selected.length === 1 && currentDesktop.selectedIcons.size === 1;
+      const divider = '<div class="rw-context-separator" role="separator"></div>';
+      function row(action, label, { hint = '', child = false, disabled = false, checked, danger = false } = {}) {
+        const role = typeof checked === 'boolean' ? 'menuitemradio' : 'menuitem';
+        const mark = checked ? '✓' : '';
+        return `<button type="button" role="${role}" data-ctx="${action}" class="${danger ? 'is-danger' : ''}" tabindex="-1"
+          ${role === 'menuitemradio' ? `aria-checked="${checked}"` : ''} ${disabled ? 'disabled' : ''}>
+          <span class="rw-context-check" aria-hidden="true">${mark}</span><span>${esc(label)}</span>
+          <small aria-hidden="true">${child ? '›' : esc(hint)}</small>
+        </button>`;
+      }
+
+      element.setAttribute('aria-label', item?.title || copy.menu);
+      if (menu.panel) {
+        const panel = menu.panel;
+        element.innerHTML = row('back', '‹ ' + copy[panel]) + divider;
+        if (panel === 'view') {
+          element.innerHTML += ['large', 'medium', 'small'].map((size) =>
+            row('size-' + size, copy[size], { checked: currentDesktop.iconSize === size })).join('');
+        } else if (panel === 'sort') {
+          element.innerHTML += [
+            row('sort-name', copy.name, { checked: currentDesktop.sortIcons === 'name' }),
+            row('sort-type', copy.type, { checked: currentDesktop.sortIcons === 'type' }),
+            row('restore-icons', workspaceCopy().defaultOrder)
+          ].join('');
+        } else {
+          element.innerHTML += row('folder', ctx.newFolder);
+        }
+      } else if (item) {
+        element.innerHTML = row('open', copy.open);
+        if (selected.length) {
+          element.innerHTML += divider + [
+            row('cut', copy.cut, { hint: 'Ctrl+X' }),
+            row('copy', copy.copy, { hint: 'Ctrl+C' }),
+            ...(item.dataset.fileDest && item.dataset.fileDest !== 'recycle'
+              ? [row('paste', copy.paste, { hint: 'Ctrl+V', disabled: !clipReady })] : []),
+            row('rename', copy.rename, { hint: 'F2', disabled: !canRename }),
+            row('delete', copy.delete, { hint: 'Del', danger: true })
+          ].join('');
+        } else if (item.dataset.fileDest && item.dataset.fileDest !== 'recycle') {
+          element.innerHTML += divider + row('paste', copy.paste, { hint: 'Ctrl+V', disabled: !clipReady });
+        }
+      } else {
+        element.innerHTML = [
+          row('view', copy.view, { child: true }),
+          row('sort', copy.sort, { child: true }),
+          row('refresh', ctx.refresh, { hint: 'F5' }),
+          divider,
+          row('select-all', copy.selectAll, { hint: 'Ctrl+A' }),
+          row('paste', copy.paste, { hint: 'Ctrl+V', disabled: !clipReady }),
+          row('new', copy.new, { child: true }),
+          divider,
+          row('term', ctx.openTerminal),
+          row('argus', ctx.openTaskmgr),
+          divider,
+          row('wallpaper', ctx.toggleWallpaper),
+          row('personalize', copy.personalize)
+        ].join('');
+      }
+
+      element.style.left = clamp(menu.x, 4, Math.max(4, stageEl.clientWidth - element.offsetWidth - 4)) + 'px';
+      element.style.top = clamp(menu.y, 4, Math.max(4, stageEl.clientHeight - element.offsetHeight - 4)) + 'px';
+
+      element.onclick = (event) => {
+        const action = event.target.closest('[data-ctx]')?.dataset.ctx;
+        if (!action) return;
+        if (['view', 'sort', 'new', 'back'].includes(action)) {
+          menu.panel = action === 'back' ? '' : action;
+          renderContextMenu();
+          element.querySelector('button:enabled')?.focus({ preventScroll: true });
+          return;
+        }
+
         contextMenu = null;
         renderContextMenu();
-        if (act === 'refresh') {
+        if (item) focusDesktopIcon(item.dataset.iconId);
+        else root.focus({ preventScroll: true });
+        if (action === 'refresh') {
           renderDesktopIcons();
           drawWallpaper();
-        } else if (act === 'arrange' || act === 'restore-icons') {
-          currentDesktop.sortIcons = act === 'arrange';
+        } else if (action.startsWith('size-')) {
+          currentDesktop.iconSize = action.slice(5);
+          layoutDesktopIcons();
+        } else if (action.startsWith('sort-') || action === 'restore-icons') {
+          currentDesktop.sortIcons = action === 'restore-icons' ? '' : action.slice(5);
           currentDesktop.iconSlots.clear();
           renderDesktopIcons();
-        } else if (act === 'folder') {
-          const seq = state.arke.nextFolderSeq++;
-          const name = `${t().desktop.newFolderName} (${seq})`;
-          state.arke.fs.desktop.unshift({
-            id: 'desk_dir_' + seq,
-            name,
-            typeKey: 'folder',
-            size: '0 KB',
-            meta: 'Desktop Folder',
-            icon: 'folder'
-          });
-          pinDesktopItem({ id: 'pin_desk_' + seq, label: name, kind: 'folder', openApp: 'arke', openPath: 'desktop' });
-          const arkeWin = windows.find((w) => w.appId === 'arke');
-          const activeArkeTab = state.arke.tabs.find((tb) => tb.id === state.arke.activeTabId);
-          if (arkeWin && activeArkeTab && activeArkeTab.path === 'desktop') {
-            arkeWin.needsRender = true;
-            renderWindows();
+        } else if (action === 'folder') {
+          const folder = files.mkdir('desktop');
+          if (folder) {
+            currentDesktop.selectedIcons = new Set([folder.id]);
+            currentDesktop.iconAnchor = folder.id;
+            if (iconGrid) {
+              const { width, height, gapX, gapY, insetX, insetY } = iconGrid.metrics;
+              const column = clamp(Math.floor((menu.x - insetX) / (width + gapX)), 0, iconGrid.columns - 1);
+              const row = clamp(Math.floor((menu.y + desktopIconsLayer.scrollTop - insetY) / (height + gapY)), 0, iconGrid.rows - 1);
+            const start = iconGrid.slots.get(folder.id);
+            if (start) applyTranslatedSlots(iconGrid, translatedIconSlots(iconGrid, [folder.id], column - start.column, row - start.row));
+            }
+            syncDesktopSelection();
+            renameDesktopFile(folder.id);
           }
-        } else if (act === 'term') {
+        } else if (action === 'open') {
+          openDesktopIcon(item);
+        } else if (action === 'select-all') {
+          selectAllDesktopIcons();
+        } else if (action === 'copy' || action === 'cut') {
+          copyDesktopSelection(action === 'cut');
+        } else if (action === 'paste') {
+          pasteDesktopSelection(item?.dataset.fileDest || 'desktop');
+        } else if (action === 'rename' && canRename) {
+          renameDesktopFile(selected[0]);
+        } else if (action === 'delete') {
+          files.remove(selected);
+        } else if (action === 'term') {
           openApp('terminal');
-        } else if (act === 'argus') {
+        } else if (action === 'argus') {
           openApp('argus');
-        } else if (act === 'wallpaper') {
+        } else if (action === 'wallpaper') {
           currentDesktop.wallpaper = currentDesktop.wallpaper === 'venom' ? 'classic' : 'venom';
-          root.querySelector('.rw-desktop-stage').dataset.wallpaper = currentDesktop.wallpaper;
+          stageEl.dataset.wallpaper = currentDesktop.wallpaper;
           drawWallpaper();
           showToast(currentDesktop.wallpaper === 'venom' ? t().desktop.wallpaperVenom : t().desktop.wallpaperClassic);
-        } else if (act === 'crash') {
-          triggerRecovery();
+        } else if (action === 'personalize') {
+          openApp('settings');
         }
+      };
+
+      element.onkeydown = (event) => {
+        const keys = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Escape', 'Tab'];
+        if (!keys.includes(event.key)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const buttons = [...element.querySelectorAll('button:enabled')];
+        const index = buttons.indexOf(document.activeElement);
+        if (event.key === 'Escape' || event.key === 'Tab' || event.key === 'ArrowLeft') {
+          if (menu.panel && event.key !== 'Tab') {
+            element.querySelector('[data-ctx="back"]')?.click();
+          } else {
+            contextMenu = null;
+            renderContextMenu();
+            menu.returnTo.focus({ preventScroll: true });
+          }
+          return;
+        }
+        if (event.key === 'ArrowRight') {
+          if (['view', 'sort', 'new'].includes(buttons[index]?.dataset.ctx)) buttons[index].click();
+          return;
+        }
+        let next = index + (event.key === 'ArrowUp' ? -1 : 1);
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = buttons.length - 1;
+        buttons[(next + buttons.length) % buttons.length]?.focus({ preventScroll: true });
       };
     }
 
@@ -1982,6 +2750,7 @@
        Fullscreen Toggle (Native + CSS Fixed-Viewport Fallback)
        ----------------------------------------------------------- */
     async function toggleFullscreen() {
+      cancelArkeDrag();
       const bezel = root.querySelector('.rw-bezel');
       const nativeActive = Boolean(document.fullscreenElement && root.contains(document.fullscreenElement));
       if (nativeActive) {
@@ -2060,31 +2829,48 @@
       if (!e.target.closest('.rw-mobile-winpicker') && !e.target.closest('[data-dock="windows"]')) {
         if (mobileWinPickerOpen) { mobileWinPickerOpen = false; renderMobileWinPicker(); renderMobileDock(); }
       }
-      if (e.target === stageEl || e.target.classList.contains('rw-wallpaper-canvas') || e.target.classList.contains('rw-desktop-icons')) {
-        currentDesktop.selectedIcon = null;
-        root.querySelectorAll('.rw-desk-icon').forEach((b) => b.classList.remove('is-selected'));
-      }
+      if (e.target === stageEl || e.target === desktopIconsLayer) trackDesktopSelection(e);
     };
 
     stageEl.oncontextmenu = (e) => {
-      if (e.target.closest('.rw-win, .rw-start-popover, .rw-quick-popover, .rw-wm-panel, .rw-ws-panel, .rw-mobile-winpicker, .rw-switcher-card')) return;
+      const item = e.target.closest('.rw-desk-icon');
+      if (!item && e.target !== stageEl && e.target !== desktopIconsLayer) return;
       e.preventDefault();
-      hideOverview();
-      hideTaskPreview();
-      closeShellPopovers();
-      const { x, y, w, h } = stagePoint(e);
-      contextMenu = { x: 8, y: 8 };
-      renderPopovers();
-      renderTaskbar();
-      renderMobileDock();
-      const menu = root.querySelector('.rw-context-menu');
-      const anchor = e.clientX || e.clientY ? { x, y } : { x: 8, y: 8 };
-      menu.style.left = `${clamp(anchor.x, 8, w - menu.offsetWidth - 8)}px`;
-      menu.style.top = `${clamp(anchor.y, 8, h - menu.offsetHeight - 8)}px`;
-      if (!e.clientX && !e.clientY) menu.querySelector('button')?.focus({ preventScroll: true });
+      if (shellStatus !== 'running') return;
+      cancelGesture?.();
+      const bounds = item?.getBoundingClientRect();
+      const point = e.clientX || e.clientY ? stagePoint(e)
+        : bounds ? stagePoint({ clientX: bounds.left + 12, clientY: bounds.bottom }) : { x: 12, y: 12 };
+      showDesktopContextMenu(point, item || root, item);
     };
 
+    root.addEventListener('dragover', (event) => {
+      if (!Array.from(event.dataTransfer?.types || []).includes('Files')) return;
+      event.preventDefault();
+      const target = shellStatus === 'running' ? hitFileDestination(event.target) : null;
+      const accepted = files.writable(target?.dataset.fileDest);
+      event.dataTransfer.dropEffect = accepted ? 'copy' : 'none';
+      highlightFileDestination(accepted ? target : null);
+    });
+    root.addEventListener('dragleave', (event) => {
+      if (!root.contains(event.relatedTarget)) highlightFileDestination(null);
+    });
+    root.addEventListener('drop', (event) => {
+      if (!Array.from(event.dataTransfer?.types || []).includes('Files')) return;
+      event.preventDefault();
+      highlightFileDestination(null);
+      const path = hitFileDestination(event.target)?.dataset.fileDest;
+      if (shellStatus === 'running' && files.writable(path)) {
+        const perform = () => files.importFiles(event.dataTransfer.files, path);
+        if (path === 'desktop') atDesktopPoint(event,perform); else perform();
+      }
+    });
+
     root.addEventListener('pointerdown', (e) => {
+      if (contextMenu && !e.target.closest('.rw-context-menu')) {
+        contextMenu = null;
+        renderContextMenu();
+      }
       if (overviewOpen && !e.target.closest('.rw-ws-overview, [data-tb="desktops"], [data-wc="move"]')) hideOverview();
       if (!e.target.closest('.rw-ws-preview, [data-tb-app]')) hideTaskPreview();
       if (layoutsOpen && !e.target.closest('.rw-wm-panel, [data-bezel="layouts"]')) {
@@ -2113,6 +2899,53 @@
       }
 
       const editing = e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+      if (!editing && shellStatus === 'running' && desktopEditor.hidden) {
+        const icon = e.target.closest('.rw-desk-icon');
+        const onDesktop = e.target === root || Boolean(icon);
+        if (onDesktop && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) {
+          e.preventDefault();
+          const bounds = icon?.getBoundingClientRect();
+          const point = bounds ? stagePoint({ clientX: bounds.left + 12, clientY: bounds.bottom }) : { x: 12, y: 12 };
+          showDesktopContextMenu(point, icon || root, icon);
+          return;
+        }
+        if (onDesktop && !e.altKey && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          const next = adjacentDesktopIcon(icon, e.key);
+          if (next) {
+            e.preventDefault();
+            next.focus();
+            if ((!e.ctrlKey && !e.metaKey) || e.shiftKey) selectDesktopIcon(next.dataset.iconId, e);
+          }
+          return;
+        }
+        if (onDesktop && !e.altKey && (e.ctrlKey || e.metaKey)) {
+          const key = e.key.toLowerCase();
+          if (['a', 'c', 'x', 'v'].includes(key)) {
+            e.preventDefault();
+            if (key === 'a') {
+              selectAllDesktopIcons();
+            } else if (key === 'v') {
+              const path = icon?.dataset.fileDest;
+              pasteDesktopSelection(path && path !== 'recycle' ? path : 'desktop');
+            } else {
+              copyDesktopSelection(key === 'x');
+            }
+            return;
+          }
+        }
+        if (onDesktop && !e.ctrlKey && !e.metaKey && !e.altKey && ['Delete', 'F2', 'F5'].includes(e.key)) {
+          e.preventDefault();
+          if (e.key === 'F5') {
+            renderDesktopIcons();
+            drawWallpaper();
+          } else {
+            const ids = selectedDesktopFiles();
+            if (e.key === 'Delete' && ids.length) files.remove(ids);
+            if (e.key === 'F2' && ids.length === 1 && currentDesktop.selectedIcons.size === 1) renameDesktopFile(ids[0]);
+          }
+          return;
+        }
+      }
       if (shellStatus === 'running' && (!editing || layoutsPanel.contains(e.target)) && e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {
         if (e.code === 'KeyL' || e.code === 'KeyD' || e.code === 'KeyW') {
           e.preventDefault();
@@ -2196,6 +3029,20 @@
     };
     root.addEventListener('keydown', onRootKeydown);
 
+    function cancelArkeDrag(win = root.querySelector('.rw-win[data-app-id="arke"]')) {
+      const body = win?.querySelector('.rw-win-body');
+      if (typeof body?._cancelArkeDrag !== 'function') return false;
+      body._cancelArkeDrag();
+      return true;
+    }
+
+    const onArkeEscape = (event) => {
+      if (event.key !== 'Escape' || event.isComposing || !cancelArkeDrag()) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    document.addEventListener('keydown', onArkeEscape, true);
+
     const onDocEscapeForCssFs = (e) => {
       if (e.defaultPrevented) return;
       if (e.key === 'Escape' && cssFullscreen) {
@@ -2205,7 +3052,10 @@
     };
     document.addEventListener('keydown', onDocEscapeForCssFs);
 
-    const onFsChange = () => renderBezel();
+    const onFsChange = () => {
+      cancelArkeDrag();
+      renderBezel();
+    };
     document.addEventListener('fullscreenchange', onFsChange);
 
     function syncWorkspaceSize() {
@@ -2213,6 +3063,7 @@
       const changed = compact !== root.classList.contains('rw-wm-compact');
       root.classList.toggle('rw-wm-compact', compact);
       cancelGesture?.();
+      cancelArkeDrag();
       layoutDesktopIcons();
       renderWindows();
       if (changed) {
@@ -2241,143 +3092,23 @@
     let reducedMotion = motionQuery.matches;
     function onMotionChange(e) {
       reducedMotion = motionQuery.matches || !!e.detail;
+      if (reducedMotion) {alloy.reset();drawWallpaper();}
       if (reducedMotion) root.querySelectorAll('.rw-footage-video').forEach(v => v.pause());
       scheduleWallpaper();
     }
     document.addEventListener('metal-pause', onMotionChange);
-    const WP_W = 480;
-    const WP_H = 270;
-    let wpTime = 0;
+    const alloy = window.SV09Alloy(wpCanvas);
     let lastWpFrameTs = 0;
-    let wpDrawDirty = true;
-    let lastPtrX = 0.62;
-    let lastPtrY = 0.44;
-    let ptrVel = 0;
-    const wakes = [];
-
-    function pushWake(nx, ny, strength) {
-      if (reducedMotion) return;
-      wakes.push({ x: nx, y: ny, r: 0.02, alpha: Math.min(1, strength), speed: 0.28 + strength * 0.22 });
-      if (wakes.length > 8) wakes.shift();
-      wpDrawDirty = true;
-    }
-
     function updatePointerWake(nx, ny) {
-      const dx = nx - lastPtrX;
-      const dy = ny - lastPtrY;
-      const dist = Math.hypot(dx, dy);
-      lastPtrX = nx;
-      lastPtrY = ny;
-      ptrVel = Math.min(1.5, ptrVel * 0.6 + dist * 14);
-      if (dist > 0.028) {
-        pushWake(nx, ny, Math.min(0.65, dist * 9));
-      }
+      if (!reducedMotion) alloy.point(nx, ny);
     }
-
-    function paletteForPreset(preset) {
-      if (preset === 'liquid-titanium') {
-        return { bg0: '#04060a', bg1: '#11101c', metal: [221, 228, 250], rim: [177, 164, 255], ember: [255, 198, 132] };
-      }
-      if (preset === 'palladium-ember') {
-        return { bg0: '#060507', bg1: '#141118', metal: [232, 222, 215], rim: [206, 190, 173], ember: [244, 182, 109] };
-      }
-      if (preset === 'iridium-obsidian') {
-        return { bg0: '#030408', bg1: '#100e1c', metal: [171, 183, 235], rim: [150, 132, 224], ember: [230, 170, 104] };
-      }
-      return { bg0: '#040507', bg1: '#110e18', metal: [203, 210, 240], rim: [177, 164, 255], ember: [242, 182, 116] };
+    function drawWallpaper(dt = 0) {
+      if (!wpCanvas.isConnected) return;
+      if (currentDesktop.wallpaper === 'venom') alloy.update(dt, state.material);
+      else alloy.reset();
     }
-
-    function drawWallpaper() {
-      if (!wpCanvas || !wpCanvas.isConnected) return;
-      if (wpCanvas.width !== WP_W || wpCanvas.height !== WP_H) {
-        wpCanvas.width = WP_W;
-        wpCanvas.height = WP_H;
-      }
-      const ctx = wpCanvas.getContext('2d');
-      if (!ctx) return;
-
-      const mat = state.material;
-      const phys = mat.physics;
-      const pal = paletteForPreset(currentDesktop.wallpaper === 'classic' ? 'iridium-obsidian' : mat.preset);
-      const isClassic = currentDesktop.wallpaper === 'classic';
-      const visc = phys.viscosity ?? 0.56;
-      const shear = phys.shearThreshold ?? 0.36;
-      const tension = phys.tension ?? 0.64;
-      const ember = isClassic ? 0.08 : (phys.emberGlow ?? 0.52);
-
-      // Deep obsidian base
-      const bg = ctx.createLinearGradient(0, 0, WP_W, WP_H);
-      bg.addColorStop(0, pal.bg0);
-      bg.addColorStop(0.52, pal.bg1);
-      bg.addColorStop(1, '#030406');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, WP_W, WP_H);
-
-      const flowSpeed = 1.25 - visc * 0.72;
-      const t = wpTime * flowSpeed;
-      const [mr, mg, mb] = pal.metal;
-      const [rr, rg, rb] = pal.rim;
-      const [er, eg, eb] = pal.ember;
-
-      // Primary meniscus-draped liquid metal glow
-      const cx = WP_W * (0.64 + (lastPtrX - 0.5) * 0.08 + Math.sin(t * 0.55) * 0.05);
-      const cy = WP_H * (0.42 + (lastPtrY - 0.5) * 0.08 + Math.cos(t * 0.45) * 0.05);
-      const rad = WP_W * (0.38 + (1.0 - tension) * 0.14);
-      const g1 = ctx.createRadialGradient(cx, cy, WP_W * 0.03, cx, cy, rad);
-      g1.addColorStop(0, `rgba(${mr}, ${mg}, ${mb}, ${(0.16 + ptrVel * 0.06).toFixed(3)})`);
-      g1.addColorStop(0.45, `rgba(${rr}, ${rg}, ${rb}, 0.10)`);
-      g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, WP_W, WP_H);
-
-      // Razor metallic shear ribbons
-      const ribbonCount = 5;
-      const ridgeAmp = 14 + (1.0 - shear) * 18 + ptrVel * 12;
-      for (let i = 0; i < ribbonCount; i++) {
-        const frac = i / (ribbonCount - 1);
-        const yBase = WP_H * (0.24 + frac * 0.56);
-        const phase = t * (0.65 + i * 0.14) + i * 1.15;
-        ctx.beginPath();
-        ctx.moveTo(-20, yBase);
-        for (let sx = 0; sx <= WP_W + 24; sx += 32) {
-          const nx = sx / WP_W;
-          const wave = Math.sin(nx * (4.2 + tension * 2.5) + phase) * ridgeAmp * (0.6 + 0.4 * Math.cos(nx * 3.0 - t * 0.4));
-          const ptrPull = Math.exp(-Math.pow(nx - lastPtrX, 2) * 12) * (lastPtrY * WP_H - yBase) * (0.18 + (1 - visc) * 0.14);
-          ctx.lineTo(sx, yBase + wave + ptrPull);
-        }
-        ctx.strokeStyle = i % 2 === 0
-          ? `rgba(${mr}, ${mg}, ${mb}, ${(0.11 + tension * 0.08).toFixed(3)})`
-          : `rgba(${rr}, ${rg}, ${rb}, 0.075)`;
-        ctx.lineWidth = 1.1 + tension * 1.2;
-        ctx.stroke();
-      }
-
-      // Subtle Rust-ember crevice highlight
-      if (ember > 0.03) {
-        const ex = WP_W * (0.28 + Math.cos(t * 0.35) * 0.05);
-        const ey = WP_H * (0.74 + Math.sin(t * 0.3) * 0.04);
-        const g2 = ctx.createRadialGradient(ex, ey, 4, ex, ey, WP_W * 0.38);
-        g2.addColorStop(0, `rgba(${er}, ${eg}, ${eb}, ${(ember * 0.22).toFixed(3)})`);
-        g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = g2;
-        ctx.fillRect(0, 0, WP_W, WP_H);
-      }
-
-      // Non-Newtonian wake ripples from pointer velocity & window drags
-      for (let i = wakes.length - 1; i >= 0; i--) {
-        const w = wakes[i];
-        if (w.alpha <= 0.015) {
-          wakes.splice(i, 1);
-          continue;
-        }
-        ctx.beginPath();
-        ctx.ellipse(w.x * WP_W, w.y * WP_H, w.r * WP_W, w.r * WP_W * 0.72, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${mr}, ${mg}, ${mb}, ${(w.alpha * 0.26).toFixed(3)})`;
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-      }
-      wpDrawDirty = false;
-    }
+    const surfaceObserver = new ResizeObserver(() => drawWallpaper());
+    surfaceObserver.observe(stageEl);
 
     function createShatterShards(canvas) {
       if (!canvas) return [];
@@ -2459,16 +3190,11 @@
     function stepWallpaper(now) {
       if (!root.isConnected || document.hidden || !isStageVisible || reducedMotion) return;
       wallpaperRaf = requestAnimationFrame(stepWallpaper);
-      if (now - lastWpFrameTs < 33.3) return; // Cap at 30 fps
-      const dt = lastWpFrameTs ? Math.min(0.08, (now - lastWpFrameTs) / 1000) : 0.033;
+      if (currentDesktop.wallpaper !== 'venom') return;
+      if (now - lastWpFrameTs < (alloy.active() ? 13 : 30)) return;
+      const dt = lastWpFrameTs ? Math.min(.078, (now - lastWpFrameTs) * .001) : .033;
       lastWpFrameTs = now;
-      wpTime += dt;
-      ptrVel *= 0.88;
-      for (let i = 0; i < wakes.length; i++) {
-        wakes[i].r += wakes[i].speed * dt;
-        wakes[i].alpha *= 0.91;
-      }
-      drawWallpaper();
+      drawWallpaper(dt);
     }
 
     // Sync optionally with VenomEngine if available (external Material Lab or hero calls)
@@ -2484,7 +3210,6 @@
             emberGlow: eng.physics.emberGlow ?? state.material.physics.emberGlow
           };
         }
-        wpDrawDirty = true;
         drawWallpaper();
       });
     }
@@ -2509,7 +3234,7 @@
         const body = root.querySelector(`.rw-win[data-win-id="${argusWin.id}"] .rw-win-body`);
         if (body) appsMod.tickArgus(body, appApi);
       }
-    }, 850);
+    }, 250);
 
     clockTimer = setInterval(() => {
       const clk = root.querySelector('.rw-tray-clock b');
@@ -2518,18 +3243,16 @@
       }
     }, 15000);
 
-    // Initial render + pre-open Arke Files on desktop so the showcase feels immediately alive
+    // Match the recorded SV09 shell at sign-in. Arke is on the taskbar.
     renderBezel();
     renderDesktopIcons();
     renderTaskbar();
     renderMobileDock();
     syncWorkspaceSize();
-    if (!isMobileWidth(root)) {
-      openApp('arke', { path: 'windows' });
-    }
 
     function destroy() {
       cancelGesture?.();
+      cancelArkeDrag();
       hideTaskPreview();
       clearTimeout(recoveryTimer);
       clearTimeout(toastTimer);
@@ -2546,10 +3269,13 @@
         stageObserver = null;
       }
       workspaceObserver?.disconnect();
+      surfaceObserver.disconnect();
+      alloy.dispose();
       window.removeEventListener('resize', syncWorkspaceSize);
       document.removeEventListener('visibilitychange', scheduleWallpaper);
       document.removeEventListener('metal-pause', onMotionChange);
       root.removeEventListener('keydown', onRootKeydown);
+      document.removeEventListener('keydown', onArkeEscape, true);
       document.removeEventListener('keydown', onDocEscapeForCssFs);
       document.removeEventListener('fullscreenchange', onFsChange);
       if (hostContainer.rwInstance === instance) delete hostContainer.rwInstance;

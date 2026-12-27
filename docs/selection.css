@@ -1,0 +1,156 @@
+/* Desktop icon chrome, marquee selection, and file operations. */
+.rw-os-root .rw-desk-icon .rw-desk-glyph {
+  width: 37px;
+  height: 37px;
+  color: inherit;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px #000b);
+  transform: none;
+}
+
+.rw-os-root .rw-desk-icon .rw-desk-glyph svg {
+  width: 100%;
+  height: 100%;
+  stroke: none;
+  stroke-width: 1;
+}
+
+.rw-os-root .rw-desktop-icons[data-icon-size="small"] .rw-desk-glyph { width: 28px; height: 28px; }
+.rw-os-root .rw-desktop-icons[data-icon-size="large"] .rw-desk-glyph { width: 47px; height: 47px; }
+
+.rw-os-root .rw-desk-icon {
+  justify-content: center;
+  border-radius: 4px;
+  user-select: none;
+}
+
+.rw-os-root .rw-desk-icon :is(.rw-desk-glyph, .rw-desk-label) { pointer-events: none; }
+.rw-os-root .rw-desk-icon .rw-desk-label { font-size: 11px; font-weight: 450; }
+.rw-os-root .rw-icons-grid .rw-desk-icon { gap: 5px; }
+
+.rw-os-root .rw-desk-icon.is-selected {
+  border-color: #9ccffc9c;
+  background: linear-gradient(180deg, #90a8ef43, #32487560);
+  box-shadow: inset 0 0 0 1px #ecedff15;
+}
+
+.rw-os-root .rw-desk-icon.is-cut { opacity: .48; }
+.rw-os-root .rw-desktop-icons .rw-desk-icon.is-icon-dragging { pointer-events: none; opacity: .72; }
+.rw-os-root .rw-desktop-icons:not(.rw-icons-grid) .rw-desk-icon.is-icon-dragging {
+  transform: translate(var(--rw-icon-drag-x), var(--rw-icon-drag-y));
+  z-index: 3;
+}
+.rw-os-root .rw-desktop-stage.is-file-drop-target { box-shadow: inset 0 0 0 2px #a9ccffb8; }
+
+.rw-os-root :is(.rw-desk-icon, .rw-arke [data-file-dest]).is-file-drop-target {
+  outline: 1px solid #c4dfff;
+  outline-offset: -2px;
+  background: #9cbbff3b;
+}
+
+.rw-os-root .rw-desktop-selection {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+  border: 1px solid #b7d7ffce;
+  background: #668bf030;
+  box-shadow: inset 0 0 0 1px #fff2;
+}
+
+.rw-os-root .rw-desktop-drag-label {
+  position: absolute;
+  z-index: 42;
+  pointer-events: none;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  padding: 5px 9px;
+  border: 1px solid #b3c1ea69;
+  border-radius: 5px;
+  background: #171c29f5;
+  color: #f2f3ff;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 5px 16px #0008;
+}
+
+.rw-os-root .rw-context-menu {
+  min-width: min(232px, calc(100% - 8px));
+  max-width: calc(100% - 8px);
+  max-height: calc(100% - 8px);
+  border: 1px solid #b9c4e34a;
+  border-radius: 6px;
+  background: #22242cf5;
+  backdrop-filter: blur(14px);
+  padding: 4px;
+}
+
+.rw-os-root .rw-context-menu button {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px 5px 4px;
+  min-height: 27px;
+  border-radius: 3px;
+  white-space: normal;
+}
+
+.rw-os-root .rw-context-menu button:not(:disabled):focus,
+.rw-os-root .rw-context-menu button:not(:disabled):hover { background: #a5b8eb36; outline: 0; }
+.rw-os-root .rw-context-menu button:disabled { color: #aab0bd; background: none; cursor: default; }
+.rw-os-root .rw-context-menu button small { color: #c1c9dc; font-size: 10px; }
+.rw-os-root .rw-context-check { color: #c4dcf9; font-size: 11px; text-align: center; }
+.rw-os-root .rw-context-separator { height: 1px; margin: 2px 4px; background: #cfd8f327; }
+
+.rw-os-root .rw-desktop-editor {
+  position: absolute;
+  z-index: 48;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: #080c1a70;
+}
+
+.rw-os-root .rw-desktop-form {
+  display: grid;
+  width: min(336px, 100%);
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #c6d5fa59;
+  border-radius: 7px;
+  background: #20242e;
+  color: #f1f4fc;
+  box-shadow: 0 14px 44px #000a;
+  font-size: 13px;
+}
+
+.rw-os-root .rw-desktop-form label { font-weight: 600; }
+.rw-os-root .rw-desktop-form input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #a2bcecaa;
+  border-radius: 4px;
+  background: #121722;
+  color: inherit;
+}
+
+.rw-os-root .rw-desktop-form-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.rw-os-root .rw-desktop-form-actions button {
+  padding: 6px 12px;
+  border: 1px solid #c0cbe74d;
+  border-radius: 4px;
+  color: #f3f6ff;
+}
+.rw-os-root .rw-desktop-form-actions button[type="submit"] { background: #b7cbf0; color: #151a24; }
+.rw-os-root .rw-desktop-form-actions button:hover { filter: brightness(1.12); }
+.rw-os-root .rw-desktop-form :is(input, button):focus-visible { outline: 2px solid #accdff; outline-offset: 2px; }
+.rw-os-root :is(.rw-desktop-editor, .rw-desktop-drag-label, .rw-desktop-selection)[hidden] { display: none; }
+
+@media (forced-colors: active) {
+  .rw-os-root .rw-desktop-selection { border: 1px solid Highlight; }
+  .rw-os-root .rw-desk-icon.is-selected { background: Highlight; color: HighlightText; }
+}

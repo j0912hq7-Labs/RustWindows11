@@ -32,8 +32,8 @@
         { id: 'readme_img', name: 'Image\\README.md', typeKey: 'xml', size: '19.2 KB', meta: 'SV09 29716.1001 Server-to-IoT Conversion Notes', icon: 'doc' }
       ],
       desktop: [
-        { id: 'd_note', name: 'SV09-Checklist.txt', typeKey: 'xml', size: '2.1 KB', meta: 'Desktop · Four pre-online security steps', icon: 'doc' },
-        { id: 'd_shot', name: 'Arke-Build-Note.md', typeKey: 'xml', size: '3.4 KB', meta: 'Desktop · Drag or pin files here', icon: 'doc' }
+        { id: 'd_note', name: 'SV09-Checklist.txt', typeKey: 'text', size: '2.1 KB', meta: 'Desktop · Four pre-online security steps', icon: 'doc' },
+        { id: 'd_shot', name: 'Arke-Build-Note.md', typeKey: 'text', size: '3.4 KB', meta: 'Desktop · Drag or pin files here', icon: 'doc' }
       ],
       recycle: [
         { id: 'r_edge', name: 'MicrosoftEdgeStub.exe', typeKey: 'exe', size: '0 KB (Removed)', meta: 'Stripped cleanly from SV09 image', icon: 'trash' },
@@ -44,7 +44,7 @@
     return {
       arke: {
         tabs: [
-          { id: 'tab-1', path: 'windows', selectedId: 'explorer_bin' },
+          { id: 'tab-1', path: 'pictures', selectedId: null },
           { id: 'tab-2', path: 'source', selectedId: 'arke_crate' }
         ],
         activeTabId: 'tab-1',
@@ -121,183 +121,618 @@
     };
   }
 
-  /* -------------------------------------------------------------
-     1. Arke File Explorer
-     ------------------------------------------------------------- */
+  /* Arke · sidebar, vertical tabs and file views */
+  const ARKE_COPY = {
+    zh: {
+      favorites: '收藏夹', tabs: '标签页', settings: '设置', back: '后退', forward: '前进', refresh: '刷新',
+      details: '详细信息', grid: '大图标', search: '搜索“{place}” (Ctrl+F)', empty: '此文件夹为空',
+      noResults: '没有匹配的文件', noNetwork: '网页演示中没有网络设备', count: '{count} 个项目',
+      selected: '已选择 {count} 个项目', open: '打开', rename: '重命名', cut: '剪切', copy: '复制', paste: '粘贴',
+      remove: '删除', restore: '还原', copyDesktop: '复制到桌面', close: '关闭', file: '文件',
+      image: '图像', text: '文本文档', newName: '输入新名称', save: '确定', cancel: '取消',
+      clipboardMove: '已剪切所选项目', clipboardCopy: '已复制所选项目', sidebar: '收藏与标签',
+      dropMove: '移到 {place}', dropCopy: '复制到 {place}', dropRecycle: '移到回收站', sort: '按名称排序', options: '更多操作'
+    },
+    en: {
+      favorites: 'Favorites', tabs: 'Tabs', settings: 'Settings', back: 'Back', forward: 'Forward', refresh: 'Refresh',
+      details: 'Details', grid: 'Large icons', search: 'Search “{place}” (Ctrl+F)', empty: 'This folder is empty',
+      noResults: 'No matching files', noNetwork: 'No network devices in the web demo', count: '{count} items',
+      selected: '{count} selected', open: 'Open', rename: 'Rename', cut: 'Cut', copy: 'Copy', paste: 'Paste',
+      remove: 'Delete', restore: 'Restore', copyDesktop: 'Copy to Desktop', close: 'Close', file: 'File',
+      image: 'Image', text: 'Text document', newName: 'Enter a new name', save: 'OK', cancel: 'Cancel',
+      clipboardMove: 'Selected items cut', clipboardCopy: 'Selected items copied', sidebar: 'Favorites and tabs',
+      dropMove: 'Move to {place}', dropCopy: 'Copy to {place}', dropRecycle: 'Move to Recycle Bin', sort: 'Sort by name', options: 'More actions'
+    },
+    ko: {
+      favorites: '즐겨찾기', tabs: '탭', settings: '설정', back: '뒤로', forward: '앞으로', refresh: '새로 고침',
+      details: '자세히', grid: '큰 아이콘', search: '‘{place}’ 검색 (Ctrl+F)', empty: '이 폴더는 비어 있습니다',
+      noResults: '검색 결과가 없습니다', noNetwork: '웹 데모에는 네트워크 장치가 없습니다', count: '{count}개 항목',
+      selected: '{count}개 선택됨', open: '열기', rename: '이름 바꾸기', cut: '잘라내기', copy: '복사', paste: '붙여넣기',
+      remove: '삭제', restore: '복원', copyDesktop: '바탕 화면으로 복사', close: '닫기', file: '파일',
+      image: '이미지', text: '텍스트 문서', newName: '새 이름 입력', save: '확인', cancel: '취소',
+      clipboardMove: '선택 항목 잘라냄', clipboardCopy: '선택 항목 복사됨', sidebar: '즐겨찾기와 탭',
+      dropMove: '{place}(으)로 이동', dropCopy: '{place}(으)로 복사', dropRecycle: '휴지통으로 이동', sort: '이름순 정렬', options: '추가 작업'
+    }
+  };
+  const ARKE_ICON = {
+    home: 'm3 10 9-7 9 7v10h-6v-6H9v6H3z', desktop: 'M3 5h18v12H3zM9 21h6m-3-4v4',
+    downloads: 'M12 3v13m-5-5 5 5 5-5M4 21h16', documents: 'M6 3h8l4 4v14H6zM9 11h6m-6 4h6',
+    pictures: 'M4 5h16v14H4zm1 12 5-5 4 4 2-2 4 4m-4-8h.01', music: 'M9 18V7l11-4v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+    videos: 'M3 6h18v12H3zm7 3 5 3-5 3z', recycle: 'M4 7h16m-14 0 1 14h10l1-14M9 7V4h6v3m-5 4v6m4-6v6',
+    shelf: 'M3 15 6 5h12l3 10v5H3zm0 0h5l2 2h4l2-2h5', thispc: 'M4 6h16v12H4zm11 8h2',
+    profile: 'M15.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zM4 20a8 8 0 0 1 16 0z',
+    tabs: 'M3 5h18v14H3zm5 0v14', settings: 'M4 7h16M4 17h16M9 4v6m6 4v6',
+    back: 'm12 5-7 7 7 7M5 12h14', forward: 'm12 5 7 7-7 7M5 12h14',
+    refresh: 'M20 11a8 8 0 1 0-2 6m2-12v6h-6', up: 'm6 11 6-6 6 6m-6-6v14',
+    details: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+    grid: 'M4 4h6v6H4zm10 0h6v6h-6zm0 10h6v6h-6zM4 14h6v6H4z',
+    folder: 'M3 6h7l2 3h9v11H3z', add: 'M12 5v14M5 12h14', more: 'M5 12h.01M12 12h.01M19 12h.01',
+    close: 'm6 6 12 12M18 6 6 18', search: 'M15 10a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-1 4 5 5',
+    chevron: 'm9 6 6 6-6 6', pin: 'M8 4h8l-2 6 3 3v2H7v-2l3-3zm4 11v5',
+    network: 'M4 4h16v11H4zm8 11v5m-6 0h12', info: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9-1v5m0-9h.01'
+  };
+  const arkeIcon = (key) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' + ARKE_ICON[key] + '"/></svg>';
+
   function renderArke(container, api) {
+    container._cancelArkeDrag?.();
     const t = api.t().apps.arke;
     const st = api.state.arke;
-    const activeTab = st.tabs.find((tb) => tb.id === st.activeTabId) || st.tabs[0];
-    const items = st.fs[activeTab.path] || [];
-    const selectedItem = items.find((item) => item.id === activeTab.selectedId) || null;
-    const places = ['desktop', 'thispc', 'windows', 'source', 'recycle'];
+    const fs = api.files || (st.previewFiles ||= window.RWFiles.create(st));
+    const strings = ARKE_COPY[container.closest('.rw-os-root')?.lang?.slice(0, 2)]
+      || ARKE_COPY[{ '桌面': 'zh', '바탕 화면': 'ko' }[t.places.desktop]] || ARKE_COPY.en;
+    const text = (key, replacements = {}) => (strings[key] || t.toolbar[key] || t[key] || key).replace(/\{(\w+)\}/g, (_, name) => replacements[name] ?? '');
+    const activeTab = st.tabs.find((tab) => tab.id === st.activeTabId) || st.tabs[0];
+    if (!fs.has(activeTab.path)) activeTab.path = 'home';
+    const { path } = activeTab;
+    const history = (activeTab.history ||= { pages: [path], index: 0 });
+    if (history.pages[history.index] !== path) {
+      history.pages = [path];
+      history.index = 0;
+    }
+    const favorites = ['desktop', 'downloads', 'documents', 'pictures', 'music', 'videos'];
+    let selected = new Set(activeTab.selectedIds || (activeTab.selectedId ? [activeTab.selectedId] : []));
+    let anchor = activeTab.anchorId || activeTab.selectedId;
+    let items = [];
+    let drag = null;
+    let suppressClick = false;
+    let suppressDoubleClickUntil = 0;
+    let menuReturn;
+    let menuAnchor;
+    const view = activeTab.view || (path === 'pictures' ? 'grid' : 'details');
+    const targetAttr = (target) => target && fs.accepts(target) ? ' data-file-dest="' + esc(target) + '"' : '';
+    const button = (action, icon, title, extras = '') => '<button type="button" class="rw-arke-command" data-action="' + action
+      + '" title="' + esc(title) + '" aria-label="' + esc(title) + '" ' + extras + '>' + arkeIcon(icon) + '</button>';
+    const navButton = (place, icon) => '<button type="button" class="rw-arke-nav-item' + (place === path ? ' is-current' : '')
+      + '" data-action="nav" data-path="' + place + '"' + targetAttr(place) + (place === path ? ' aria-current="location"' : '')
+      + '>' + arkeIcon(icon) + '<span>' + esc(fs.name(place)) + '</span></button>';
+    const crumbPaths = [path];
+    for (let place = fs.parent(path); place && crumbPaths.length < 3; place = fs.parent(place)) crumbPaths.unshift(place);
+    const photo = (item) => {
+      const [x,y] = item.frame;
+      return '<svg class="sv-photo" aria-hidden="true" viewBox="' + x + ' ' + y + ' 158 98"><image width="1920" height="1080" href="assets/pictures.webp"/></svg>';
+    };
+    const fileIcon = (item, big = false) => {
+      if (big && item.frame) return photo(item);
+      if (big && item.preview) return '<img class="rw-arke-thumbnail" src="' + esc(item.preview) + '" alt="" draggable="false">';
+      return '<span class="rw-arke-file-icon" data-kind="' + esc(item.icon) + '">' + arkeIcon(fs.pathOf(item) ? (item.icon === 'drive' ? 'thispc' : 'folder') : item.icon === 'image' ? 'pictures' : 'documents') + '</span>';
+    };
 
     container.innerHTML = `
-      <div class="rw-arke">
-        <div class="rw-arke-tabs" role="tablist">
-          ${st.tabs.map((tb) => `
-            <div class="rw-arke-tab ${tb.id === activeTab.id ? 'is-active' : ''}" data-tab-id="${esc(tb.id)}">
-              <button type="button" class="rw-arke-tab-btn" data-action="switch-tab" data-tab-id="${esc(tb.id)}">
-                ${esc(t.places[tb.path] || tb.path)}
-              </button>
-              ${st.tabs.length > 1 ? `<button type="button" class="rw-arke-tab-close" data-action="close-tab" data-tab-id="${esc(tb.id)}" aria-label="${esc(t.closeTab)}">×</button>` : ''}
-            </div>
-          `).join('')}
-          <button type="button" class="rw-arke-tab-add" data-action="new-tab" aria-label="${esc(t.newTab)}" title="${esc(t.newTab)}">+</button>
+      <div class="rw-arke-pro">
+        <div class="rw-arke-header">
+          ${button('back', 'back', text('back'), history.index <= 0 ? 'disabled' : '')}
+          ${button('forward', 'forward', text('forward'), history.index >= history.pages.length - 1 ? 'disabled' : '')}
+          ${button('refresh', 'refresh', text('refresh'))}
+          ${button('sidebar', 'tabs', text('sidebar'), 'aria-expanded="' + Boolean(st.showPlaces) + '"')}
+          <label class="rw-arke-search">
+            ${arkeIcon('search')}
+            <input class="rw-arke-query" type="search" autocomplete="off" spellcheck="false" aria-label="${esc(text('search', { place: fs.name(path) }))}" placeholder="${esc(text('search', { place: fs.name(path) }))}" value="${esc(activeTab.query || '')}">
+          </label>
         </div>
-
-        <div class="rw-arke-toolbar">
-          <button type="button" class="rw-btn-sm" data-action="go-up" ${activeTab.path === 'thispc' ? 'disabled' : ''}>↑ ${esc(t.toolbar.up)}</button>
-          <div class="rw-arke-crumb">${esc(t.places[activeTab.path] || activeTab.path)}</div>
-          <button type="button" class="rw-btn-sm" data-action="new-folder">+ ${esc(t.toolbar.newFolder)}</button>
-          <button type="button" class="rw-btn-sm is-accent" data-action="send-desktop" ${!selectedItem ? 'disabled' : ''}>↗ ${esc(t.toolbar.sendToDesktop)}</button>
-          <button type="button" class="rw-btn-sm rw-arke-insp-toggle ${st.inspectorOpen ? 'is-accent' : ''}" data-action="toggle-inspector" aria-pressed="${Boolean(st.inspectorOpen)}">ⓘ ${esc(t.toolbar.inspector)}</button>
-        </div>
-
-        <div class="rw-arke-body">
-          <aside class="rw-arke-side">
-            <div class="rw-arke-side-hd">${esc(t.sidebarTitle)}</div>
-            ${places.map((p) => `
-              <button type="button" class="rw-arke-place ${activeTab.path === p ? 'is-active' : ''}" data-action="nav" data-path="${p}">
-                <span class="rw-arke-dot"></span>${esc(t.places[p])}
-              </button>
-            `).join('')}
-          </aside>
-
-          <div class="rw-arke-list-wrap">
-            <table class="rw-table">
-              <colgroup>
-                <col class="rw-col-name">
-                <col class="rw-col-type">
-                <col class="rw-col-size">
-                <col class="rw-col-meta">
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>${esc(t.columns.name)}</th>
-                  <th>${esc(t.columns.type)}</th>
-                  <th>${esc(t.columns.size)}</th>
-                  <th>${esc(t.columns.modified)}</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${items.map((item) => `
-                  <tr class="${item.id === activeTab.selectedId ? 'is-selected' : ''}" data-action="select-item" data-item-id="${esc(item.id)}">
-                    <td data-col="name" title="${esc(item.name)}"><span class="rw-file-badge" data-kind="${esc(item.icon)}"></span><span class="rw-arke-cell-txt">${esc(item.name)}</span></td>
-                    <td data-col="type"><span class="rw-type-badge" data-type="${esc(item.typeKey)}">${esc(t.types[item.typeKey] || item.typeKey)}</span></td>
-                    <td data-col="size" class="rw-mono" title="${esc(item.size)}">${esc(item.size)}</td>
-                    <td data-col="meta" class="rw-muted" title="${esc(item.meta)}">${esc(item.meta)}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-
-          <aside class="rw-arke-inspector ${st.inspectorOpen ? 'is-open' : ''}">
-            <div class="rw-arke-insp-hd">
-              <div class="rw-arke-side-hd">${esc(t.inspectorTitle)}</div>
-              <button type="button" class="rw-btn-xs rw-arke-insp-close" data-action="toggle-inspector" aria-label="Close">×</button>
-            </div>
-            ${selectedItem ? `
-              <div class="rw-inspector-card">
-                <div class="rw-inspector-name">${esc(selectedItem.name)}</div>
-                <div class="rw-inspector-row"><span>${esc(t.columns.type)}</span><b>${esc(t.types[selectedItem.typeKey] || selectedItem.typeKey)}</b></div>
-                <div class="rw-inspector-row"><span>${esc(t.columns.size)}</span><b class="rw-mono">${esc(selectedItem.size)}</b></div>
-                <div class="rw-inspector-meta">${esc(selectedItem.meta)}</div>
-                <button type="button" class="rw-btn-sm is-accent rw-wfull" data-action="send-desktop">↗ ${esc(t.toolbar.sendToDesktop)}</button>
+        <div class="rw-arke-columns">
+          <aside class="rw-arke-nav ${st.showPlaces ? 'is-expanded' : ''}" aria-label="${esc(text('sidebar'))}">
+            <div class="rw-arke-places">
+              ${navButton('home','home')}
+              <div class="rw-arke-favorites">
+                <b>${arkeIcon('pin')}${esc(text('favorites'))}</b>
+                <div class="rw-arke-tiles">${favorites.map((place) => navButton(place, place)).join('')}</div>
               </div>
-            ` : `<p class="rw-muted rw-pad-sm">${esc(t.inspectorEmpty)}</p>`}
+              ${navButton('recycle','recycle')}
+              ${navButton('shelf','shelf')}
+              ${navButton('thispc','thispc')}
+            </div>
+            <div class="rw-arke-tab-stack">
+              <header><b>${arkeIcon('tabs')}${esc(text('tabs'))}</b><span>${st.tabs.length}</span>${button('new-tab','add',t.newTab)}</header>
+              <div class="rw-arke-tab-scroll">
+                ${st.tabs.map((tab) => `
+                  <div class="rw-arke-side-tab ${tab === activeTab ? 'is-current' : ''}">
+                    <button type="button" data-action="switch-tab" data-tab-id="${esc(tab.id)}"${tab === activeTab ? ' aria-current="page"' : ''}${targetAttr(tab.path)}>${arkeIcon('folder')}<span>${esc(fs.name(tab.path))}</span></button>
+                    ${st.tabs.length > 1 ? button('close-tab','close',t.closeTab,'data-tab-id="' + esc(tab.id) + '"') : ''}
+                  </div>`).join('')}
+              </div>
+            </div>
+            <button type="button" data-action="settings" class="rw-arke-nav-item rw-arke-settings">${arkeIcon('settings')}<span>${esc(text('settings'))}</span></button>
           </aside>
+          <section class="rw-arke-files">
+            <header class="rw-arke-addressbar">
+              ${button('go-up','up',t.toolbar.up,fs.parent(path) ? '' : 'disabled')}
+              <nav class="rw-arke-address" aria-label="${esc(fs.name(path))}">
+                ${crumbPaths.map((place, i) => `${i ? arkeIcon('chevron') : ''}${i === crumbPaths.length - 1
+                  ? '<strong aria-current="location">' + esc(fs.name(place)) + '</strong>'
+                  : '<button type="button" data-action="nav" data-path="' + esc(place) + '"' + targetAttr(place) + '>' + esc(fs.name(place)) + '</button>'}`).join('')}
+              </nav>
+              ${button('new-folder','folder',t.toolbar.newFolder,fs.writable(path) ? '' : 'disabled')}
+              ${button('more','more',text('options'),'aria-haspopup="true"')}
+              ${button('view',view === 'grid' ? 'details' : 'grid',view === 'grid' ? text('details') : text('grid'))}
+              ${button('inspector','info',t.toolbar.inspector,'aria-pressed="' + Boolean(st.inspectorOpen) + '"')}
+            </header>
+            <div class="rw-arke-items" tabindex="0" aria-label="${esc(fs.name(path))}"${targetAttr(path)}></div>
+            <footer class="rw-arke-status"><span class="rw-arke-count"></span><span class="rw-arke-selection"></span><span class="rw-arke-drag-note" role="status"></span></footer>
+            <aside class="rw-arke-properties" hidden></aside>
+          </section>
         </div>
-      </div>
-    `;
+        <div class="rw-arke-menu" role="group" hidden></div>
+        <div class="rw-arke-rename" hidden>
+          <form class="rw-arke-rename-dialog" role="dialog" aria-label="${esc(text('rename'))}">
+            <label class="rw-arke-rename-label" for="arke-rename-field">${esc(text('newName'))}</label>
+            <input id="arke-rename-field" maxlength="180" required autocomplete="off" spellcheck="false">
+            <div><button type="button" data-action="cancel-rename">${esc(text('cancel'))}</button><button type="submit">${esc(text('save'))}</button></div>
+          </form>
+        </div>
+      </div>`;
 
-    const arkeEl = container.querySelector('.rw-arke');
-    const inspEl = container.querySelector('.rw-arke-inspector');
-    const syncInspectorInert = () => {
-      if (!arkeEl || !inspEl) return;
-      const w = arkeEl.clientWidth;
-      inspEl.inert = Boolean(w > 0 && w < 860 && !st.inspectorOpen);
+    const root = container.querySelector('.rw-arke-pro');
+    const region = root.querySelector('.rw-arke-items');
+    const search = root.querySelector('.rw-arke-query');
+    const inspector = root.querySelector('.rw-arke-properties');
+    const count = root.querySelector('.rw-arke-count');
+    const status = root.querySelector('.rw-arke-selection');
+    const dragNote = root.querySelector('.rw-arke-drag-note');
+    const menu = root.querySelector('.rw-arke-menu');
+    const renamePanel = root.querySelector('.rw-arke-rename');
+    const renameField = renamePanel.querySelector('input');
+    let renameId;
+    let pointerCleanup = null;
+    const typeLabel = (item) => t.types[item.typeKey] || strings[item.typeKey] || item.typeKey;
+    const primary = () => fs.get(activeTab.selectedId);
+    const clipboard = () => st.clipboard?.ids?.some((id) => fs.get(id));
+    const tone = (item) => selected.has(item.id) ? ' is-selected' : '';
+    const rerender = () => {
+      pointerCleanup?.();
+      renderArke(container, api);
     };
-    syncInspectorInert();
-    if (container._arkeRo) {
-      try { container._arkeRo.disconnect(); } catch {}
-      container._arkeRo = null;
-    }
-    if ('ResizeObserver' in window && arkeEl) {
-      container._arkeRo = new ResizeObserver(syncInspectorInert);
-      container._arkeRo.observe(arkeEl);
-    }
+    const openPreview = (item) => {
+      if (!item) return;
+      const next = fs.pathOf(item);
+      if (fs.has(next)) { navigate(next); return; }
+      st.arkeSettingsOpen = false;
+      st.inspectorOpen = true;
+      updateSelection();
+    };
 
-    container.onclick = (e) => {
-      const btn = e.target.closest('[data-action]');
-      if (!btn) return;
-      const action = btn.dataset.action;
-
-      if (action === 'switch-tab') {
-        st.activeTabId = btn.dataset.tabId;
-        renderArke(container, api);
-      } else if (action === 'close-tab') {
-        if (st.tabs.length <= 1) return;
-        const idx = st.tabs.findIndex((x) => x.id === btn.dataset.tabId);
-        st.tabs.splice(idx, 1);
-        if (st.activeTabId === btn.dataset.tabId) {
-          st.activeTabId = st.tabs[Math.max(0, idx - 1)].id;
-        }
-        renderArke(container, api);
-      } else if (action === 'new-tab') {
-        const id = 'tab-' + st.nextTabSeq++;
-        st.tabs.push({ id, path: 'thispc', selectedId: st.fs.thispc[0]?.id || null });
-        st.activeTabId = id;
-        renderArke(container, api);
-      } else if (action === 'nav') {
-        activeTab.path = btn.dataset.path;
-        activeTab.selectedId = (st.fs[activeTab.path] && st.fs[activeTab.path][0]?.id) || null;
-        renderArke(container, api);
-      } else if (action === 'go-up') {
-        activeTab.path = 'thispc';
-        activeTab.selectedId = st.fs.thispc[0]?.id || null;
-        renderArke(container, api);
-      } else if (action === 'select-item') {
-        const item = items.find((x) => x.id === btn.dataset.itemId);
-        if (!item) return;
-        if (activeTab.selectedId === item.id && item.targetPath) {
-          activeTab.path = item.targetPath;
-          activeTab.selectedId = st.fs[item.targetPath]?.[0]?.id || null;
-        } else {
-          activeTab.selectedId = item.id;
-        }
-        renderArke(container, api);
-      } else if (action === 'new-folder') {
-        const folderId = 'custom_dir_' + st.nextFolderSeq;
-        const folderName = `${api.t().desktop.newFolderName} (${st.nextFolderSeq++})`;
-        const entry = {
-          id: folderId,
-          name: folderName,
-          typeKey: 'folder',
-          size: '0 KB',
-          meta: `${t.places[activeTab.path] || activeTab.path} · ${t.folderCreated}`,
-          icon: 'folder'
-        };
-        st.fs[activeTab.path].unshift(entry);
-        activeTab.selectedId = folderId;
-        api.toast(`${t.folderCreated}: ${folderName}`);
-        renderArke(container, api);
-      } else if (action === 'toggle-inspector') {
-        st.inspectorOpen = !st.inspectorOpen;
-        renderArke(container, api);
-      } else if (action === 'send-desktop') {
-        if (!selectedItem) return;
-        const added = api.pinDesktopItem({
-          id: 'pin_' + selectedItem.id,
-          label: selectedItem.name,
-          kind: selectedItem.icon || 'file',
-          openApp: selectedItem.id === 'taskmgr_bin' ? 'argus' : 'arke',
-          openPath: selectedItem.targetPath || activeTab.path
-        });
-        api.toast(added ? `${t.sentToast}: ${selectedItem.name}` : `${t.alreadyOnDesktop}: ${selectedItem.name}`);
+    function updateSelection() {
+      const visible = new Set(items.map((item) => item.id));
+      selected = new Set([...selected].filter((id) => visible.has(id)));
+      activeTab.selectedIds = [...selected];
+      if (!selected.has(activeTab.selectedId)) activeTab.selectedId = selected.values().next().value || null;
+      activeTab.anchorId = anchor;
+      region.querySelectorAll('[data-item-id]').forEach((row) => {
+        const on = selected.has(row.dataset.itemId);
+        row.classList.toggle('is-selected', on);
+        row.setAttribute('aria-selected', String(on));
+        row.tabIndex = on && row.dataset.itemId === activeTab.selectedId ? 0 : -1;
+      });
+      count.textContent = text('count', { count: items.length });
+      status.textContent = selected.size ? text('selected', { count: selected.size }) + (selected.size === 1 ? ' · ' + (primary()?.size || '') : '') : '';
+      root.querySelector('[data-action="inspector"]').setAttribute('aria-pressed', String(Boolean(st.inspectorOpen && !st.arkeSettingsOpen)));
+      const item = primary();
+      inspector.hidden = !st.inspectorOpen && !st.arkeSettingsOpen;
+      if (st.arkeSettingsOpen) {
+        inspector.innerHTML = '<div class="rw-arke-properties-head"><b>' + esc(text('settings')) + '</b>' + button('settings','close',text('close')) + '</div>'
+          + '<div class="rw-arke-settings-options"><button type="button" data-action="view-grid" aria-pressed="' + (view === 'grid') + '">'
+          + arkeIcon('grid') + esc(text('grid')) + '</button><button type="button" data-action="view-details" aria-pressed="'
+          + (view === 'details') + '">' + arkeIcon('details') + esc(text('details')) + '</button></div>';
+        return;
       }
-    };
+      inspector.innerHTML = [
+        '<div class="rw-arke-properties-head"><b>' + esc(t.toolbar.inspector) + '</b>' + button('inspector', 'close', text('close')) + '</div>',
+        item ? '<b class="rw-arke-properties-name">' + esc(fs.itemName(item)) + '</b>' : '<p>' + esc(t.inspectorEmpty) + '</p>',
+        item?.frame ? photo(item) : item?.preview ? '<img src="' + esc(item.preview) + '" alt="">' : '',
+        item ? '<dl><dt>' + esc(t.columns.type) + '</dt><dd>' + esc(typeLabel(item)) + '</dd><dt>' + esc(t.columns.size) + '</dt><dd>' + esc(item.size) + '</dd></dl>' : '',
+        item?.meta ? '<p>' + esc(item.meta) + '</p>' : ''
+      ].join('');
+    }
+
+    function renderItems() {
+      const query = (activeTab.query || '').trim().toLocaleLowerCase();
+      items = fs.list(path).filter((item) => !query || fs.itemName(item).toLocaleLowerCase().includes(query));
+      if (activeTab.sort) items.sort((a, b) => fs.itemName(a).localeCompare(fs.itemName(b), undefined, { numeric: true }) * activeTab.sort);
+      const attrs = (item) => ' data-action="select-item" data-item-id="' + esc(item.id) + '"'
+        + targetAttr(fs.pathOf(item)) + ' aria-selected="' + selected.has(item.id) + '" tabindex="-1"';
+      if (!items.length) {
+        const reason = query ? 'noResults' : path === 'network' ? 'noNetwork' : 'empty';
+        region.innerHTML = '<div class="rw-arke-empty">' + arkeIcon(path === 'network' ? 'network' : 'folder') + '<span>' + esc(text(reason)) + '</span></div>';
+      } else if (view === 'grid') {
+        region.innerHTML = '<div class="rw-arke-icon-grid" role="listbox" aria-multiselectable="true">' + items.map((item) =>
+          '<button type="button" role="option" class="rw-arke-card' + tone(item) + '"' + attrs(item) + '>'
+            + fileIcon(item, true) + '<span>' + esc(fs.itemName(item)) + '</span></button>').join('') + '</div>';
+      } else {
+        region.innerHTML = '<table class="rw-arke-detail" role="grid" aria-multiselectable="true"><thead><tr>'
+          + '<th scope="col"><button type="button" data-action="sort">' + esc(t.columns.name)
+          + (activeTab.sort ? (activeTab.sort === 1 ? ' ↑' : ' ↓') : '') + '</button></th><th scope="col">'
+          + esc(t.columns.type) + '</th><th scope="col">' + esc(t.columns.size) + '</th></tr></thead><tbody>'
+          + items.map((item) => '<tr class="rw-arke-row' + tone(item) + '"' + attrs(item) + '><td>' + fileIcon(item)
+            + '<span title="' + esc(fs.itemName(item)) + '">' + esc(fs.itemName(item)) + '</span></td><td>'
+            + esc(typeLabel(item)) + '</td><td>' + esc(item.size) + '</td></tr>').join('') + '</tbody></table>';
+      }
+      updateSelection();
+    }
+
+    function navigate(next, record = true) {
+      if (!fs.has(next)) return;
+      if (record && next !== path) {
+        history.pages.splice(history.index + 1, Infinity, next);
+        history.index = history.pages.length - 1;
+      }
+      activeTab.path = next;
+      activeTab.query = '';
+      activeTab.selectedId = activeTab.anchorId = null;
+      activeTab.selectedIds = [];
+      st.showPlaces = false;
+      rerender();
+      container.querySelector('.rw-arke-items').focus({ preventScroll: true });
+    }
+
+    function showSelection(id, modifier = {}) {
+      if (modifier.shiftKey && anchor) {
+        const first = items.findIndex((item) => item.id === anchor);
+        const last = items.findIndex((item) => item.id === id);
+        const from = first < 0 ? last : first;
+        const range = items.slice(Math.min(from, last), Math.max(from, last) + 1).map((item) => item.id);
+        selected = new Set(modifier.ctrlKey || modifier.metaKey ? [...selected, ...range] : range);
+      } else if (modifier.ctrlKey || modifier.metaKey) {
+        if (selected.has(id)) selected.delete(id);
+        else selected.add(id);
+        anchor = id;
+      } else {
+        selected = new Set([id]);
+        anchor = id;
+      }
+      activeTab.selectedId = id;
+      updateSelection();
+    }
+
+    function dismissMenu(returnFocus = false) {
+      menu.hidden = true;
+      if (returnFocus) (menuReturn?.isConnected ? menuReturn : region).focus({ preventScroll: true });
+    }
+    function showMenu(clientX, clientY, item, returnTo) {
+      if (item && !selected.has(item.id)) showSelection(item.id);
+      menuReturn = returnTo;
+      menuAnchor = item;
+      const actions = [];
+      if (item) {
+        actions.push(['open', text('open')]);
+        if (path === 'recycle') actions.push(['restore', text('restore')]);
+        else if (!item.fixed && fs.writable(path)) {
+          actions.push(['cut', text('cut'), 'Ctrl+X'], ['copy', text('copy'), 'Ctrl+C']);
+          if (path !== 'desktop') actions.push(['send-desktop', text('copyDesktop')]);
+          if (selected.size === 1) actions.push(['rename', text('rename'), 'F2']);
+          actions.push(['remove', text('remove'), 'Del']);
+        }
+      } else {
+        if (fs.writable(path)) {
+          actions.push(['new-folder', t.toolbar.newFolder]);
+          if (clipboard()) actions.push(['paste', text('paste'), 'Ctrl+V']);
+        }
+        actions.push(['refresh', text('refresh')], ['view', view === 'grid' ? text('details') : text('grid')]);
+      }
+      menu.innerHTML = actions.map(([id, label, shortcut]) => '<button type="button" data-action="' + id + '"><span>'
+        + esc(label) + '</span>' + (shortcut ? '<kbd>' + shortcut + '</kbd>' : '') + '</button>').join('');
+      menu.hidden = false;
+      const rect = root.getBoundingClientRect();
+      const x = (clientX - rect.left) * root.clientWidth / (rect.width || 1);
+      const y = (clientY - rect.top) * root.clientHeight / (rect.height || 1);
+      menu.style.left = Math.max(4, Math.min(x, root.clientWidth - menu.offsetWidth - 4)) + 'px';
+      menu.style.top = Math.max(4, Math.min(y, root.clientHeight - menu.offsetHeight - 4)) + 'px';
+      menu.querySelector('button')?.focus({ preventScroll: true });
+    }
+    function startRename() {
+      const item = selected.size === 1 ? primary() : null;
+      if (!item || item.fixed || !fs.writable(path)) return;
+      renameId = item.id;
+      renameField.value = fs.itemName(item);
+      renamePanel.hidden = false;
+      renameField.focus();
+      const dot = renameField.value.lastIndexOf('.');
+      renameField.setSelectionRange(0, !item.path && dot > 0 ? dot : renameField.value.length);
+    }
+    function closeRename() {
+      renamePanel.hidden = true;
+      region.focus({ preventScroll: true });
+    }
+    function handleAction(action, control) {
+      switch (action) {
+        case 'back':
+        case 'forward': {
+          const next = history.index + (action === 'back' ? -1 : 1);
+          if (!history.pages[next]) return;
+          history.index = next;
+          navigate(history.pages[next], false);
+          return;
+        }
+        case 'refresh': renderItems(); return;
+        case 'nav': navigate(control.dataset.path); return;
+        case 'go-up': navigate(fs.parent(path)); return;
+        case 'sidebar': st.showPlaces = !st.showPlaces; rerender(); return;
+        case 'settings':
+          st.arkeSettingsOpen = !st.arkeSettingsOpen;
+          st.showPlaces = false;
+          root.querySelector('.rw-arke-nav').classList.remove('is-expanded');
+          root.querySelector('[data-action="sidebar"]').setAttribute('aria-expanded', 'false');
+          updateSelection();
+          return;
+        case 'inspector':
+          st.inspectorOpen = st.arkeSettingsOpen || !st.inspectorOpen;
+          st.arkeSettingsOpen = false;
+          updateSelection();
+          return;
+        case 'view-grid': activeTab.view = 'grid'; rerender(); return;
+        case 'view-details': activeTab.view = 'details'; rerender(); return;
+        case 'view': activeTab.view = view === 'grid' ? 'details' : 'grid'; rerender(); return;
+        case 'sort': activeTab.sort = activeTab.sort === 1 ? -1 : 1; renderItems(); return;
+        case 'switch-tab': st.activeTabId = control.dataset.tabId; rerender(); return;
+        case 'close-tab': {
+          if (st.tabs.length < 2) return;
+          const idx = st.tabs.findIndex((tab) => tab.id === control.dataset.tabId);
+          if (idx < 0) return;
+          const [closed] = st.tabs.splice(idx, 1);
+          if (st.activeTabId === closed.id) st.activeTabId = st.tabs[Math.max(0, idx - 1)].id;
+          rerender();
+          return;
+        }
+        case 'new-tab': {
+          const id = 'tab-' + st.nextTabSeq++;
+          st.tabs.push({ id, path: 'home', selectedId: null });
+          st.activeTabId = id;
+          rerender();
+          return;
+        }
+        case 'new-folder': {
+          const folder = fs.mkdir(path);
+          if (folder) {
+            activeTab.query = '';
+            activeTab.selectedId = activeTab.anchorId = folder.id;
+            activeTab.selectedIds = [folder.id];
+            rerender();
+          }
+          return;
+        }
+        case 'open': openPreview(menuAnchor || primary()); return;
+        case 'rename': startRename(); return;
+        case 'cancel-rename': closeRename(); return;
+        case 'remove': fs.remove([...selected]); return;
+        case 'restore': fs.restore([...selected]); return;
+        case 'send-desktop': fs.move([...selected], 'desktop', true); return;
+        case 'cut':
+        case 'copy':
+          if (selected.size && path !== 'recycle' && [...selected].some((id) => !fs.get(id)?.fixed)) {
+            st.clipboard = { ids: [...selected], move: action === 'cut' };
+            api.toast(text(action === 'cut' ? 'clipboardMove' : 'clipboardCopy'));
+          }
+          return;
+        case 'paste':
+          if (clipboard() && fs.writable(path) && fs.move(st.clipboard.ids, path, !st.clipboard.move) && st.clipboard.move) st.clipboard = null;
+          return;
+      }
+    }
+
+    root.addEventListener('click', (event) => {
+      if (suppressClick) { event.preventDefault(); return; }
+      const control = event.target.closest('[data-action]');
+      if (control?.dataset.action === 'more') {
+        if (!menu.hidden) { dismissMenu(true); return; }
+        const rect = control.getBoundingClientRect();
+        showMenu(rect.left, rect.bottom + 3, null, control);
+        return;
+      }
+      dismissMenu();
+      if (!control) {
+        if (region.contains(event.target) && !event.ctrlKey && !event.shiftKey && !event.metaKey) {
+          selected.clear();
+          updateSelection();
+        }
+        return;
+      }
+      if (control.dataset.itemId) {
+        showSelection(control.dataset.itemId, event);
+        control.focus({ preventScroll: true });
+        if (event.pointerType === 'touch') openPreview(fs.get(control.dataset.itemId));
+      } else handleAction(control.dataset.action, control);
+    });
+    root.addEventListener('dblclick', (event) => {
+      const item = event.target.closest('[data-item-id]');
+      if (item && performance.now() >= suppressDoubleClickUntil && !event.ctrlKey && !event.shiftKey && !event.metaKey) openPreview(fs.get(item.dataset.itemId));
+    });
+    root.addEventListener('contextmenu', (event) => {
+      if (!region.contains(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const row = event.target.closest('[data-item-id]');
+      const rect = (row || region).getBoundingClientRect();
+      showMenu(event.clientX || rect.left + 12, event.clientY || rect.top + 12, row && fs.get(row.dataset.itemId), row || region);
+    });
+    renamePanel.querySelector('form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (fs.rename(renameId, renameField.value)) closeRename();
+      else renameField.focus();
+    });
+    root.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      const key = event.key.toLowerCase();
+      if (key === 'escape' && (!menu.hidden || !renamePanel.hidden)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!renamePanel.hidden) closeRename();
+        else dismissMenu(true);
+        return;
+      }
+      if ((key === 'arrowdown' || key === 'arrowup') && menu.contains(event.target)) {
+        event.preventDefault();
+        const controls = [...menu.querySelectorAll('button')];
+        const next = controls.indexOf(event.target) + (key === 'arrowdown' ? 1 : -1);
+        controls[(next + controls.length) % controls.length]?.focus();
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && key === 'f') {
+        event.preventDefault();
+        event.stopPropagation();
+        search.focus();
+        search.select();
+        return;
+      }
+      if (event.target.closest('input,textarea') || !region.contains(event.target)) return;
+      if (event.ctrlKey || event.metaKey) {
+        const action = { x: 'cut', c: 'copy', v: 'paste' }[key];
+        if (action) {
+          event.preventDefault();
+          event.stopPropagation();
+          handleAction(action);
+        } else if (key === 'a') {
+          event.preventDefault();
+          selected = new Set(items.map((item) => item.id));
+          updateSelection();
+        }
+        return;
+      }
+      if (key === 'f2' || key === 'delete' || key === 'enter') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (key === 'f2') startRename();
+        else if (key === 'delete') { if (selected.size && path !== 'recycle') fs.remove([...selected]); }
+        else openPreview(fs.get(event.target.dataset.itemId) || primary());
+        return;
+      }
+      if (key === 'arrowdown' || key === 'arrowup') {
+        event.preventDefault();
+        const pos = items.findIndex((item) => item.id === event.target.dataset.itemId);
+        const next = Math.min(items.length - 1, Math.max(0, pos + (key === 'arrowdown' ? 1 : -1)));
+        const row = [...region.querySelectorAll('[data-item-id]')][next];
+        if (row) {
+          showSelection(row.dataset.itemId, event);
+          row.focus();
+        }
+      }
+    });
+    search.addEventListener('input', () => {
+      activeTab.query = search.value;
+      renderItems();
+    });
+    menu.addEventListener('focusout', (event) => {
+      if (!menu.contains(event.relatedTarget)) dismissMenu();
+    });
+    root.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || event.pointerType !== 'mouse' || pointerCleanup) return;
+      const row = event.target.closest('[data-item-id]');
+      const item = row && fs.get(row.dataset.itemId);
+      if (!item || item.fixed || (!fs.writable(path) && path !== 'recycle')) return;
+      const at = { x: event.clientX, y: event.clientY };
+      const id = event.pointerId;
+      row.setPointerCapture(id);
+      let target;
+      let destination;
+      let ghost;
+      const clearTarget = () => { target?.classList.remove('rw-arke-drop-target'); target = null; };
+      const copyDrop = (pointer) => pointer.ctrlKey || pointer.metaKey || (destination === 'desktop' && path !== 'desktop' && !pointer.shiftKey);
+      const movePointer = (pointer) => {
+        if (pointer.pointerId !== id) return;
+        if (!drag && Math.hypot(pointer.clientX - at.x, pointer.clientY - at.y) < 5) return;
+        if (!drag) {
+          // During a drag, modifiers choose the drop action. Only a click extends the selection.
+          if (!selected.has(item.id)) showSelection(item.id);
+          drag = [...selected].filter((fileId) => !fs.get(fileId)?.fixed);
+          row.classList.add('rw-arke-dragging');
+        }
+        pointer.preventDefault();
+        const under = document.elementFromPoint(pointer.clientX, pointer.clientY);
+        const stage = root.closest('.rw-desktop-stage');
+        if (stage && typeof stage.getBoundingClientRect === 'function') {
+          const frame = stage.getBoundingClientRect();
+          if (!ghost) {
+            ghost = document.createElement('span');
+            ghost.className = 'ark-floating';
+            ghost.setAttribute('aria-hidden', 'true');
+            ghost.textContent = drag.length === 1 ? fs.itemName(item) : text('selected', {count:drag.length});
+            stage.appendChild(ghost);
+          }
+          ghost.style.left = Math.max(2,Math.min(frame.width-ghost.offsetWidth-5,pointer.clientX-frame.left+17))+'px';
+          ghost.style.top = Math.max(2,Math.min(frame.height-ghost.offsetHeight-4,pointer.clientY-frame.top+16))+'px';
+        }
+        const area = under?.closest('.rw-win, .rw-desk-icon, .rw-desktop-stage');
+        const candidate = under?.closest('[data-file-dest]');
+        const emptyDesktop = under === area || under?.classList.contains('rw-desktop-icons');
+        const validArea = area && (!area.classList.contains('rw-desktop-stage') || emptyDesktop);
+        const dest = candidate && validArea && area.contains(candidate) && root.closest('.rw-os-root')?.contains(candidate)
+          ? candidate : null;
+        const blocked = under?.closest('.rw-ws-preview,.rw-ws-overview,.rw-start-popover,.rw-context-menu,.rw-taskbar');
+        const next = dest?.dataset.fileDest;
+        const sourceFolder = dest?.closest('[data-item-id]')?.dataset.itemId;
+        const usable = dest && !blocked && fs.accepts(next) && !drag.includes(sourceFolder)
+          && (next !== path || pointer.ctrlKey || pointer.metaKey);
+        if (target !== dest || !usable) clearTarget();
+        if (usable) {
+          target = dest;
+          destination = next;
+          target.classList.add('rw-arke-drop-target');
+          dragNote.textContent = next === 'recycle' ? text('dropRecycle') : text(copyDrop(pointer) ? 'dropCopy' : 'dropMove', { place: fs.name(next) });
+        } else {
+          destination = null;
+          dragNote.textContent = text('selected', { count: drag.length });
+        }
+      };
+      function finish(pointer, drop = false) {
+        if (pointer && pointer.pointerId !== id) return;
+        const dest = drop && destination;
+        const payload = drag;
+        const shouldCopy = Boolean(dest && copyDrop(pointer));
+        pointerCleanup = null;
+        if (container._cancelArkeDrag === cancel) container._cancelArkeDrag = null;
+        drag = null;
+        clearTarget();
+        dragNote.textContent = '';
+        ghost?.remove();
+        row.classList.remove('rw-arke-dragging');
+        row.removeEventListener('pointermove', movePointer);
+        row.removeEventListener('pointerup', release);
+        row.removeEventListener('pointercancel', cancel);
+        row.removeEventListener('lostpointercapture', cancel);
+        window.removeEventListener('blur', cancel);
+        if (row.hasPointerCapture(id)) row.releasePointerCapture(id);
+        if (payload) {
+          suppressClick = true;
+          suppressDoubleClickUntil = performance.now() + 350;
+          setTimeout(() => { suppressClick = false; }, 0);
+          if (dest === 'desktop' && api.atDesktopPoint && pointer) {
+            api.atDesktopPoint(pointer, () => fs.move(payload, dest, shouldCopy));
+          } else if (dest) fs.move(payload, dest, shouldCopy);
+        }
+      }
+      const release = (pointer) => { if (drag) movePointer(pointer); finish(pointer, true); };
+      const cancel = () => finish(null);
+      pointerCleanup = cancel;
+      container._cancelArkeDrag = cancel;
+      row.addEventListener('pointermove', movePointer);
+      row.addEventListener('pointerup', release);
+      row.addEventListener('pointercancel', cancel);
+      row.addEventListener('lostpointercapture', cancel);
+      window.addEventListener('blur', cancel);
+    });
+
+    renderItems();
+    container.dispatchEvent(new CustomEvent('rw-arke-location', {
+      bubbles: true,
+      detail: { path, name: fs.name(path) }
+    }));
   }
 
   /* -------------------------------------------------------------

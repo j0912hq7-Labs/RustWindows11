@@ -1,14 +1,14 @@
 <p align="right"><b>中文</b> &nbsp;·&nbsp; <a href="README.en.md">English</a> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a></p>
 
-<a href="https://j0912hq7-labs.github.io/RustWindows11/#desktop-os"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/alloy.png"><img width="100%" src="docs/readme/alloy.webp" alt="RustWindows11 · Windows 11 IoT Enterprise · 29716.1001 · Arke + Argus"></picture></a>
+<a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/alloy.png"><img width="100%" src="docs/readme/alloy.webp" alt="RustWindows11 · Windows 11 IoT Enterprise · 29716.1001 · Arke + Argus"></picture></a>
 
 <h1 align="center">用 Rust 重写 Windows 桌面</h1>
 
-<p align="center">RustWindows11 把 Windows Server 预览版转换为 Windows 客户端。Arke 接管桌面、任务栏、开始菜单和文件管理器，Argus 接管任务管理器。内核、驱动、Win32 和系统设置均沿用 Windows。</p>
+<p align="center">RustWindows11 从 Windows Server 预览版转制而来。Arke 重写桌面、任务栏、开始菜单和文件管理器，Argus 重写任务管理器。内核、驱动、Win32 和系统设置沿用 Windows。</p>
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/#desktop-os"><b>体验网页桌面</b></a> &nbsp;·&nbsp; <a href="#install"><b>下载 SV09 ISO</b></a> &nbsp;·&nbsp; <a href="#build"><b>获取源码</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><b>打开 SV09 网页桌面 ↗</b></a> &nbsp;·&nbsp; <a href="#install"><b>下载 SV09 ISO</b></a> &nbsp;·&nbsp; <a href="#build"><b>获取源码</b></a></p>
 
-<p align="center"><a href="#web">操作导览</a> &nbsp;·&nbsp; <a href="#architecture">系统分层</a> &nbsp;·&nbsp; <a href="#footage">实拍</a> &nbsp;·&nbsp; <a href="CHANGES.md">更新记录</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/">项目官网</a></p>
+<p align="center"><a href="#web">桌面操作</a> &nbsp;·&nbsp; <a href="#architecture">系统分层</a> &nbsp;·&nbsp; <a href="#footage">实拍</a> &nbsp;·&nbsp; <a href="CHANGES.md">更新记录</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/">项目官网</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/">作者项目</a></p>
 <p align="center"><a href="#safe">联网前四步</a> &nbsp;·&nbsp; <a href="#getlogs">诊断</a> &nbsp;·&nbsp; <a href="#report">反馈与联络</a> &nbsp;·&nbsp; <a href="#license">版权与许可</a></p>
 
 <a id="testing"></a>
@@ -17,16 +17,30 @@
 
 <a id="web"></a>
 
-## 在浏览器里试用
+## 在浏览器里操作 SV09 桌面
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/#desktop-os"><img width="846" src="docs/readme/anterior-webos-zh.svg" alt="网页桌面操作图。按斜杠搜索，拖动窗口到两侧分屏，在任务管理器里结束桌面进程以模拟自愈。"></a></p>
+开始菜单的双栏布局、Arke 的收藏区与纵向标签、Argus 的进程与性能视图，都参照 SV09 源码和虚拟机实录重做。
 
-1. **搜索。** 进入[网页桌面](https://j0912hq7-labs.github.io/RustWindows11/#desktop-os)后，按 <kbd>/</kbd> 查找应用或命令。
-2. **分屏。** 打开两个应用，把标题栏拖到左右边缘，或从窗口布局菜单选并排布局。并排操作需要足够宽的窗口。
-3. **模拟自愈。** 在网页任务管理器里结束 `explorer.exe`，观察桌面恢复，已开的应用窗口仍在。
-4. **虚拟桌面。** 按 <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> 新建或切换桌面。用窗口标题栏上的菜单把窗口移过去。关闭桌面时，窗口会并回其他桌面。悬停任务栏图标，可预览、最小化或关闭窗口。
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><img width="846" src="docs/readme/sv09-desk.webp" alt="SV09 网页桌面预览，展示 Arke 文件管理器和液态金属壁纸。"></a><br><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><sub>SV09 网页桌面截图 · 点击进入体验</sub></a></p>
 
-在[官网首屏](https://j0912hq7-labs.github.io/RustWindows11/)，指针靠近时金属会被吸引并拉出细丝。拖动可将它拉开分裂，松手后重新融合。可切换黑曜、钛银、钯金和深空铱四种材质。
+<p align="center"><img width="846" src="docs/readme/anterior-webos-zh.svg" alt="桌面右键 · 排列图标、建文件夹. 框选与多选 · 拖过图标或按 Ctrl 加选. 拖放文件 · 拖到桌面或文件夹. 液态壁纸 · 拖窗拉丝，松手回流"></p>
+
+1. **右键桌面。** 右键单击空白处，试试刷新、排列图标或新建文件夹。
+2. **框选和多选。** 从桌面空白处拖出选框。按住 <kbd>Ctrl</kbd> 点选或取消单项。在 Arke 里按住 <kbd>Shift</kbd> 点选连续范围。
+3. **移动文件。** 打开 Arke，把选中的演示文件拖到桌面、文件夹或回收站。
+4. **拖动窗口。** 按住标题栏移动窗口。金属会吸附在窗口边缘并拉出细丝，松手后回流到壁纸中。
+
+演示文件和操作只在当前网页会话的内存中保留。拖入电脑上的文件时，页面只记录文件名和大小，不读取内容，也不会上传。这里的交互独立于 SV09 镜像。
+
+<details>
+<summary>窗口布局、虚拟桌面和桌面自愈</summary>
+
+- 把窗口拖到屏幕边缘，或从窗口布局菜单选并排布局。并排操作需要足够宽的屏幕。
+- 按 <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> 开启虚拟桌面。用窗口标题栏上的菜单移动窗口。悬停在任务栏图标上可以预览窗口。
+- 用 Argus 结束模拟的 `explorer.exe`，观察桌面恢复，已开的应用窗口仍在。
+- [项目官网](https://j0912hq7-labs.github.io/RustWindows11/)的首屏金属也可以用鼠标吸附、拉开和融合。按 <kbd>/</kbd> 可在官网搜索应用或命令。
+
+</details>
 
 <a id="architecture"></a>
 
@@ -57,7 +71,7 @@ SV09 把 Rust 程序接到 Windows 的外壳与任务管理器入口。
 
 [桌面主录屏](docs/readme/hero.webp) · [桌面静帧](docs/readme/hero-still.webp)
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/#gallery"><b>看完整实拍演示</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/#desktop-os"><b>在网页端直接体验交互系统</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/#gallery"><b>看完整实拍演示</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><b>在网页端直接体验交互系统</b></a></p>
 
 <a id="changes"></a>
 

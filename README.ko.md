@@ -1,14 +1,14 @@
 <p align="right"><a href="README.md">中文</a> &nbsp;·&nbsp; <a href="README.en.md">English</a> &nbsp;·&nbsp; <b>한국어</b></p>
 
-<a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#desktop-os"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/alloy.png"><img width="100%" src="docs/readme/alloy.webp" alt="RustWindows11 · Windows 11 IoT Enterprise · 29716.1001 · Arke + Argus"></picture></a>
+<a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/alloy.png"><img width="100%" src="docs/readme/alloy.webp" alt="RustWindows11 · Windows 11 IoT Enterprise · 29716.1001 · Arke + Argus"></picture></a>
 
 <h1 align="center">Rust로 다시 쓴 Windows 데스크톱</h1>
 
-<p align="center">RustWindows11은 Windows Server 미리 보기 빌드를 Windows 클라이언트로 바꾼 프로젝트입니다. Arke는 바탕 화면, 작업 표시줄, 시작 메뉴와 파일 관리자를 맡고, Argus는 작업 관리자를 맡습니다. 커널, 드라이버, Win32, 시스템 설정은 기존 Windows 구성 요소를 사용합니다.</p>
+<p align="center">RustWindows11은 Windows Server 미리 보기 빌드를 Windows 클라이언트로 바꾼 프로젝트입니다. Arke는 바탕 화면, 작업 표시줄, 시작 메뉴와 파일 관리자를 맡고, Argus는 작업 관리자를 맡습니다. 커널, 드라이버, Win32, 시스템 설정은 Windows 구성 요소를 사용합니다.</p>
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#desktop-os"><b>웹 데스크톱 체험</b></a> &nbsp;·&nbsp; <a href="#install"><b>SV09 ISO 다운로드</b></a> &nbsp;·&nbsp; <a href="#build"><b>소스 받기</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><b>SV09 웹 데스크톱 열기 ↗</b></a> &nbsp;·&nbsp; <a href="#install"><b>SV09 ISO 다운로드</b></a> &nbsp;·&nbsp; <a href="#build"><b>소스 받기</b></a></p>
 
-<p align="center"><a href="#web">웹 데스크톱 사용법</a> &nbsp;·&nbsp; <a href="#architecture">시스템 구성</a> &nbsp;·&nbsp; <a href="#footage">실제 화면</a> &nbsp;·&nbsp; <a href="CHANGES.ko.md">변경 내용</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html">프로젝트 홈페이지</a></p>
+<p align="center"><a href="#web">데스크톱 조작법</a> &nbsp;·&nbsp; <a href="#architecture">시스템 구성</a> &nbsp;·&nbsp; <a href="#footage">실제 화면</a> &nbsp;·&nbsp; <a href="CHANGES.ko.md">변경 내용</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html">프로젝트 홈페이지</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/ko.html">제작자의 다른 프로젝트</a></p>
 <p align="center"><a href="#safe">인터넷 연결 전 설정</a> &nbsp;·&nbsp; <a href="#getlogs">진단</a> &nbsp;·&nbsp; <a href="#report">제보 및 연락</a> &nbsp;·&nbsp; <a href="#license">저작권과 라이선스</a></p>
 
 <a id="testing"></a>
@@ -17,16 +17,30 @@
 
 <a id="web"></a>
 
-## 브라우저에서 체험하기
+## 브라우저에서 SV09 데스크톱 조작하기
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#desktop-os"><img width="846" src="docs/readme/anterior-webos-ko.svg" alt="웹 데스크톱 조작법. 슬래시로 검색하고, 창을 양쪽 가장자리로 끌어 정렬하고, 작업 관리자에서 셸을 종료해 복구를 체험할 수 있습니다."></a></p>
+SV09 소스 코드와 가상 머신 녹화를 바탕으로 시작 메뉴의 두 열, Arke의 즐겨찾기와 세로 탭, Argus의 프로세스 및 성능 화면을 웹에서 구현했습니다.
 
-1. **검색.** [웹 데스크톱](https://j0912hq7-labs.github.io/RustWindows11/ko.html#desktop-os)을 열고 <kbd>/</kbd> 키를 눌러 앱이나 명령을 검색하세요.
-2. **화면 분할.** 앱 두 개를 열고 각 제목 표시줄을 양쪽 가장자리로 끌어 놓거나 창 레이아웃 메뉴에서 나란히 배치를 선택하세요. 창을 나란히 놓으려면 화면 너비가 충분해야 합니다.
-3. **셸 복구 체험.** 웹 작업 관리자에서 `explorer.exe`를 종료한 뒤 열린 앱 창을 유지한 채 바탕 화면이 복구되는 모습을 확인하세요.
-4. **가상 데스크톱.** <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd>를 눌러 데스크톱을 만들거나 전환하세요. 제목 표시줄 메뉴에서 창을 옮길 수 있습니다. 데스크톱을 닫으면 열린 창은 다른 데스크톱으로 이동합니다. 작업 표시줄 아이콘에 마우스를 올리면 창을 미리 보거나 최소화하거나 닫을 수 있습니다.
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><img width="846" src="docs/readme/sv09-desk.webp" alt="Arke 파일 관리자와 액체 금속 배경이 보이는 SV09 웹 데스크톱 미리 보기."></a><br><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><sub>SV09 웹 데스크톱 화면 · 클릭하여 열기</sub></a></p>
 
-[홈페이지 첫 화면](https://j0912hq7-labs.github.io/RustWindows11/ko.html)에서 포인터를 가까이 가져가면 금속이 포인터 쪽으로 끌려오며 가는 실처럼 늘어납니다. 드래그하면 갈라지고 놓으면 다시 합쳐집니다. 흑요석, 티타늄, 팔라듐, 이리듐 중에서 골라 보세요.
+<p align="center"><img width="846" src="docs/readme/anterior-webos-ko.svg" alt="오른쪽 클릭 · 바탕 화면 메뉴 열기. 여러 항목 선택 · 드래그로 아이콘 선택. 파일 이동 · 폴더에 끌어 놓기. 액체 금속 배경 · 창을 끌면 금속이 늘어남"></p>
+
+1. **바탕 화면 메뉴.** 빈 공간을 마우스 오른쪽 버튼으로 클릭해 새로 고침하거나, 아이콘을 정렬하거나, 폴더를 만드세요.
+2. **여러 항목 선택.** 빈 공간에서 드래그해 선택 영역을 만드세요. <kbd>Ctrl</kbd>을 누른 채 클릭하면 항목을 추가하거나 제외할 수 있습니다. Arke에서는 <kbd>Shift</kbd>를 누른 채 클릭해 연속된 항목을 선택할 수 있습니다.
+3. **파일 이동.** Arke에서 선택한 예제 파일을 바탕 화면, 폴더 또는 휴지통으로 끌어 놓으세요.
+4. **창 드래그.** 제목 표시줄을 잡아 창을 옮기면 금속이 창 가장자리에 달라붙어 실처럼 늘어납니다. 놓으면 배경으로 흘러 돌아갑니다.
+
+예제 파일과 변경 사항은 현재 페이지가 열려 있는 동안 메모리에 저장됩니다. 컴퓨터에서 파일을 끌어 놓으면 파일 이름과 크기만 기록합니다. 파일 내용은 읽거나 업로드하지 않습니다. 이 웹 체험은 SV09 이미지와 별도로 동작합니다.
+
+<details>
+<summary>창 배치, 가상 데스크톱, 셸 복구</summary>
+
+- 창을 화면 양쪽 가장자리로 끌거나 창 레이아웃 메뉴에서 나란히 배치를 선택하세요. 화면 너비가 충분해야 합니다.
+- <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd>로 가상 데스크톱을 여세요. 제목 표시줄 메뉴에서 창을 옮길 수 있습니다. 작업 표시줄 아이콘에 포인터를 올리면 창을 미리 볼 수 있습니다.
+- Argus에서 가상 `explorer.exe`를 종료하면 다른 창을 유지한 채 바탕 화면이 복구됩니다.
+- [프로젝트 홈페이지](https://j0912hq7-labs.github.io/RustWindows11/ko.html) 첫 화면에서도 금속을 끌어서 나누고 다시 합쳐 볼 수 있습니다. <kbd>/</kbd> 키로 앱이나 명령을 찾으세요.
+
+</details>
 
 <a id="architecture"></a>
 
@@ -57,7 +71,7 @@ SV09에서 시작 메뉴, 창 전환, 파일 관리자, 작업 관리자, 셸 �
 
 [데스크톱 종합 영상](docs/readme/hero.webp) · [데스크톱 정지 화면](docs/readme/hero-still.webp)
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#gallery"><b>전체 데모 보기</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#desktop-os"><b>웹 데스크톱 바로 체험</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#gallery"><b>전체 데모 보기</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><b>웹 데스크톱 바로 체험</b></a></p>
 
 <a id="changes"></a>
 
