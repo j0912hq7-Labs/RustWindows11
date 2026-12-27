@@ -3441,7 +3441,20 @@
       panel.classList.add('rw-sv-start-popup');
       // The popup lives beside Start in the desktop stage.
       panel.addEventListener('pointerdown', (pointer) => pointer.stopPropagation());
-      if (kind === 'start:power') {
+      if (kind !== 'start:power') {
+        // Arke opens program commands at the pointer. The bottom row flips up
+        // when there is less space below the cursor than the menu needs.
+        const box = button.getBoundingClientRect();
+        const pointer = event.type === 'contextmenu' && (event.clientX || event.clientY);
+        const origin = stagePoint(pointer ? event : {
+          clientX:box.left + Math.min(102,box.width * .5), clientY:box.top + box.height * .5
+        });
+        const width=panel.offsetWidth, height=panel.offsetHeight;
+        const x=origin.x+width<=origin.w ? origin.x : origin.x-width;
+        const y=origin.y+height<=origin.h ? origin.y : origin.y-height;
+        panel.style.left=clamp(Math.round(x), 3, Math.max(3,origin.w-width-3))+'px';
+        panel.style.top=clamp(Math.round(y), 3, Math.max(3,origin.h-height-3))+'px';
+      } else {
         panel.classList.add('rw-sv-start-power-popup');
         positionBarPopup(panel, button, event);
         const bounds = button.getBoundingClientRect();

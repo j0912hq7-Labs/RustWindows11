@@ -7,12 +7,12 @@
 .rw-os-root .rw-start-popover .rw-start-program .rw-start-item:focus-visible {outline:none}
 .rw-os-root .rw-sv-bar-popup.rw-sv-start-popup:not(.rw-sv-start-power-popup) {
   box-sizing:border-box; width:max-content; min-width:min(206px,calc(100% - 12px));
-  max-width:calc(100% - 12px); padding:2px; background:#2b2b2b;border:1px solid #858585;
+  max-width:calc(100% - 12px); padding:1px 2px 2px; background:#2b2b2b;border:1px solid #858585;
   border-radius:0;box-shadow:3px 4px 9px #0005;
 }
 .rw-os-root .rw-sv-start-popup:not(.rw-sv-start-power-popup) .rw-sv-menu-row {
   box-sizing:border-box; border:0; border-radius:0; padding:2px 14px 2px 34px;
-  grid-template-columns:minmax(0,1fr);font-size:12px; min-height:22px; color:#fff;
+  grid-template-columns:minmax(0,1fr);font-size:13px; min-height:22px; color:#fff;
 }
 .rw-os-root .rw-sv-start-popup:not(.rw-sv-start-power-popup) .rw-sv-menu-glyph {display:none}
 .rw-os-root .rw-sv-start-popup:not(.rw-sv-start-power-popup) hr {margin:4px 6px;border:0;border-top:1px solid #434343;height:0}
