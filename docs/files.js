@@ -34,7 +34,7 @@
     const owner = (path) => {
       if (!has(path)) return null;
       for (const [parent, entries] of Object.entries(fs)) {
-        const item = entries.find((entry) => entry.path === path && !entry.fixed);
+        const item = entries.find((entry) => entry.path === path && (!entry.fixed || entry.svSystem));
         if (item) return { parent, item };
       }
       return null;

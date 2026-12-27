@@ -88,7 +88,8 @@
       vec3 ray = reflect(-eye, normal);
       float u = ray.x + .15 * ray.y - .19 * ray.z;
       float v = ray.y - .24 * ray.x + .105 * ray.z;
-      float horizon = v + .063 * sin(3.2 * u + .17 * fluid.x);
+      float horizon = v + .061 * sin(3.2 * u + .17 * fluid.x)
+        + .021 * cos(u*5.7-v*1.4+.22*fluid.x);
       float titanium = float(fluid.w == 1.);
       float palladium = float(fluid.w == 2.);
       float iridium = float(fluid.w == 3.);
@@ -109,10 +110,15 @@
         * (.3 + .7 * bell(u, -.29, .46));
       float flag = boxLight(u, .43, .72, .20 + blur)
         * boxLight(v, -.3, .27, .24);
-      float room = (.016 + .056 * bell(u, .22, .78) + .061 * ray.z * ray.z)
+      // Two vertical cutters break up broad white bands. A dim violet
+      // return and a champagne edge separate the front and rear surfaces.
+      float fresnelBar = bell(u-.31*v, .568, .022+blur)*boxLight(v,-.19,.76,.31);
+      float blackCard = boxLight(u+.21*v,-.61,-.28,.079+blur)*boxLight(v,.37,.93,.12);
+      float seams=bell(horizon-.043*u,-.135,.012+.61*blur)*bell(u,.58,.42);
+      float room = (.011 + .049 * bell(u, .22, .78) + .064 * ray.z * ray.z)
         * (1. - .72 * flag);
       float face = room * (1. + .47 * titanium - .15 * iridium)
-        + 1.13 * key + .62 * fill + .75 * sweep + .72 * strip + .61 * hair;
+        + 1.32*key*(1.-.84*blackCard)+.61*fill+.91*sweep+.86*strip+.7*hair;
       float grazing = 1. - clamp(dot(eye, normal), 0., 1.);
       vec3 c = silver * (face + .14 * grazing * grazing * (.37 + .63 * key));
       float haze = .5 + .5 * sin(8.3 * u - 3.9 * v + p.y + fluid.x * .13);
@@ -120,8 +126,12 @@
       c += foil.z * (.275 + .43 * palladium) * vec3(1., .596, .26)
         * bell(horizon, -.485, .020 + blur) * bell(u, .38, .48);
       c += vec3(.29, .269, .237) * bell(horizon, .646, .012 + blur) * bell(u, .2, .55);
+      float edge=pow(grazing,2.4);
+      c+=mix(vec3(.20,.16,.36),vec3(.34,.29,.24),palladium)*fresnelBar*(.6+.46*iridium);
+      c+=vec3(.52,.415,.345)*seams*.55;
+      c+=mix(vec3(.14,.13,.22),vec3(.22,.192,.158),palladium)*edge*(.28+.72*haze);
       // Soft shoulder for bright silver without a clipped white rim.
-      return c / (.90 + .27 * c);
+      return c / (.861 + .335 * c);
     }
 
     void main() {
@@ -137,7 +147,7 @@
       // this deformation leave a two-pixel grid in reflected light strips.
       const vec2 ex = vec2(1.,0.), ey = vec2(0.,1.);
       float r2 = .054 + dot(nearPointer, nearPointer);
-      float pull = .017 * (1. - fluid.y) / r2;
+      float pull = .020 * (1. - fluid.y) / r2;
       p -= nearPointer * pull;
       vec2 gx = (1. - pull) * ex + nearPointer * (2. * pull * nearPointer.x / r2);
       vec2 gy = (1. - pull) * ey + nearPointer * (2. * pull * nearPointer.y / r2);
@@ -205,7 +215,7 @@
       float d = field.x;
       float aa = max(.58 / delta, .73 * (abs(field.y) + abs(field.z)) / delta);
       float coverage = 1. - smoothstep(-aa, aa, d);
-      float ridge = 8.9 * p.y - .93 * t;
+      float ridge = 8.9 * p.y - .93 * t + .26 * sin(.37*t);
       vec3 wave = vec3(9.5 * p.x + 6.7 * p.y - 1.29 * t + 1.8 * current.y,
                        10.3 * p.y - 7.3 * p.x + .91 * t + 1.5 * current.x,
                        25. * p.x + 2.6 * sin(ridge));
@@ -215,10 +225,12 @@
           + .004 * cos(wave.z) * (25. * sx + 23.14 * cos(ridge) * sy);
       if (tug > .0001) {
         float separation = length(contact);
-        float ring = 28. * separation - 10. * wake.z;
-        fold += .004 * tug * wake.w * sin(ring);
-        foldSlope += .004 * wake.w * (tugSlope * sin(ring)
-          + 28. * tug * cos(ring) * contact / max(.0001, separation));
+        float k=29.+13.*wake.w;
+        float ring = k*separation-(10.+5.*wake.w)*wake.z;
+        float rippleGain=.004+.0026*wake.w;
+        fold += rippleGain*tug*wake.w*sin(ring);
+        foldSlope += rippleGain*wake.w*(tugSlope*sin(ring)
+          + k*tug*cos(ring)*contact/max(.0001,separation));
       }
       float studio = exp(-dot(v + vec2(.18, -.05), v + vec2(.18, -.05)) * 2.4);
       vec3 bg = vec3(.020, .023, .030) + vec3(.057, .065, .081) * studio;
@@ -239,7 +251,7 @@
         vec2 normalSlope = (.5 * (d / rounded - 1.) * surfaceSlope) * field.yz + wet * foldSlope;
         vec3 normal = normalize(vec3(-normalSlope, .81));
         vec3 eye = normalize(vec3(-v * .34 + vec2(-.078, -.24), 1.));
-        float blur = .008 + .013 * foil.x + .004 * fluid.z + .034 * (1. - smoothstep(.001, .023, depth));
+        float blur = .006+.011*foil.x+.003*fluid.z+.029*(1.-smoothstep(.001,.021,depth));
         vec3 metal = reflectedMetal(eye, normal, p, blur);
         color = mix(bg, metal, coverage);
       }
@@ -283,50 +295,67 @@
     curves.set([length, bend, neck, end], i * 4);
   }
 
-  function shapeBody(t, lobes, axes, spines, curves, tension) {
-    const pulse = .5 + .5 * sin(.66 * t + .34 * sin(1.1 * t));
-    const roll = .43 * sin(.53 * t - .64) + .20 * cos(.91 * t + .8);
-    const driftX = .039 * sin(.71 * t);
-    const driftY = .035 * cos(.52 * t + 1.1);
-    const c = cos(roll), s = sin(roll);
-    for (let i = 0; i < cores.length; i++) {
-      const [baseX, baseY, radius, stretch, angle] = cores[i];
-      const phase = 2.41 * i;
-      const x = baseX * (.91 + .24 * pulse) + .065 * sin(.88 * t + phase);
-      const y = baseY + .068 * sin(.64 * t - phase) + .028 * cos(1.35 * t + phase);
-      writeLobe(lobes, axes, i, c * x - s * y + driftX, s * x + c * y + driftY,
-        radius * (.99 + .19 * sin(.84 * t + phase)), stretch + .099 * cos(1.03 * t + phase),
-        angle + roll + .66 * sin(.72 * t + phase));
+  function shapeBody(t, lobes, axes, spines, curves, tension, current) {
+    // The two pools exchange volume. Their relative motion is deliberately
+    // slower than the surface transport, so a seam can thin and close again.
+    const { driftX:dx, driftY:dy, spin, lift, reachX, reachY } = current;
+    const tide = t + .35*sin(.51*t) + .16*sin(.23*t+1.4);
+    const pulse = .5 + .5 * sin(.69*tide + .43*sin(1.1*t));
+    const breakaway = ease((.62*sin(.57*tide-1.3)+.38*cos(.385*t+.6)+.12)/.86);
+    const exchange = .13*sin(.51*t-.63) + .062*cos(.92*t);
+    const roll = .54*sin(.53*t-.64)+.26*cos(.91*t+.8)+.24*sin(.31*t)+spin;
+    const c=cos(roll),s=sin(roll);
+    const driftX = .058*sin(.71*t)+dx;
+    const driftY = .032*cos(.52*t+1.1)+dy;
+    for (let i=0;i<cores.length;i++) {
+      const [baseX,baseY,radius,stretch,angle] = cores[i];
+      const phase=2.41*i, side=baseX<0?-1:1;
+      const wave=sin(.59*tide+phase+.28*cos(.31*t+phase));
+      const x=baseX*(.83+.29*pulse)+.064*sin(.88*t+phase)+side*.14*breakaway;
+      const y=baseY*(1.14-.24*pulse)+.085*wave+.027*cos(1.35*t+phase)-side*.054*sin(.71*t);
+      let centerX=c*x-s*y+driftX;
+      let centerY=s*x+c*y+driftY;
+      // A pointer collects the nearest mass first. The rest of the liquid
+      // follows with a lower gain and the stored angular impulse.
+      const rx=reachX-centerX, ry=reachY-centerY;
+      const near=lift*(i>=2?.54:.27)*exp(-6.4*(rx*rx+ry*ry));
+      centerX+=rx*near; centerY+=ry*near;
+      const strain=.077*cos(1.03*t+phase)+.105*breakaway+.052*near;
+      const size=radius*(1+.115*sin(.84*t+phase)+side*exchange-.48*strain);
+      writeLobe(lobes,axes,i,centerX,centerY,size,
+        clamp(stretch+strain,.13,.57),angle+roll+.82*sin(.72*t+phase));
     }
-    writeLigament(spines, curves, 0, lobes[8], lobes[9], lobes[16], lobes[17],
-      .074 * sin(.82 * t + .43), .023 + .031 * (1 - pulse), .052);
-    for (let i = 0; i < arms.length; i++) {
-      const [angle, reach, radius, phase, rate, anchor] = arms[i];
-      const draw = .5 + .5 * sin(t * rate + phase + .29 * sin(.47 * t - phase));
-      const stretch = ease((draw - .1) / .9);
-      const turn = angle + roll + .46 * sin(t * (.58 + .041 * i) + phase);
-      const r = .233 + (reach - .233) * stretch;
-      const outX = cos(turn), outY = sin(turn);
-      const x = outX * r + driftX;
-      const y = outY * r * .78 + driftY;
-      writeLobe(lobes, axes, 6 + i, x, y,
-        radius * (1 + .17 * sin(1.1 * t + phase) - .24 * stretch),
-        .17 + .36 * stretch, turn + .8 * sin(.97 * t - phase));
-      const pinch = ease((stretch - (.52 + .15 * tension)) / .33);
-      const bend = (.048 + .072 * stretch) * sin(.69 * t + phase + .52);
-      writeLigament(spines, curves, i + 1, lobes[anchor * 4], lobes[anchor * 4 + 1],
-        x, y, bend, .024 - .053 * pinch, .056 - .018 * stretch);
-      // A small volume leaves the thinning ligament and falls into its lobe.
-      const bead = ease((stretch - .51) / .34);
-      const tangent = (.043 + .018 * sin(t + phase)) * bead;
-      writeLobe(lobes, axes, 9 + i,
-        x + outX * bead * .092 - outY * tangent,
-        y + outY * bead * .069 + outX * tangent,
-        .004 + bead * (.012 + .007 * sin(1.6 * t + phase)), .18 + .36 * bead, turn);
+    writeLigament(spines,curves,0,lobes[0],lobes[1],lobes[4],lobes[5],
+      .115*sin(.82*t+.43)+spin*.08,.049+.026*(1-pulse)-.100*breakaway,.054);
+    for (let i=0;i<arms.length;i++) {
+      const [angle,reach,radius,phase,rate,anchor]=arms[i];
+      const draw=.5+.5*sin(tide*rate+phase+.39*sin(.47*t-phase));
+      const stretch=ease((draw-.08)/.91);
+      const turn=angle+.82*roll+.61*sin(t*(.58+.041*i)+phase)+.23*cos(.26*t+phase);
+      const outX=cos(turn),outY=sin(turn);
+      const r=.206+(reach-.206+.051*sin(.93*t-phase))*stretch;
+      const startX=lobes[anchor*4],startY=lobes[anchor*4+1];
+      const targetX=outX*r+driftX,targetY=outY*r*.78+driftY;
+      const attract=lift*.45*exp(-5.2*((targetX-reachX)**2+(targetY-reachY)**2));
+      const x=targetX+(reachX-targetX)*attract;
+      const y=targetY+(reachY-targetY)*attract;
+      const pinch=ease((stretch-(.43+.18*tension))/.47);
+      const bend=(.052+.093*stretch)*sin(.75*t+phase+.52)+spin*.069;
+      writeLobe(lobes,axes,6+i,x,y,
+        radius*(.96+.22*sin(1.1*t+phase)-.33*stretch),
+        .11+.43*stretch,turn+.91*sin(.97*t-phase));
+      writeLigament(spines,curves,i+1,startX,startY,x,y,bend,
+        .029-.057*pinch+.007*sin(1.47*t+phase),.062-.023*stretch);
+      const bead=ease((stretch-.41)/.48);
+      const tangent=(.05+.026*sin(1.18*t+phase))*bead;
+      const advance=.092+.023*sin(t*2.14-phase);
+      writeLobe(lobes,axes,9+i,
+        x+outX*bead*advance-outY*tangent,y+outY*bead*advance*.82+outX*tangent,
+        .004+bead*(.014+.007*sin(1.6*t+phase)),.21+.28*bead,turn+.28*sin(t+phase));
     }
   }
 
-  function shapeDrag(t, pane, frame, velocity, memory, progress, force, energy, viscosity, spines, curves) {
+  function shapeDrag(t, pane, frame, velocity, memory, progress, force, energy, viscosity, spines, curves, grabX, grabY) {
     const [x, top, right, bottom] = pane;
     const [frameWidth, frameHeight] = frame;
     const [vx, vy] = velocity;
@@ -343,31 +372,40 @@
     for (let side = 0; side < 4; side++) {
       const [space, span, forward, cross, oldForward, oldCross] = sides[side];
       if (space < .014 || span < .02) continue;
-      const trail = clamp(-.72 * forward - .28 * oldForward, 0, 1);
+      const trail = clamp(-.66 * forward - .40 * oldForward, 0, 1);
+      const front = clamp(.8 * forward + .2 * oldForward,0,1);
+      const touch = side < 2 ? grabY*.69 : grabX;
       const slide = clamp(.71 * cross + .29 * oldCross, -1, 1);
-      const shear = abs(cross - oldCross);
+      const shear = min(1.35,hypot(cross - oldCross,.55*(forward-oldForward)));
       const returnFlow = progress * (1 - progress) * sin(PI * progress * 1.67);
       const phase = 1.71 + side * 1.88;
-      const drift = .075 * sin(t * .94 + phase);
-      const reach = min(space * .94, .077 + .51 * trail + .102 * abs(slide)
-        + .092 * energy * max(0, -oldForward));
-      const shortening = 1 - ease((progress - .056) / .89);
-      const first = reach * shortening * (.72 + .28 * force);
-      if (first < .008) continue;
-      const bend = first * (.12 * sin(1.86 * t + phase) + .49 * (cross - oldCross)
-        + .43 * oldCross * returnFlow);
-      const slip = -first * (.62 * slide + .19 * oldCross);
-      const root = min(.4, span * .34) * drift;
-      const braid = .016 + .025 * trail + .004 * viscosity;
-      const pinch = ease((progress - .22) / .55);
-      const i = side * 3;
+      const drift = .108 * sin(t * .94 + phase)+.05*cos(1.6*t+phase*.87);
+      // Thin on a fast pass, carry more volume along the trailing edge.
+      // Each strand has its own retraction delay and capillary overshoot.
+      const lag=.045+.081*trail+.046*shear;
+      const retract=ease((progress-lag)/(.97-lag));
+      const echo=returnFlow*(.34+.41*energy);
+      const speed=clamp(hypot(forward,cross),0,1);
+      const reach = min(space*.94,(.064+.029*viscosity+.57*trail+.114*abs(slide)
+        +.118*energy*max(0,-oldForward)+.054*shear)*(1-.45*front));
+      const first = min(space*.965,reach*(1-retract+echo)*(.66+.34*force));
+      if (first < .006) continue;
+      const bend = first*(.15*sin(1.86*t+phase)+.45*(cross-oldCross)
+        +.78*oldCross*returnFlow+.09*shear*cos(2.4*t+phase));
+      const slip = -first*(.68*slide+.24*oldCross-.38*returnFlow*slide);
+      const root = min(.66,span)*clamp(drift+touch*.65-.1*slide,-.38,.38);
+      const braid = .017+.024*trail+.008*viscosity+.012*energy*shear;
+      const pinch = ease((progress-.16-.13*trail)/.47);
+      const i=side*3;
+      const thinning=.011+.003*viscosity-.0086*speed;
       writeLigament(spines, curves, i, -.012, root, first, root + slip, bend,
-        (.0055 + .005 * (1 - energy) - .013 * pinch) * force, braid * force);
-      const second = first * (.54 + .34 * trail + .09 * sin(t * 1.19 + phase));
-      const root2 = root + (.17 + .09 * sin(t * .83 - phase)) * min(span, .9) * (side % 2 ? -1 : 1);
-      const curve2 = -.59 * bend + second * (.1 + .31 * shear);
-      writeLigament(spines, curves, i + 1, -.01, root2, second, root2 + slip * .79, curve2,
-        (.0025 + .003 * trail - .009 * pinch) * force, braid * .54 * force);
+        (thinning-.015*pinch)*force,braid*force*(1+.43*pinch));
+      const second = min(space*.92,first*(.51+.31*trail+.12*sin(t*1.19+phase)+.12*returnFlow));
+      const flip=(side%2?-1:1);
+      const root2 = clamp(root + (.19+.074*sin(t*.83-phase))*min(span,.9)*flip,-.44*span,.44*span);
+      const curve2 = -.59*bend+second*(.13+.26*shear)*flip;
+      writeLigament(spines,curves,i+1,-.01,root2,second,root2+slip*.79,curve2,
+        (.0047+.003*trail-.009*pinch-.002*shear)*force,braid*.61*force);
       const split = clamp(.86 * trail + .52 * shear + .22 * energy, 0, 1);
       if (split > .19) {
         // A daughter filament starts on the first ligament, close to its neck.
@@ -379,7 +417,7 @@
         const forkX = -.012 + stem * start - slip / length * offset;
         const forkY = root + slip * start + stem / length * offset;
         const branch = .31 + .62 * split;
-        const forkTip = root + slip * branch - first * (.079 + .29 * split);
+        const forkTip = root + slip * branch - flip * first * (.086 + .26 * split + .12*returnFlow);
         writeLigament(spines, curves, i + 2, forkX, forkY, first * branch, forkTip,
           .24 * bend + .064 * first, (.0015 + .0027 * split - .007 * pinch) * force,
           braid * .29 * force);
@@ -444,6 +482,36 @@
     let box = { x: 0, y: 0, w: 0, h: 0 };
     let time = 1.49, quality = 1, slow = 0, fast = 0;
 
+    const current = {driftX:0,driftY:0,spin:0,lift:0,reachX:0,reachY:0};
+    let swayX=0, swayY=0, torque=0, impulse=0, grabbedX=0, grabbedY=0;
+    let motionTime=0, livePointer=false;
+    function transport(dt,viscosity,scale) {
+      const stretchX=clamp(1.36-.23*canvas.clientWidth/scale,.9,1.3);
+      const stretchY=clamp(.69+.35*canvas.clientWidth/scale,1.01,1.29);
+      current.reachX=clamp((x-.533)*canvas.clientWidth/scale*stretchX,-.77,.77);
+      current.reachY=clamp((.481-y)*canvas.clientHeight/scale*stretchY,-.57,.57);
+      const px=tanh(vx),py=tanh(vy);
+      const drive=held?.15+.85*energy:0;
+      const liftGoal=livePointer ? .44+.56*impulse : 0;
+      // Integrate a damped spring in substeps. A drag leaves a turning
+      // moment even after the pointer stops or reverses direction.
+      const n=max(1,Math.ceil(dt*80)),h=dt/n;
+      for(let i=0;i<n;i++){
+        const stiffness=19+9*(1-viscosity),damping=4.9+1.5*viscosity;
+        const moveX=.098*px*drive+.072*current.reachX*current.lift;
+        const moveY=.077*py*drive+.049*current.reachY*current.lift;
+        const turn=clamp((current.reachX*py-current.reachY*px)*.98,-.45,.45)*drive;
+        swayX+=(stiffness*(moveX-current.driftX)-damping*swayX)*h;
+        swayY+=(stiffness*(moveY-current.driftY)-damping*swayY)*h;
+        torque+=(15*(turn-current.spin)-3.75*torque)*h;
+        current.driftX=clamp(current.driftX+swayX*h,-.135,.135);
+        current.driftY=clamp(current.driftY+swayY*h,-.091,.091);
+        current.spin=clamp(current.spin+torque*h,-.58,.58);
+        current.lift+=(liftGoal-current.lift)*(1-exp(-h*5.4));
+      }
+      impulse*=exp(-dt*2.3);
+    }
+
     function attach(win, point, stamp = performance.now()) {
       const px = point?.x ?? win.x, py = point?.y ?? win.y;
       if (held) {
@@ -473,6 +541,8 @@
         sampleX = px;
         sampleY = py;
         last = stamp;
+        grabbedX=clamp((px-win.x)/max(1,win.w)-.5,-.42,.42);
+        grabbedY=clamp(.5-(py-win.y)/max(1,win.h),-.42,.42);
         vx = vy = 0;
         mx *= .27;
         my *= .27;
@@ -489,7 +559,13 @@
       held = false;
       age = 0;
       releasedForce = force;
-      returnTime = .44 + .62 * energy;
+      const speed=tanh(hypot(vx,vy)),bend=tanh(hypot(mx-vx,my-vy));
+      const speedX=tanh(vx),speedY=tanh(vy);
+      returnTime=.52+.57*energy+.28*speed+.19*bend;
+      // Recoil travels beyond the thinning necks, leaving a secondary wave.
+      swayX-=.31*speedX*energy;
+      swayY-=.22*speedY*energy;
+      torque+=(grabbedX*speedY-grabbedY*speedX)*(.48+.72*energy);
     }
 
     function reset() {
@@ -528,7 +604,7 @@
         renderHeight = height;
       }
 
-      time += dt * (1.07 - .31 * viscosity);
+      time += dt * (1.12 - .29 * viscosity + .22 * energy * force);
       const follow = 1 - exp(-dt * (13 - 6 * viscosity));
       x += (gx - x) * follow;
       y += (gy - y) * follow;
@@ -549,15 +625,16 @@
       }
 
       const fade = 1 - ease(progress);
-      const recoil = 1 - 1.21 * sin(progress * PI);
+      const recoil = 1 - .83 * ease((progress-.08)/.6) + .16 * sin(progress*PI*2.7);
       const velocity = [tanh(vx) * fade * recoil, tanh(vy) * fade * recoil];
       const memory = [tanh(mx) * fade, tanh(my) * fade];
       const m = min(w, h);
       const pane = [box.x / m, (h - box.y) / m, (box.x + box.w) / m, (h - box.y - box.h) / m];
-      shapeBody(time, lobe, lobeAxis, bodySpine, bodyCurve, tension);
+      transport(dt,viscosity,m);
+      shapeBody(time, lobe, lobeAxis, bodySpine, bodyCurve, tension, current);
       if (force > .001) {
         shapeDrag(time, pane, [w / m, h / m], velocity, memory, progress, force, energy * fade,
-          viscosity, dragSpine, dragCurve);
+          viscosity, dragSpine, dragCurve, grabbedX, grabbedY);
       }
 
       const { loc } = gpu;
@@ -590,7 +667,19 @@
     canvas.addEventListener('webglcontextrestored', init);
     return {
       attach, reset, update, release,
-      point(u, v) { gx = u; gy = v; },
+      point(u, v) {
+        if(!Number.isFinite(u)||!Number.isFinite(v))return;
+        const now=performance.now(),dt=clamp((now-motionTime)*.001,.005,.11);
+        if(livePointer)impulse=max(impulse,tanh(.65*hypot(u-gx,v-gy)/dt));
+        motionTime=now;livePointer=true;gx=clamp(u,0,1);gy=clamp(v,0,1);
+      },
+      leave() {livePointer=false;},
+      motion() {
+        return {t:time,force,progress,energy,returnTime,rotation:current.spin,
+          velocity:[vx,vy],memory:[mx,my],flow:canvas.dataset.flow,
+          silhouette:[lobe[0],lobe[1],lobe[12],lobe[13],lobe[24],lobe[25]],
+          reach:[0,12,24,36].map(i=>dragCurve[i]*force)};
+      },
       active() { return held || force > 0; },
       dispose() {
         canvas.removeEventListener('webglcontextlost', lost);

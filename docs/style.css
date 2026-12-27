@@ -13,13 +13,13 @@ svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:rou
 .sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}.skip:focus{position:fixed;z-index:99;top:12px;left:12px;background:#161a21;padding:10px}
 .wrap{margin-inline:auto;width:min(calc(100% - 2 * var(--gut)),1420px)}
 .sitebar{position:absolute;top:0;left:0;right:0;z-index:3}
-.nav,.brand,.tools,.tools a,.tools summary,nav,.go,.btn,.eyebrow,.baseline,.baseline a,.label{display:flex;align-items:center}
+.nav,.brand,.tools,.tools a,.tools summary,.sitebar nav,.go,.btn,.eyebrow,.baseline,.baseline a,.label{display:flex;align-items:center}
 .nav{min-height:88px;justify-content:space-between;color:#c6cad3;font-size:14px;gap:24px;border-bottom:1px solid #ffffff16}
 .brand{font-size:20px;color:var(--ink);font-weight:700;letter-spacing:-.05em;gap:11px}.brand img{width:38px;height:38px}
-nav{gap:clamp(22px,3.1vw,54px)}
+.sitebar nav{gap:clamp(22px,3.1vw,54px)}
 .tools{gap:24px}.tools a,.tools summary{gap:7px;min-height:40px}
 .tools svg{width:17px}
-nav a:hover,.tools a:hover,.tools summary:hover,.languages [aria-current]{color:white}
+.sitebar nav a:hover,.tools a:hover,.tools summary:hover,.languages [aria-current]{color:white}
 .tools details{position:relative}.tools summary,.tools summary::-webkit-details-marker{list-style:none}
 .tools summary i{height:6px;width:6px;margin:-3px 2px 0 3px;transform:rotate(45deg);border:solid currentColor;border-width:0 1px 1px 0}
 .languages{position:absolute;top:100%;right:0;min-width:115px;border-radius:12px;border:1px solid var(--line);background:#13151a;box-shadow:0 14px 35px #0009;padding:6px;z-index:3}
@@ -55,7 +55,7 @@ h1{font-weight:700;font-size:min(6.77vw,109px);letter-spacing:-.045em;white-spac
  .nav{min-height:76px}.tools{gap:17px}.stage{min-height:clamp(640px,91svh,900px)}.hero h2:lang(en){font-size:21px}
  .sculpture{width:57.5%;right:-7%}.intro p{line-height:1.72}.btn{padding-inline:20px}.intro{width:56%}}
 @media (max-width:860px){
- nav{display:none}.nav{font-size:14px}.stage{min-height:650px}.eyebrow{font-size:11px}.btn{min-height:48px;font-size:15px;padding-inline:17px}.intro .go{gap:10px}}
+ .sitebar nav{display:none}.nav{font-size:14px}.stage{min-height:650px}.eyebrow{font-size:11px}.btn{min-height:48px;font-size:15px;padding-inline:17px}.intro .go{gap:10px}}
 @media (max-width:740px){
  .nav{min-height:66px;gap:10px;font-size:13px}.brand{font-size:17px;gap:6px}.brand img{width:31px;height:31px}.tools,.tools a,.tools summary{gap:10px}.tools a,.tools summary{gap:5px}.tools svg{width:15px}
  .hero{background:radial-gradient(ellipse 77% 42% at 52% 33%,#171f2e 0%,#090c12 55%,transparent 90%),#050608}

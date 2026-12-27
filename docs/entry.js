@@ -3,7 +3,6 @@
   const mount = document.querySelector('#os-mount');
   const instance = mount?.rwInstance;
   if (!instance) return;
-  const standalone = document.body.classList.contains('sv-standalone');
   const lang = document.documentElement.lang.slice(0,2);
   const guide = {
     zh: ['操作提示','项目介绍与下载','打开左下角的 Arke，拖动标题栏让壁纸拉丝。','在桌面空白处右击新建文件夹。拖出选框，或按 Ctrl、Shift 多选，再一起拖入文件夹。','从 Arke 拖到桌面默认复制，按住 Shift 拖动则移动。按 Esc 取消。','拖入本机文件只会添加名称、类型和大小，不读取文件内容，不上传。网页文件会在刷新后重置。','暂停壁纸','播放壁纸','虚拟桌面'],
@@ -17,15 +16,48 @@
       document.querySelector('#desktop-os').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     });
   }
-  if (!standalone || !guide) return;
+  if (!guide) return;
   const left=mount.querySelector('.rw-bezel-left'),title=left.querySelector('.rw-bezel-title');
   const link=document.createElement('a');
-  link.href=lang+'.html';
+  link.href='#main';
   link.title=guide[1];
   link.setAttribute('aria-label',guide[1]);
   link.className='sv-return';
   title.replaceWith(link);
-  title.textContent='SV09 · '+guide[1];
+  const headline = document.title;
+  const focusName = 'SV09 · RustWindows11';
+  const brand = title.textContent;
+  const focused = () => location.hash === '#desktop';
+  function syncView() {
+    const full = focused();
+    const wasFull = document.body.classList.contains('sv-standalone');
+    document.body.classList.toggle('sv-standalone', full);
+    if (!full && wasFull && (mount.querySelector('.os-fullscreen') || mount.contains(document.fullscreenElement))) {
+      mount.querySelector('[data-bezel="fullscreen"]')?.click();
+    }
+    if (full) link.href='#main';
+    else link.removeAttribute('href');
+    link.tabIndex=full ? 0 : -1;
+    document.title = full ? focusName : headline;
+    title.textContent = full ? 'SV09 · '+guide[1] : brand;
+    if (full) {
+      window.scrollTo({top:0,behavior:'instant'});
+      mount.querySelector('.rw-os-root')?.focus({preventScroll:true});
+    }
+    if (full !== wasFull) {
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new Event('resize'));
+        if (!full) {
+          const section = document.getElementById(location.hash.slice(1));
+          (section || document.getElementById('main')).scrollIntoView({block:'start',behavior:'instant'});
+        }
+      });
+    }
+  }
+  // Keep the same mounted session when switching from the introduction.
+  window.addEventListener('hashchange', syncView);
+  window.addEventListener('pageshow', syncView);
+  syncView();
   link.append(title);
   const controls=mount.querySelector('.rw-bezel-actions');
   // The reference clips stay separate from the live, local desktop.
@@ -76,6 +108,7 @@
   const info=document.createElement('button'),pause=document.createElement('button');
   info.className=pause.className='rw-bezel-btn';
   info.textContent=guide[0];
+  info.classList.add('sv-hints');
   info.setAttribute('aria-haspopup','dialog');
   const dialog=document.createElement('dialog');
   dialog.className='sv-guide';
@@ -89,8 +122,9 @@
     const b=dialog.getBoundingClientRect();
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
   });
-  let stopped=false;
+  let stopped=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reflect=()=>{
+    pause.hidden=window.PAGE.still.matches;
     pause.textContent=stopped?'▶':'Ⅱ';
     pause.title=guide[stopped?7:6];
     pause.setAttribute('aria-label',pause.title);
@@ -98,6 +132,6 @@
   pause.classList.add('sv-pause');
   reflect();
   document.addEventListener('metal-pause',e=>{stopped=!!e.detail;reflect()});
-  pause.onclick=()=>document.dispatchEvent(new CustomEvent('metal-pause',{detail:!stopped}));
+  pause.onclick=()=>document.querySelector('.pause')?.click();
   controls.prepend(info,pause);
 })();

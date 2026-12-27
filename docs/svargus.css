@@ -10,6 +10,7 @@
   --sva-blue: #82cdff;
   --sva-focus: #b7a8fb;
   --sva-panel: #272729;
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -22,6 +23,7 @@
   font: 400 13px/1.35 "Segoe UI", "Microsoft YaHei UI", "Malgun Gothic", system-ui, sans-serif;
   container: svargus / inline-size;
 }
+.sva [hidden] { display: none !important; }
 .sva button, .sva input, .sva select {
   font: inherit;
   color: inherit;
@@ -53,7 +55,8 @@
   justify-content: flex-start;
   align-items: center;
   gap: 2px;
-  flex: none;
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 41px;
   overflow: auto hidden;
   scrollbar-width: none;
@@ -87,14 +90,14 @@
   border-radius: 2px;
   background: var(--sva-blue);
 }
-.sva-toolbar {
+.sva-page-bar, .sva-search-row {
   display: flex;
-  justify-content: space-between;
-  align-items: stretch;
-  flex: 0 0 auto;
-  gap: 8px;
-  padding: 0 0 8px;
+  align-items: center;
+  flex: none;
+  min-width: 0;
 }
+.sva-search-row { justify-content: center; min-height: 35px; padding: 2px 0; }
+.sva-page-bar { gap: 6px; padding-bottom: 4px; }
 .sva-search {
   display: flex;
   align-items: center;
@@ -140,6 +143,24 @@
   align-items: center;
   gap: 5px;
 }
+.sva-view-options { display: flex; flex: none; }
+.sva .sva-view-options .sva-tool { border-radius: 0; margin-left: -1px; }
+.sva .sva-view-options .sva-tool:first-child { border-radius: 5px 0 0 5px; margin-left: 0; }
+.sva .sva-view-options .sva-tool:last-child { border-radius: 0 5px 5px 0; }
+.sva-popup {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  min-width: min(168px, 95%);
+  max-width: 95%;
+  padding: 4px;
+  border: 1px solid #ffffff26;
+  border-radius: 7px;
+  background: #292a30;
+  box-shadow: 0 6px 20px #0007;
+}
+.sva-popup button { padding: 6px 8px; border: 0; border-radius: 4px; background: transparent; text-align: left; }
+.sva-popup button:hover:not(:disabled) { background: #ffffff10; }
 .sva .sva-tool {
   display: inline-grid;
   place-items: center;
@@ -185,10 +206,38 @@
   border-radius: 8px;
   background: var(--sva-panel);
 }
+.sva-process-page { display: flex; flex-direction: column; min-height: 100%; height: 100%; gap: 8px; }
+.sva-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  flex: none;
+  background: var(--sva-panel);
+  border: 1px solid var(--sva-rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.sva .sva-summary button {
+  min-width: 0;
+  min-height: 85px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.sva .sva-summary button + button { border-inline-start: 1px solid var(--sva-rule); }
+.sva .sva-summary button:hover { background: #ffffff09; }
+.sva-summary-label { display: flex; align-items: center; gap: 5px; color: var(--sva-soft); font-size: 11px; }
+.sva-summary-label i { width: 6px; height: 6px; border-radius: 50%; background: var(--sva-metric); }
+.sva-summary output { font-size: clamp(14px, 2.75cqw, 28px); font-weight: 360; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; }
+.sva-summary small { color: var(--sva-soft); font-size: 10px; }
 .sva-process-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  height: 100%;
+  flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
   background: var(--sva-panel);
@@ -230,7 +279,7 @@
   white-space: nowrap;
   padding: 7px 9px;
 }
-.sva-process-table th button {
+.sva-process-table th button, .sva-startup-table th button {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
@@ -242,7 +291,7 @@
 .sva-process-table th button:hover {
   color: var(--sva-text);
 }
-.sva-process-table th[aria-sort="ascending"] button::after, .sva-process-table th[aria-sort="descending"] button::after {
+.sva-table th[aria-sort="ascending"] button::after, .sva-table th[aria-sort="descending"] button::after {
   display: inline-block;
   content: '';
   width: 4px;
@@ -252,7 +301,7 @@
   margin-inline: 6px 0;
   transform: translateY(1.5px) rotate(-45deg);
 }
-.sva-process-table th[aria-sort="descending"] button::after {
+.sva-table th[aria-sort="descending"] button::after {
   transform: translateY(-1.5px) rotate(135deg);
 }
 .sva-table td {
@@ -279,11 +328,38 @@
   padding: 0 7px;
   white-space: nowrap;
 }
+.sva-process-table :is(td, th):not(:first-child) { text-align: end; }
+.sva-process-table td:nth-child(2) { color: var(--sva-soft); }
+.sva-process-state { flex: none; color: var(--sva-soft); font-size: 10px; }
 .sva-process-table td:first-child {
   width: 100%;
   max-width: 0;
   padding: 0;
 }
+.sva-process-cell { display: flex; align-items: center; padding-left: calc(var(--sva-depth, 0) * 15px); }
+.sva-tree-toggle { flex: none; border: 0; padding: 0 2px 0 5px; background: transparent; color: var(--sva-soft); }
+.sva-tree-toggle svg { width: 12px; vertical-align: middle; }
+.sva-tree-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.sva-favorite-mark { flex: none; color: #efbd67; }
+.sva-favorite-mark svg { width: 13px; vertical-align: middle; }
+.sva-process-map > p { padding: 9px 10px; }
+.sva-map-tiles { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; padding: 0 6px 7px; }
+.sva-map-tiles button {
+  flex: var(--sva-tile-weight) 1 calc(var(--sva-tile-weight) * 1px);
+  min-width: 68px;
+  min-height: 52px;
+  padding: 5px;
+  overflow-wrap: anywhere;
+  border: 1px solid #74cfff42;
+  border-radius: 3px;
+  text-align: left;
+  background: #74cfff17;
+}
+.sva-map-tiles button[aria-pressed="true"] { border-color: var(--sva-blue); background: #74cfff2f; }
+.sva-map-tiles small { display: block; color: var(--sva-soft); }
+.sva-picked > b { display: block; margin-block: 12px; }
+.sva-picked dl { display: grid; grid-template-columns: auto 1fr; gap: 8px; overflow-wrap: anywhere; }
+.sva-picked dt { color: var(--sva-soft); }
 .sva .sva-process-name {
   display: flex;
   align-items: center;
@@ -692,6 +768,9 @@
   height: 13px;
 }
 @container svargus (max-width: 590px) {
+  .sva-page-bar { flex-wrap: wrap; gap: 1px; }
+  .sva .sva-tabs { flex-basis: 100%; }
+  .sva-actions { margin-left: auto; }
   .sva-search kbd {
     display: none;
   }
@@ -707,12 +786,6 @@
   }
 }
 @container svargus (max-width: 455px) {
-  .sva .sva-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    padding-bottom: 5px;
-  }
   .sva .sva-search {
     flex: 1 1 100%;
   }
@@ -728,6 +801,11 @@
     min-height: 100%;
     overflow: visible;
   }
+  .sva-process-page { height: auto; }
+  .sva-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sva .sva-summary button { min-height: 62px; padding: 5px 8px; }
+  .sva .sva-summary button:nth-child(n+3) { border-top: 1px solid var(--sva-rule); }
+  .sva .sva-summary button:nth-child(3) { border-inline-start: 0; }
   .sva-config {
     border-left: 0;
     border-top: 1px solid var(--sva-rule);

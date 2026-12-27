@@ -12,25 +12,34 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
     uniform vec4 gesture;
     uniform vec4 axis;
     uniform vec3 tide;
+    uniform vec4 nodes[4];
+    uniform highp sampler2D heightTex;
     uniform float ember;
     out vec4 color;
     ${window.SVStudio}
     float meld(float a,float b,float k){
       float d=max(k-abs(a-b),0.);return min(a,b)-.25*d*d/k;
     }
-    vec2 liquidPane(vec2 p,vec2 center,float seed,float pullAway) {
-      float drift=t*.48+seed;
-      vec2 q=p-center;
-      q+=vec2(.054*sin(3.7*q.y+1.1*drift)+.033*sin(5.1*q.x-.81*drift),
-              .050*sin(4.6*q.x-drift)+.025*cos(4.7*q.y+1.24*drift));
-      float slant=.17*sin(drift)+.09*cos(1.7*seed);
-      q=vec2(q.x+slant*q.y,q.y-.63*slant*q.x);
-      vec2 span=vec2(.335+.035*sin(.77*drift),.305+.028*cos(.93*drift));
-      span-=pullAway*vec2(.012,.017);
+    // Four little pools exchange mass and torque as the meniscus closes.
+    vec2 liquidPane(vec2 p, vec4 mass, float seed, float pullAway) {
+      float drift=t*.52+seed;
+      vec2 q=p-mass.xy;
+      float c=cos(mass.w),s=sin(mass.w);
+      q=mat2(c,-s,s,c)*q;
+      float bath=mass.z;
+      vec2 swirl=vec2(sin(4.33*q.y+1.13*drift)+.48*sin(7.9*q.x+2.1*q.y-.85*drift),
+                      cos(4.92*q.x-drift)+.46*cos(7.37*q.y+1.21*drift));
+      q+=(.032+.032*bath)*swirl;
+      vec2 span=vec2(.312+.033*sin(.77*drift),.292+.022*cos(.93*drift));
+      span+=vec2(.039,.005)*bath-pullAway*vec2(.013,.014);
+      span*=1.+.053*sin(seed*1.76+t*.67);
       vec2 u=q/span;
       vec2 u2=u*u;
-      float d=.295*(sqrt(sqrt(dot(u2,u2)+.00012))-1.);
-      return vec2(d,q.x*.055-q.y*.105);
+      float box=sqrt(sqrt(dot(u2,u2)+.00012));
+      float roundness=length(u);
+      float d=.294*(mix(box,roundness,.16+.77*bath)-1.);
+      d+=.008*sin(8.7*q.x+6.2*q.y+drift)*sin(5.5*q.y-2.1*q.x-.77*drift);
+      return vec2(d,q.x*.046-q.y*.082);
     }
     float weld(vec2 p,vec2 start,vec2 end,float bend,float waist,float ends) {
       vec2 tangent=end-start;
@@ -42,7 +51,7 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
       float bow=4.*u*(1.-u);
       float across=dot(p-start,other)-bend*bow;
       float past=max(max(-along,along-len),0.);
-      return length(vec2(across,past))-waist-ends*(1.-bow);
+      return sqrt(across*across+past*past+.00055)-waist-ends*(1.-bow)+.015;
     }
     float travelingDrop(vec2 p,vec2 source,float swell) {
       vec2 heading=normalize(vec2(tide.x,.64+.19*tide.y));
@@ -91,17 +100,23 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
       vec3 steel=vec3(.934,.960,1.)*alloy.x+vec3(.989,.991,1.)*alloy.y
                 +vec3(1.,.941,.837)*alloy.z+vec3(.918,.941,1.)*alloy.w;
       float stripe=boxLight(horizon+.11*u,.015,.083,.042)*bell(u,-.19,.66);
-      float stage=dark+.70*key+.39*keyEdge+.50*bounce+.80*card+.21*bounceLine+.39*topLine+.22*stripe;
+      float gloss=.028+min(.12,.65*fwidth(horizon));
+      float razor=bell(horizon+.091*u,-.061,gloss)*boxLight(u,-.8,.32,.18)*(.028/gloss);
+      float rim=boxLight(u+.17*v,-.87,-.79,.046)*bell(horizon,-.07,.61);
+      float sheen=bell(horizon-.12*u,-.682,.028)*bell(u,.13,.72);
+      float stage=.76*dark+.69*key+.44*keyEdge+.52*bounce+.90*card+.19*bounceLine+.36*topLine+.26*stripe;
+      stage+=.57*razor+.79*rim+.30*sheen;
       float exposure=1.+.18*alloy.y+.03*alloy.z-.09*alloy.w;
       vec3 reflected=steel*pow(stage*exposure,1.11-.13*alloy.y+.10*alloy.w);
       float grazing=1.-clamp(dot(eye,normal),0.,1.);
       reflected+=.087*steel*grazing*grazing;
-      float seam=exp(-pow(d/max(.012,2.1*aa),2.));
+      float seam=bell(d,0.,max(.013,2.1*aa));
       float edgeLight=.022+.22*bell(horizon,.30,.36)*bell(u,-.24,.80)+.21*bell(u,-.62,.24);
       reflected+=steel*seam*edgeLight;
       float warm=alloy.z*ember*.18*bell(horizon,-.43,.066)*bell(u,.31,.51);
       reflected+=warm*vec3(1.,.55,.27);
-      return reflected/(.88+.27*reflected);
+      reflected+=vec3(.038,.049,.08)*bell(ray.z,.22,.34)*(.45+.55*alloy.x);
+      return reflected/(.86+.26*reflected);
     }
     vec2 sampleLiquid(vec2 p,vec2 stageScale){
       float cut=gesture.w,force=gesture.z;
@@ -117,29 +132,35 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
       q+=(.15+.15*speed)*force*(1.-cut)*delta*exp(-5.8*hand*hand);
       q+=idle*(.042*swell*tide.xy+vec2(.020*sin(t*.67),.021*cos(t*.81)));
       q+=cut*.38*dot(q,a)*a;
-      vec2 panel=vec2(q.x+.10*q.y-.028,q.y-.245*q.x);
-      float breath=sin(.71*t-.88);
-      float sweep=sin(.46*t+.39);
-      float opening=.039*cos(.82*t-1.23);
-      vec2 upperLeft=vec2(-.397-.047*breath-opening,.325+.030*sweep+opening);
-      vec2 upperRight=vec2(.361+.043*breath+opening,.385-.030*sweep+opening);
-      vec2 lowerLeft=vec2(-.364+.043*breath-opening,-.359-.023*sweep-opening);
-      vec2 lowerRight=vec2(.386-.036*breath+opening,-.350+.029*sweep-opening);
-      vec2 paneA=liquidPane(panel,upperLeft,.8,swell);
-      vec2 paneB=liquidPane(panel,upperRight,3.2,swell);
-      vec2 paneC=liquidPane(panel,lowerLeft,4.4,swell);
-      vec2 paneD=liquidPane(panel,lowerRight,6.4,swell);
-      float upper=meld(paneA.x,paneB.x,.085);
-      float lower=meld(paneC.x,paneD.x,.085);
-      float panes=meld(upper,lower,.086);
-      vec2 source=mix(upperLeft,upperRight,smoothstep(-.43,.43,tide.x));
+      // Each puddle retains its own momentum as the whole front turns.
+      vec2 panel=vec2(q.x+.12*q.y-.021,q.y-.232*q.x);
+      float together=.25*(nodes[0].z+nodes[1].z+nodes[2].z+nodes[3].z);
+      vec2 paneA=liquidPane(panel,nodes[0],.8,swell);
+      vec2 paneB=liquidPane(panel,nodes[1],3.2,swell);
+      vec2 paneC=liquidPane(panel,nodes[2],4.4,swell);
+      vec2 paneD=liquidPane(panel,nodes[3],6.4,swell);
+      float upper=meld(paneA.x,paneB.x,.082+.076*together);
+      float lower=meld(paneC.x,paneD.x,.082+.076*together);
+      float panes=meld(upper,lower,.08+.074*together);
+      // Draw a capillary bridge into a waist. It breaks when too thin.
+      float bridge=smoothstep(.07,.53,nodes[0].z+.19*sin(.94*t));
+      float braid=weld(panel,nodes[0].xy,nodes[1].xy,.115*sin(.8*t+.4),mix(-.118,.036,bridge),.11);
+      panes=meld(panes,braid,.054);
+      float counter=smoothstep(.24,.67,nodes[3].z-.20*cos(.67*t));
+      float ligament=weld(panel,nodes[1].xy,nodes[3].xy,.081*cos(.7*t),mix(-.10,.018,counter),.098);
+      panes=meld(panes,ligament,.059);
+      vec2 source=mix(nodes[0].xy,nodes[1].xy,smoothstep(-.43,.43,tide.x));
       vec2 gathering=q+vec2(.064*cos(4.9*q.y+.57*t),.042*sin(5.6*q.x-.79*t));
       float body=sqrt(dot(gathering,gathering*vec2(1.,1.10))+.031)-.637;
-      float d=mix(body,meld(panes,travelingDrop(panel,source,swell),.033),idle);
-      float lightTilt=mix(mix(paneA.y,paneB.y,(1.-smoothstep(-.048,.048,paneB.x-paneA.x))),
-                          mix(paneC.y,paneD.y,(1.-smoothstep(-.048,.048,paneD.x-paneC.x))),
-                          (1.-smoothstep(-.048,.048,lower-upper)));
-      float h=surfaceWaves(q)+lightTilt*idle;
+      float d=mix(body,meld(panes,travelingDrop(panel,source,swell),.041),idle);
+      float crest=.5+.5*sin(.68*t-1.32+.64*sin(.37*t));
+      vec2 tail=normalize(vec2(-.86+.32*sin(.61*t),-.51+.39*cos(.45*t)));
+      vec2 bud=nodes[2].xy+tail*(.21+.238*crest);
+      float ribbon=weld(panel,nodes[2].xy,bud,-.035+.053*sin(.94*t),.049-.099*smoothstep(.43,.88,crest),.045);
+      vec2 bead=panel-bud;
+      float pearl=length(bead-.15*dot(bead,tail)*tail)-.057+.013*sin(1.19*t);
+      d=meld(d,meld(ribbon,pearl,.017)+cut,.032);
+      float h=surfaceWaves(q)+(.026*sin(q.x*3.5-.37*t)-.029*sin(q.y*4.8+.24*t))*idle;
       if(force>.001||cut>.001){
         float metric=sqrt(delta.x*delta.x+delta.y*delta.y*.52+.0009);
         float contact=force*exp(-metric*metric*14.);
@@ -175,45 +196,74 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
       metal+=h*smoothstep(-.014,.135,depth);
       return vec2(d,metal);
     }
+    vec2 fieldAt(ivec2 ip) {
+      vec4 m=texelFetch(heightTex, clamp(ip,ivec2(0),ivec2(size)-1),0);
+      vec4 b=floor(m*255.+.5);
+      float distanceBits=b.r*16.+floor(b.g/16.);
+      float heightBits=mod(b.g,16.)*65536.+b.b*256.+b.a;
+      return vec2((distanceBits/4095.-.5)*.25,heightBits/1048575.-.5);
+    }
     void main(){
       float aspect=size.x/size.y;
-      // Leave room above the panes for the rising droplets at any aspect.
-      vec2 stageScale=vec2(max(1.,aspect/1.55),1.18+.14*(1.-smoothstep(.75,1.32,aspect)));
+      float zoom=1.-.105*(nodes[0].z+nodes[1].z+nodes[2].z+nodes[3].z)*.25;
+      vec2 stageScale=vec2(max(1.02,aspect/1.59),1.16+.14*(1.-smoothstep(.75,1.32,aspect)))*zoom;
       vec2 p=(gl_FragCoord.xy/size*2.-1.)*stageScale;
-      float d=sampleLiquid(p,stageScale).x;
-      float aa=max(.0015,.94*length(vec2(dFdx(d),dFdy(d))));
-      if(d>aa) {
-        color=vec4(0.,0.,0.,1.);
-        return;
-      }
-      // A small, centered sample triangle keeps the bevel reflections
-      // continuous across pixels even when the silhouette is moving.
-      float e=clamp(2.2/min(size.x,size.y),.0032,.007);
-      float north=sampleLiquid(p+vec2(0.,e),stageScale).y;
-      float east=sampleLiquid(p+vec2(.866,-.5)*e,stageScale).y;
-      float west=sampleLiquid(p+vec2(-.866,-.5)*e,stageScale).y;
-      vec2 slope=vec2(1.155*(east-west),1.333*(north-.5*(east+west)))/e;
-      vec3 n=normalize(vec3(-slope*vec2(.74,.76),1.));
-      vec3 eye=normalize(vec3(-.13*p.x,-.29-.08*p.y,.96));
-      vec3 silver=reflectAlloy(eye,n,p,d,aa);
-      silver+=.008*filmGrain(gl_FragCoord.xy);
-      color=vec4(max(silver,vec3(0.))*(1.-smoothstep(-aa,aa,d)),1.);
+      #ifdef BUILD_HEIGHT
+        vec2 h=sampleLiquid(p,stageScale);
+        float d12=floor(clamp(4.*h.x+.5,0.,1.)*4095.+.5);
+        float z20=floor(clamp(h.y+.5,0.,1.)*1048575.+.5);
+        color=vec4(floor(d12/16.),mod(d12,16.)*16.+floor(z20/65536.),
+                   mod(floor(z20/256.),256.),mod(z20,256.))/255.;
+      #else
+        ivec2 i=ivec2(gl_FragCoord.xy);
+        vec2 mid=fieldAt(i);
+        float d=mid.x;
+        float aa=max(.0015,.86*length(vec2(dFdx(d),dFdy(d))));
+        if(d>aa){color=vec4(0.,0.,0.,1.);return;}
+        vec2 stepSize=stageScale*2./size;
+        vec2 slope=vec2(fieldAt(i+ivec2(1,0)).y-fieldAt(i-ivec2(1,0)).y,
+                        fieldAt(i+ivec2(0,1)).y-fieldAt(i-ivec2(0,1)).y)/stepSize;
+        vec3 n=normalize(vec3(-slope*vec2(.72,.74),1.));
+        vec3 eye=normalize(vec3(-.13*p.x,-.29-.08*p.y,.96));
+        vec3 silver=reflectAlloy(eye,n,p,d,aa);
+        silver+=.006*filmGrain(gl_FragCoord.xy);
+        color=vec4(max(silver,vec3(0.))*(1.-smoothstep(-aa,aa,d)),1.);
+      #endif
     }`;
-  const program=gl.createProgram(),loc={};
-  for(const [kind,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
-    const shader=gl.createShader(kind);
-    gl.shaderSource(shader,source);
-    gl.compileShader(shader);
-    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){
-      console.error(gl.getShaderInfoLog(shader));return false;
+  // Store a narrow 12-bit edge band and 20-bit surface height in RGBA8.
+  // Subpixel height differences keep specular strips smooth at high DPI.
+  // This keeps complex field evaluation down to once per texel with no
+  // floating-point texture extension or filter requirement.
+  function pass(defines) {
+    const program=gl.createProgram(),loc={};
+    const frag=fs.replace('#version 300 es','#version 300 es\n'+defines);
+    for (const [kind,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,frag]]) {
+      const shader=gl.createShader(kind);
+      gl.shaderSource(shader,source);
+      gl.compileShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){
+        console.error(gl.getShaderInfoLog(shader));return null;
+      }
+      gl.attachShader(program,shader);
+      gl.deleteShader(shader);
     }
-    gl.attachShader(program,shader);
-    gl.deleteShader(shader);
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
+    for(const key of ['size','gesture','axis','tide','alloy','t','ember','nodes','heightTex'])
+      loc[key]=gl.getUniformLocation(program,key);
+    return {program,loc};
   }
-  gl.linkProgram(program);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS))return false;
-  gl.useProgram(program);
-  for(const key of ['size','gesture','axis','tide','alloy','t','ember'])loc[key]=gl.getUniformLocation(program,key);
+  const heightPass=pass('#define BUILD_HEIGHT'),lightPass=pass('');
+  if(!heightPass||!lightPass)return false;
+  const {program,loc}=heightPass;
+  const tex=gl.createTexture(),target=gl.createFramebuffer();
+  gl.disable(gl.DITHER);
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  for (const param of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])
+    gl.texParameteri(gl.TEXTURE_2D,param,gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const api=window.VenomEngine;
   const {cos,sin,abs,hypot,min,max,exp}=Math;
   const clamp=(x,a=0,b=1)=>max(a,min(b,x));
@@ -223,6 +273,37 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
   let nx=.89,ny=.46,inside=false,cooldown=0,paused=false,visible=false,previous=0,frame=0;
   let demoTime=-1,quality=1,stable=0,slow=0;
   const alloy=[1,0,0,0];
+  // Each pool responds to a travelling pressure front and the nearest finger.
+  const nodes=new Float32Array(16), currents=new Float32Array(8);
+  const rest=[[-.379,.31,.08],[.356,.369,1.7],[-.337,-.376,4.75],[.373,-.345,3.1]];
+  function stepSurface(dt,first=false) {
+    const phase=.61*t+.58*sin(.363*t)+.31*cos(.184*t)-.55;
+    const suction=ramp((.5+.5*sin(phase)-.16)/.76);
+    const wind=.078*sin(.37*t)+.155*suction*sin(.714*t+.43);
+    const spin=sin(wind),co=cos(wind);
+    for(let i=0;i<4;i++) {
+      const [a,b,seed]=rest[i],j=4*i,z=2*i;
+      const bath=clamp(.80*suction+.26*sin(phase-seed+.74)+.135);
+      const swell=sin(1.04*t-.64*seed+.2*sin(.24*t));
+      const dx=a*(1.033-.405*bath)+.036*sin(.85*t+seed)+.021*swell;
+      const dy=b*(1.033-.395*bath)+.052*cos(.79*t+seed)+.041*sin(.54*t-1.4*seed);
+      let tx=co*dx-spin*dy,ty=co*dy+spin*dx;
+      const dist=hypot(x-tx,y*1.28-ty);
+      const grip=pull*(1-cut)*exp(-dist*dist*4.3);
+      tx+=(x-tx)*grip*.42;
+      ty+=(y*1.28-ty)*grip*.45;
+      if(first){nodes[j]=tx; nodes[j+1]=ty;}
+      const spring=26+21*physics.tension+15*grip;
+      const damp=exp(-dt*(5.9+4.5*physics.viscosity));
+      currents[z]=(currents[z]+spring*dt*(tx-nodes[j]))*damp;
+      currents[z+1]=(currents[z+1]+spring*dt*(ty-nodes[j+1]))*damp;
+      nodes[j]+=currents[z]*dt;
+      nodes[j+1]+=currents[z+1]*dt;
+      nodes[j+2]=bath;
+      nodes[j+3]=wind+.13*swell+.23*bath*sin(.47*t+seed);
+    }
+  }
+  stepSurface(0,true);
   function render(){
     // Each current pulls one upper pane into a droplet, then returns it.
     const rounds=t/8.3;
@@ -232,6 +313,10 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
     const turn=ramp((cycle-.94)/.06);
     const side=Math.floor(rounds)%2===0?turn:1-turn;
     const heading=direction+(Math.PI-2*direction)*side;
+    gl.bindTexture(gl.TEXTURE_2D,null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.useProgram(program);
+    gl.uniform4fv(loc.nodes,nodes);
     gl.uniform1f(loc.t,t);
     gl.uniform2f(loc.size,canvas.width,canvas.height);
     gl.uniform4fv(loc.alloy,alloy);
@@ -240,16 +325,31 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
     gl.uniform4f(loc.axis,nx,ny,heat,physics.tension);
     gl.uniform3f(loc.tide,cos(heading),sin(heading),swell);
     gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.useProgram(lightPass.program);
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    const light=lightPass.loc;
+    gl.uniform1i(light.heightTex,0);
+    gl.uniform4fv(light.nodes,nodes);
+    gl.uniform1f(light.t,t);
+    gl.uniform1f(light.ember,physics.emberGlow);
+    gl.uniform4fv(light.alloy,alloy);
+    gl.uniform2f(light.size,canvas.width,canvas.height);
+    gl.drawArrays(gl.TRIANGLES,0,3);
     canvas.classList.add('live');canvas.parentElement.classList.add('ready');
     stateInfo.separation=cut;stateInfo.attraction=pull;
     stateInfo.phase=cut>.87?'separated':cut>.02?(pointer===null?'merging':'stretching'):pull>.1?'attracted':'flow';
   }
+  let allocated=false;
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const factor=min(2,Math.sqrt(3600000/(w*h)),max(1.4,devicePixelRatio))*quality;
     const width=Math.round(w*factor),height=Math.round(h*factor);
-    if(width!==canvas.width||height!==canvas.height){
+    if(width!==canvas.width||height!==canvas.height||!allocated){
+      gl.bindTexture(gl.TEXTURE_2D,tex);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      allocated=true;
       canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);
     }
   }
@@ -290,6 +390,7 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
     }
     targetHeat*=exp(-dt*3.5);
     heat+=(targetHeat-heat)*follow;
+    stepSurface(dt);
     stateInfo.shear=heat;
   }
   function draw(now){

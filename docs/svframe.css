@@ -1,0 +1,111 @@
+/* The project and large desktop use the same Arke session. */
+body.sv-standalone > :is(.sitebar,footer,.skip),
+body.sv-standalone #main > :not(#desktop-os),
+body.sv-standalone #desktop-os > #desktop > :not(#os-mount) {display:none!important}
+body.sv-standalone #desktop-os, body.sv-standalone #desktop-os > #desktop {
+  width:100%;max-width:none;height:100vh;height:100dvh;min-height:0;margin:0;padding:0;border:0;
+}
+body.sv-standalone #desktop-os {
+  position:fixed;inset:0;overflow:hidden;z-index:101;background:#0a0c0e;
+}
+body.sv-standalone #os-mount {max-width:none;width:100%;margin:0;border:0;border-radius:0}
+body:not(.sv-standalone) #os-mount :is(.sv-hints,.sv-pause,.sv-watch),
+body:not(.sv-standalone) #os-mount .sv-return::before {display:none}
+body:not(.sv-standalone) #os-mount .sv-return {pointer-events:none}
+body:not(.sv-standalone) #desktop-os,body:not(.sv-standalone) #desktop {scroll-margin-top:76px}
+
+/* Caption materials are tied to the program, not the current wallpaper. */
+#os-mount .rw-os-root .rw-win[data-frame] {
+  border-radius:0;
+  border:1px solid #545454;
+  background:#212122;
+  box-shadow:0 11px 32px #02020760,0 3px 7px #0004;
+  --cap-height:36px;
+  --cap-color:#efefef;
+  --cap-bg:#202022;
+}
+#os-mount .rw-os-root .rw-win[data-frame].is-active {border-color:#287ead}
+#os-mount .rw-os-root .rw-win[data-frame]::after {display:none}
+#os-mount .rw-os-root .rw-win[data-frame="classic"] {
+  --cap-height:30px;--cap-bg:#f6f6f6;--cap-color:#606064;
+  background:#f3f3f3;
+}
+#os-mount .rw-os-root .rw-win.is-active[data-frame="classic"] {
+  --cap-bg:#0078d4;--cap-color:#fff;border-color:#0065ac;
+}
+#os-mount .rw-os-root .rw-win[data-frame="light"] {
+  --cap-height:30px;--cap-bg:#fefefe;--cap-color:#17171a;
+}
+#os-mount .rw-os-root .rw-win[data-frame="terminal"] {--cap-height:39px;--cap-bg:#2c2c2c}
+#os-mount .rw-os-root .rw-win[data-frame] > .rw-win-bar {
+  display:flex;align-items:center;
+  flex:0 0 var(--cap-height);height:var(--cap-height);min-height:var(--cap-height);
+  padding:0 0 0 7px;border:0;background:var(--cap-bg);color:var(--cap-color);
+}
+#os-mount .rw-os-root .rw-win[data-frame] .rw-win-title {
+  font:400 12px/1.2 "Segoe UI","Microsoft YaHei UI","Malgun Gothic",sans-serif;
+  gap:5px;min-width:0;letter-spacing:normal;
+}
+#os-mount .rw-os-root .rw-win[data-frame] .rw-win-glyph {width:16px;height:16px;flex:0 0 16px}
+#os-mount .rw-os-root .rw-win[data-frame] .rw-win-glyph > :is(.sv09-icon,svg,img){width:100%;height:100%}
+#os-mount .rw-os-root .rw-win[data-frame] .rw-win-name {color:inherit;font:inherit}
+#os-mount .rw-os-root .rw-win[data-frame] .rw-win-btns {margin-left:auto;gap:0;align-self:stretch}
+#os-mount .rw-os-root .rw-win[data-frame] .rw-wc-btn {
+  height:100%;min-height:0;width:45px;background:none;border-radius:0;color:inherit;font:400 13px/1 "Segoe UI",sans-serif;
+}
+#os-mount .rw-os-root .rw-win[data-frame] .rw-wc-btn:hover {background:#90969f42}
+#os-mount .rw-os-root .rw-win[data-frame] .rw-wc-btn.is-close:hover {background:#c42b1c;color:#fff}
+#os-mount .rw-os-root .rw-win[data-frame] .rw-ws-move {display:none}
+#os-mount .rw-os-root .rw-win[data-frame].rw-wm-dragging {border-color:#acb9e9;box-shadow:0 16px 42px #02010bbc,0 0 11px #bcc6eb35}
+#os-mount .rw-os-root .rw-win[data-app-id="notepad3"]:not(.is-active) {--cap-bg:#202020;--cap-color:#aaa}
+#os-mount .rw-os-root .rw-win:is([data-app-id="xbox"],[data-app-id="xboxce"]) {--cap-bg:#080809}
+#os-mount .rw-os-root .rw-win:is([data-app-id="xbox"],[data-app-id="xboxce"]) .rw-win-title {visibility:hidden}
+#os-mount .rw-os-root .rw-win:is([data-app-id="argus"],[data-app-id="arke"]) {
+  container: sv-shell / inline-size;
+}
+#os-mount .rw-os-root .rw-win[data-app-id="arke"] {--cap-bg:#19191b;background:#19191b}
+#os-mount .rw-os-root .rw-win[data-app-id="argus"] {--cap-bg:#222224;background:#222224}
+#os-mount .rw-os-root .rw-win:is([data-app-id="argus"],[data-app-id="arke"]) .rw-wc-btn {width:36px}
+@container sv-shell (min-width:650px) {
+  #os-mount .rw-os-root .rw-win[data-app-id="arke"] .rw-arke-header {min-height:44px;padding:4px 132px 4px 42px}
+  #os-mount .rw-os-root .rw-win[data-app-id="arke"] .rw-win-bar {background:transparent}
+  #os-mount .rw-os-root .rw-win[data-app-id="argus"] .rw-win-body:has(.sva-search-row) {
+    position:relative;margin-top:-36px;pointer-events:none;background:transparent;
+  }
+  #os-mount .rw-os-root .rw-win[data-app-id="argus"] .sva:has(.sva-search-row) {background:transparent}
+  #os-mount .rw-os-root .rw-win[data-app-id="argus"] .sva-search-row {height:36px}
+  #os-mount .rw-os-root .rw-win[data-app-id="argus"] :is(.sva-page-bar,.sva-content,.sva-popup,.sva-search,.sva-status,.sva-overlay,button,input) {pointer-events:auto}
+}
+#os-mount .rw-os-root .rw-win[data-app-id="calculator"] .rw-win-body {overflow:auto}
+#os-mount .rw-os-root .rw-win[data-app-id="calculator"] .sva-calc-inner {padding:7px 9px}
+#os-mount .rw-os-root .rw-win[data-app-id="calculator"] .sva-calc-keys {gap:4px;grid-auto-rows:30px}
+#os-mount .rw-os-root .rw-win[data-app-id="calculator"] .sva-calc-keys button {min-height:0;height:auto}
+#os-mount .rw-os-root .rw-win[data-app-id="narrator"] .rw-win-body {overflow:auto}
+#os-mount .rw-os-root .rw-win[data-app-id="snip"] .rw-win-body {overflow:auto}
+@media (max-width:650px),(pointer:coarse) {
+  #os-mount .rw-os-root .rw-win[data-frame]:not([data-frame="terminal"]) {--cap-height:36px}
+  #os-mount .rw-os-root .rw-win[data-frame] .rw-wc-btn {width:36px}
+}
+
+#os-mount .rw-os-root .rw-win[data-property-page="properties"] [data-wc]:not([data-wc="close"]) {display:none}
+#os-mount .rw-os-root .rw-win[data-frame] .rw-win-glyph {pointer-events:auto;cursor:default}
+#os-mount .rw-os-root .rw-win[data-file-mode="compat"] .rw-arke-home-tiles {grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:1px}
+#os-mount .rw-win[data-file-mode="compat"] .rw-arke-home-tiles button {min-height:33px;padding:4px;flex-direction:row;justify-content:flex-start;border-radius:0}
+#os-mount .rw-win[data-file-mode="compat"] .rw-arke-home-tiles svg {width:16px;height:16px}
+#os-mount .rw-win[data-file-mode="compat"] .rw-arke-pro {font-size:12px}
+#os-mount .rw-win[data-file-mode="compat"] .rw-arke-detail tbody tr {height:22px}
+#os-mount .rw-win[data-file-mode="compat"] .rw-arke-detail td {padding-block:1px}
+#os-mount .rw-os-root .rw-sv-bar-popup.sv-native-menu {
+  min-width:min(206px,calc(100% - 12px));max-width:calc(100% - 12px);
+  background:#2b2b2b;color:#fff;border-radius:0;border:1px solid #858585;padding:1px 2px 2px;
+  box-shadow:3px 4px 9px #0006;backdrop-filter:none;
+}
+#os-mount .rw-os-root .sv-native-menu[data-bar-popup^="app:"] {min-width:min(194px,calc(100% - 12px))}
+#os-mount .rw-os-root .sv-native-menu .rw-sv-menu-row {min-height:22px;grid-template-columns:20px minmax(0,1fr);gap:5px;
+  font:400 13px/18px "Segoe UI","Microsoft YaHei UI","Malgun Gothic",sans-serif;position:relative;
+  border:0;padding:2px 16px 2px 9px;background:transparent;border-radius:0}
+#os-mount .rw-os-root .sv-native-menu .rw-sv-menu-row:is(:hover,:focus-visible):enabled {background:#434343;outline:0}
+#os-mount .rw-os-root .sv-native-menu hr {margin:4px 6px;border-color:#ffffff18}
+@media (pointer:coarse) {
+  #os-mount .rw-os-root .sv-native-menu .rw-sv-menu-row {min-height:34px}
+}

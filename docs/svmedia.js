@@ -3,8 +3,19 @@
 
   const BUILD = '29716.1001';
   const CLIP_IDS = ['start', 'switch', 'arke', 'argus', 'recover', 'firewall', 'boot', 'setup'];
-  const GAMING_IDS = ['gamebar', 'xbox', 'xboxce', 'wmp', 'wmplegacy', 'footage'];
-  const renderers = { gamebar, store, odr, wmp: player, wmplegacy: player, xbox, xboxce: xbox, xps };
+  const renderers = { store, wmp: player, wmplegacy: player, xbox, xboxce: xbox, xps };
+  const startupCopy = {
+    gamebar: [
+      'Game Bar 未显示游戏栏浮层。',
+      'Game Bar did not display an overlay.',
+      'Game Bar 오버레이가 표시되지 않았습니다.'
+    ],
+    odr: [
+      'Odr.exe 未显示独立窗口。',
+      'Odr.exe did not open a separate window.',
+      'Odr.exe의 별도 창이 표시되지 않았습니다.'
+    ]
+  };
   const localize = lang => (zh, en, ko) => lang === 'ko' ? ko : lang === 'en' ? en : zh;
   const normalize = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase();
 
@@ -43,6 +54,40 @@
     control.setAttribute('aria-pressed', String(Boolean(selected)));
   }
 
+  function menu(parent, text, items) {
+    const group = node(parent, 'div', 'svm-menu');
+    const trigger = button(group, text + ' ▾', () => expand(panel.hidden), 'svm-menu-trigger');
+    trigger.setAttribute('aria-expanded', 'false');
+    const panel = node(group, 'div', 'svm-menu-panel');
+    panel.hidden = true;
+    function expand(open) {
+      if (open) {
+        for (const other of parent.querySelectorAll('.svm-menu-trigger')) {
+          if (other !== trigger && other.getAttribute('aria-expanded') === 'true') other.click();
+        }
+      }
+      panel.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+    }
+    for (const [label, action] of items) {
+      button(panel, label, () => {
+        expand(false);
+        trigger.focus({ preventScroll: true });
+        action();
+      });
+    }
+    group.addEventListener('focusout', event => {
+      if (!group.contains(event.relatedTarget)) expand(false);
+    });
+    group.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || panel.hidden) return;
+      event.stopPropagation();
+      expand(false);
+      trigger.focus({ preventScroll: true });
+    });
+    return { trigger, panel };
+  }
+
   function nav(parent, labels, selected, choose, label, className = '') {
     const toolbar = node(parent, 'nav', className);
     toolbar.setAttribute('aria-label', label);
@@ -70,11 +115,6 @@
     return badge;
   }
 
-  function openClip(api, clip) {
-    if (clip) api.open('footage', { clip });
-    else api.open('footage');
-  }
-
   function clipsFor(api) {
     const source = api.state.footage?.clips || CLIP_IDS;
     return CLIP_IDS.filter(id => source.includes(id));
@@ -91,11 +131,13 @@
     return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
   }
 
+  function startupFeedback(id, lang) {
+    if (Object.hasOwn(startupCopy, id)) return localize(String(lang).slice(0, 2))(...startupCopy[id]);
+  }
+
   function mount(id, body, api) {
     if (!Object.hasOwn(renderers, id)) return undefined;
-    const model = api.state.svMedia || (api.state.svMedia = {
-      players: {}, storeHistory: [], captures: [], profile: ''
-    });
+    const model = api.state.svMedia || (api.state.svMedia = { players: {} });
     const locale = String(api.lang || body.ownerDocument.documentElement.lang).slice(0, 2);
     const L = localize(locale);
     const root = node(body, 'div', 'svm-app svm-' + id);
@@ -110,69 +152,107 @@
 
   function player(root, api, L, model, id) {
     root.classList.add('svm-classic-player');
-    const ids = clipsFor(api);
-    const playerState = model.players[id] || (model.players[id] = {
-      clip: ids[0], positions: {}, repeat: false, view: 'library'
+    api.setTitle?.(L('旧版 Windows Media Player', 'Windows Media Player Legacy', 'Windows Media Player 레거시'));
+    const recordings = clipsFor(api);
+    const saved = model.players[id] || (model.players[id] = {
+      imported: false, playlist: null, playlistClips: [], source: 'library', clip: '', positions: {}, repeat: false, shuffle: false, volume: 50
     });
-    const listLabel = L('播放列表', 'Play queue', '재생 목록');
-    const videoLabel = L('视频库', 'Video library', '비디오 라이브러리');
-    const nowLabel = L('正在播放', 'Now playing', '재생 중');
-    const evidenceLabel = L('打开 SV09 实录', 'Open SV09 recordings', 'SV09 녹화 열기');
-    const playLabel = L('播放', 'Play', '재생');
-    const pauseLabel = L('暂停', 'Pause', '일시 정지');
-    const timelineLabel = L('播放进度', 'Playback position', '재생 위치');
+    saved.source ??= 'library';
+    const labels = {
+      library: L('媒体库', 'Library', '라이브러리'),
+      playlists: L('播放列表', 'Playlists', '재생 목록'),
+      music: L('音乐', 'Music', '음악'),
+      artists: L('艺术家', 'Artists', '아티스트'),
+      albums: L('唱片集', 'Albums', '앨범'),
+      genres: L('流派', 'Genres', '장르'),
+      videos: L('视频', 'Videos', '비디오'),
+      pictures: L('图片', 'Pictures', '사진'),
+      other: L('其他媒体库', 'Other libraries', '다른 라이브러리'),
+      title: L('标题', 'Title', '제목'),
+      length: L('时长', 'Length', '길이'),
+      play: L('播放', 'Play', '재생'),
+      pause: L('暂停', 'Pause', '일시 정지'),
+      burn: L('刻录', 'Burn', '굽기'),
+      now: L('正在播放', 'Now playing', '재생 중'),
+      open: L('添加 SV09 无声实录', 'Add silent SV09 recordings', 'SV09 무음 녹화 추가'),
+      search: L('搜索媒体库', 'Search library', '라이브러리 검색')
+    };
+    let category = 'music';
+    let sideMode = '';
+    let history = [category];
+    let historyIndex = 0;
+    let selected = '';
+    let ready = false;
+    let loadToken = 0;
+    let disposed = false;
 
     const header = node(root, 'header', 'svm-player-header');
-    const title = node(header, 'div', 'svm-player-brand');
-    icon(title, api, id);
-    node(title, 'strong', '', L('媒体库', 'Media library', '미디어 라이브러리') + ' › ' + videoLabel);
-    const alternate = id === 'wmp' ? 'wmplegacy' : 'wmp';
-    button(header, api.name(alternate), () => api.open(alternate));
-    button(header, evidenceLabel, () => openClip(api, playerState.clip));
+    const back = symbol(header, '‹', L('后退', 'Back', '뒤로'), () => goHistory(-1));
+    const forward = symbol(header, '›', L('前进', 'Forward', '앞으로'), () => goHistory(1));
+    const breadcrumb = node(header, 'strong', 'svm-player-brand');
+    const updateSide = nav(header, { play: labels.play, burn: labels.burn }, '', key => {
+      sideMode = sideMode === key ? '' : key;
+      renderSide();
+    }, L('列表窗格', 'List pane', '목록 창'), 'svm-player-tabs');
     const toolbar = node(root, 'div', 'svm-player-toolbar');
-    const updateToolbar = nav(toolbar, { library: videoLabel, playing: nowLabel }, playerState.view, setView, api.name(id));
-    const filter = searchInput(toolbar, L('搜索视频库', 'Search video library', '비디오 라이브러리 검색'));
-
-    const layout = node(root, 'div', 'svm-player-content');
-    const queue = node(layout, 'section', 'svm-queue');
-    queue.setAttribute('aria-label', listLabel);
-    node(queue, 'h3', '', L('媒体库', 'Media library', '미디어 라이브러리'));
-    const updateTree = nav(queue, { library: '▸ ' + videoLabel, playing: '▸ ' + nowLabel }, playerState.view, setView, listLabel);
-    node(queue, 'h3', '', listLabel);
-    const entries = new Map();
-    for (const [index, clip] of ids.entries()) {
-      const select = button(queue, '', () => selectClip(index, true), 'svm-queue-entry');
-      node(select, 'span', '', clipTitle(api, clip));
-      entries.set(clip, select);
-    }
-
-    const stage = node(layout, 'section', 'svm-player-stage');
-    const library = node(layout, 'section', 'svm-player-library');
-    library.setAttribute('aria-label', videoLabel);
-    const table = node(library, 'table');
-    const columns = node(node(table, 'thead'), 'tr');
-    for (const label of [L('标题', 'Title', '제목'), L('格式', 'Format', '형식')]) {
-      node(columns, 'th', '', label).scope = 'col';
-    }
-    const rows = node(table, 'tbody');
-    const libraryFeedback = status(library, 'svm-note');
-    function renderLibrary() {
-      rows.replaceChildren();
-      const needle = normalize(filter.value).trim();
-      let found = 0;
-      for (const [index, clip] of ids.entries()) {
-        if (!normalize(clipTitle(api, clip) + ' ' + clip).includes(needle)) continue;
-        const row = node(rows, 'tr');
-        button(node(row, 'td'), '▶  ' + clipTitle(api, clip), () => selectClip(index, true));
-        node(row, 'td', '', 'MP4');
-        found += 1;
-      }
-      libraryFeedback.textContent = found ? '' : L('没有匹配的视频。', 'No matching videos.', '일치하는 비디오가 없습니다.');
-    }
+    const menuGroup = node(toolbar, 'div', 'svm-player-menus');
+    const organize = menu(menuGroup, L('组织', 'Organize', '구성'), [
+      [L('管理视频库', 'Manage video library', '비디오 라이브러리 관리'), openImport],
+      [L('清除添加的实录', 'Remove added recordings', '추가한 녹화 제거'), removeRecordings]
+    ]);
+    const clearRecordings = organize.panel.querySelectorAll('button')[1];
+    menu(menuGroup, L('媒体流', 'Stream', '스트림'), [[
+      L('查看流式播放状态', 'View streaming status', '스트리밍 상태 보기'),
+      () => showLibraryDialog('stream')
+    ]]);
+    button(menuGroup, L('创建播放列表', 'Create playlist', '재생 목록 만들기'), () => {
+      chooseCategory('playlists');
+      playlistForm.hidden = false;
+      playlistName.value = saved.playlist || '';
+      playlistName.focus();
+    }, 'svm-menu-trigger');
+    const filter = searchInput(toolbar, labels.search);
+    filter.placeholder = L('搜索', 'Search', '검색');
     filter.addEventListener('input', () => {
-      setView('library');
+      if (!stage.hidden) setNowPlaying(false);
       renderLibrary();
     });
+
+    const layout = node(root, 'div', 'svm-player-content');
+    const tree = node(layout, 'nav', 'svm-queue');
+    tree.setAttribute('aria-label', labels.library);
+    const entries = new Map();
+    for (const [key, glyph] of Object.entries({
+      library: '▤', playlists: '▣', music: '♫', artists: '♙', albums: '◉', genres: '◌',
+      videos: '▸', pictures: '▧', other: '▱'
+    })) {
+      const control = button(tree, '', () => chooseCategory(key));
+      control.title = labels[key];
+      node(control, 'span', '', glyph).setAttribute('aria-hidden', 'true');
+      node(control, 'span', '', labels[key]);
+      control.classList.toggle('svm-player-child', ['artists', 'albums', 'genres'].includes(key));
+      entries.set(key, control);
+    }
+    const main = node(layout, 'section', 'svm-player-main');
+    const library = node(main, 'div', 'svm-player-library');
+    const playlistForm = node(library, 'form', 'svm-player-playlist-form');
+    playlistForm.hidden = true;
+    const playlistLabel = node(playlistForm, 'label', '', L('播放列表名称', 'Playlist name', '재생 목록 이름'));
+    const playlistName = node(playlistLabel, 'input');
+    playlistName.required = true;
+    playlistName.maxLength = 64;
+    node(playlistForm, 'button', '', L('保存', 'Save', '저장')).type = 'submit';
+    button(playlistForm, L('取消', 'Cancel', '취소'), () => { playlistForm.hidden = true; });
+    playlistForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!playlistName.value.trim()) return;
+      saved.playlist = playlistName.value.trim();
+      playlistForm.hidden = true;
+      renderLibrary();
+    });
+    const tables = node(library, 'div', 'svm-player-tables');
+    const stage = node(main, 'section', 'svm-player-stage');
+    stage.hidden = true;
     const media = node(stage, 'video', 'svm-video');
     media.muted = true;
     media.defaultMuted = true;
@@ -182,331 +262,407 @@
     const caption = node(stage, 'div', 'svm-player-caption');
     const clipName = node(caption, 'strong');
     node(caption, 'span', '', L('无声实录', 'Silent recording', '무음 녹화'));
-    const feedback = status(stage, 'svm-player-feedback');
+    const playbackFeedback = status(stage, 'svm-player-feedback');
+    const side = node(layout, 'aside', 'svm-player-side');
 
-    const controls = node(root, 'footer', 'svm-transport');
-    const timeRow = node(controls, 'div', 'svm-time-row');
+    const dialog = node(root, 'section', 'svm-player-dialog');
+    dialog.hidden = true;
+    dialog.setAttribute('role', 'dialog');
+    const transport = node(root, 'footer', 'svm-transport');
+    const timeRow = node(transport, 'div', 'svm-time-row');
     const elapsed = node(timeRow, 'output', '', '0:00');
-    const progress = node(timeRow, 'input', 'svm-progress');
-    progress.type = 'range';
-    progress.step = '0.05';
-    progress.min = '0';
-    progress.max = '0';
-    progress.value = '0';
-    progress.setAttribute('aria-label', timelineLabel);
+    const seek = node(timeRow, 'input', 'svm-progress');
+    seek.type = 'range';
+    seek.step = '.05';
+    seek.min = '0';
+    seek.setAttribute('aria-label', L('播放进度', 'Playback position', '재생 위치'));
     const duration = node(timeRow, 'output', '', '0:00');
-
-    const bar = node(controls, 'div', 'svm-player-buttons');
-    const repeat = symbol(bar, '↻', L('单片循环', 'Repeat clip', '현재 영상 반복'), () => {
-      playerState.repeat = !playerState.repeat;
-      media.loop = playerState.repeat;
-      setPressed(repeat, playerState.repeat);
+    const bar = node(transport, 'div', 'svm-player-buttons');
+    const shuffle = symbol(bar, '⇄', L('随机播放', 'Shuffle', '셔플'), () => {
+      saved.shuffle = !saved.shuffle;
+      updateControls();
     });
-    const previous = symbol(bar, '⏮', L('上一段', 'Previous clip', '이전 영상'), () => step(-1));
-    const play = symbol(bar, '▶', playLabel, togglePlayback, 'svm-play');
-    symbol(bar, '■', L('停止', 'Stop', '정지'), () => {
+    const repeat = symbol(bar, '↻', L('重复播放', 'Repeat', '반복'), () => {
+      saved.repeat = !saved.repeat;
+      media.loop = saved.repeat;
+      setPressed(repeat, saved.repeat);
+    });
+    const stop = symbol(bar, '■', L('停止', 'Stop', '정지'), () => {
       media.pause();
       if (media.readyState >= 1) media.currentTime = 0;
     });
-    const next = symbol(bar, '⏭', L('下一段', 'Next clip', '다음 영상'), () => step(1));
-    let disposed = false;
-    let selectedIndex = Math.max(0, ids.indexOf(playerState.clip));
-    let loadToken = 0;
-    let loaded = false;
+    const previous = symbol(bar, '⏮', L('上一个', 'Previous', '이전'), () => step(-1));
+    const play = symbol(bar, '▶', labels.play, togglePlayback, 'svm-play');
+    const next = symbol(bar, '⏭', L('下一个', 'Next', '다음'), () => step(1));
+    const volume = node(bar, 'input', 'svm-player-volume');
+    volume.type = 'range';
+    volume.min = '0';
+    volume.max = '100';
+    volume.value = String(saved.volume);
+    volume.setAttribute('aria-label', L('音量', 'Volume', '볼륨'));
+    media.volume = saved.volume / 100;
+    volume.addEventListener('input', () => { saved.volume = Number(volume.value); media.volume = saved.volume / 100; });
+    const switchView = symbol(transport, '▦', labels.now, () => setNowPlaying(stage.hidden), 'svm-player-switch');
 
-    function setView(view) {
-      playerState.view = view;
-      stage.hidden = view !== 'playing';
-      library.hidden = view !== 'library';
-      if (stage.hidden) media.pause();
-      updateToolbar(view);
-      updateTree(view);
+    function openImport() { showLibraryDialog('import'); }
+    function showLibraryDialog(kind) {
+      dialog.replaceChildren();
+      const importing = kind === 'import';
+      dialog.hidden = false;
+      const title = importing ? L('视频库位置', 'Video Library Locations', '비디오 라이브러리 위치') : L('媒体流', 'Media streaming', '미디어 스트리밍');
+      dialog.setAttribute('aria-label', title);
+      node(dialog, 'h3', '', title);
+      node(dialog, 'p', 'svm-note', importing
+        ? L('可添加本演示中的本地无声实录。', 'You can add the silent recordings included in this demo.', '이 데모의 무음 녹화를 추가할 수 있습니다.')
+        : L('此会话中没有可用的媒体流设备。', 'There are no streaming devices in this session.', '이 세션에 스트리밍 장치가 없습니다.'));
+      if (importing) {
+        const add = button(dialog, labels.open, () => {
+          saved.imported = true;
+          dialog.hidden = true;
+          chooseCategory('videos');
+          renderSide();
+          updateControls();
+          entries.get('videos').focus({ preventScroll: true });
+        }, 'svm-primary');
+        add.disabled = !recordings.length || saved.imported;
+      }
+      const returnFocus = root.ownerDocument.activeElement;
+      const close = button(dialog, L('关闭', 'Close', '닫기'), () => {
+        dialog.hidden = true;
+        returnFocus?.focus({ preventScroll: true });
+      });
+      const first = dialog.querySelector('button');
+      (first.disabled ? close : first).focus({ preventScroll: true });
     }
 
-    function updateTime() {
-      const ready = loaded && Number.isFinite(media.duration) && media.duration > 0;
-      progress.disabled = !ready;
-      progress.max = ready ? String(media.duration) : '0';
-      progress.value = ready ? String(media.currentTime) : '0';
-      elapsed.value = positionTime(media.currentTime);
-      duration.value = positionTime(media.duration);
-      progress.setAttribute('aria-valuetext', elapsed.value + ' / ' + duration.value);
-      if (loaded && ids[selectedIndex]) playerState.positions[ids[selectedIndex]] = media.currentTime;
+    function removeRecordings() {
+      saved.imported = false;
+      saved.source = 'library';
+      saved.positions = {};
+      saved.playlistClips = [];
+      clearSelection();
+      setNowPlaying(false);
+      renderLibrary();
+      renderSide();
+      updateControls();
     }
 
-    function updatePlay() {
-      const stopped = media.paused || media.ended;
-      const label = stopped ? playLabel : pauseLabel;
-      play.textContent = stopped ? '▶' : 'Ⅱ';
-      play.setAttribute('aria-label', label);
-      play.title = label;
+    function setNowPlaying(active) {
+      stage.hidden = !active;
+      library.hidden = active;
+      switchView.setAttribute('aria-label', active ? labels.library : labels.now);
+      switchView.title = active ? labels.library : labels.now;
+      if (!active) media.pause();
+      if (active && !selected) clipName.textContent = L('没有待播放的项目', 'No item queued', '대기 중인 항목 없음');
     }
 
-    function startPlayback() {
-      const focusTransport = library.contains(root.ownerDocument.activeElement);
-      setView('playing');
-      if (focusTransport) play.focus({ preventScroll: true });
+    function chooseCategory(key) {
+      if (category !== key) {
+        history = history.slice(0, historyIndex + 1);
+        history.push(key);
+        historyIndex += 1;
+      }
+      updateCategory(key);
+    }
+
+    function goHistory(direction) {
+      historyIndex += direction;
+      updateCategory(history[historyIndex]);
+    }
+
+    function updateCategory(key) {
+      category = key;
+      filter.value = '';
+      playlistForm.hidden = true;
+      setNowPlaying(false);
+      renderLibrary();
+    }
+
+    function emptyMessage() {
+      if (filter.value.trim()) return L('找不到匹配的项目。', 'No items match your search.', '일치하는 항목이 없습니다.');
+      if (category === 'music') return L('音乐库中没有项目。', 'Your music library is empty.', '음악 라이브러리가 비어 있습니다.');
+      if (category === 'videos') return L('视频库中没有项目。', 'Your video library is empty.', '비디오 라이브러리가 비어 있습니다.');
+      return L('没有项目。', 'There are no items.', '항목이 없습니다.');
+    }
+
+    function renderLibrary() {
+      tables.replaceChildren();
+      const isMusic = category === 'music';
+      tables.classList.toggle('svm-player-music', isMusic);
+      breadcrumb.textContent = labels.library + ' › ' + labels[category] +
+        (isMusic ? ' › ' + L('所有音乐', 'All music', '모든 음악') : '');
+      back.disabled = historyIndex === 0;
+      forward.disabled = historyIndex === history.length - 1;
+      entries.forEach((control, key) => setPressed(control, key === category));
+      const table = node(tables, 'table');
+      const columns = node(node(table, 'thead'), 'tr');
+      const headings = isMusic
+        ? [
+            labels.albums, '#', labels.title, labels.length, L('分级', 'Rating', '등급'),
+            L('参与创作的艺术家', 'Contributing artist', '참여 아티스트'), L('作曲者', 'Composer', '작곡가'),
+            L('大小', 'Size', '크기'), L('家长分级', 'Parental rating', '보호자 등급')
+          ]
+        : category === 'videos' ? [labels.title, L('格式', 'Type', '형식'), ...(saved.playlist ? [''] : [])] : [labels.title];
+      for (const label of headings) node(columns, 'th', '', label).scope = 'col';
+      if (isMusic) {
+        const dividers = node(tables, 'div', 'svm-music-dividers');
+        dividers.setAttribute('aria-hidden', 'true');
+        headings.forEach(() => node(dividers, 'span'));
+      }
+      const rows = node(table, 'tbody');
+      const search = normalize(filter.value).trim();
+      if (category === 'videos' && saved.imported) {
+        for (const clip of recordings) {
+          if (!normalize(clipTitle(api, clip) + ' ' + clip).includes(search)) continue;
+          const row = node(rows, 'tr');
+          button(node(row, 'td'), clipTitle(api, clip), () => selectClip(clip, true, 'library'));
+          node(row, 'td', '', 'MP4');
+          if (saved.playlist) {
+            const add = symbol(node(row, 'td'), '+', L('加入播放列表', 'Add to playlist', '재생 목록에 추가') + ' · ' + clipTitle(api, clip), () => {
+              saved.playlistClips.push(clip);
+              add.disabled = true;
+              renderSide();
+              updateControls();
+            });
+            add.disabled = saved.playlistClips.includes(clip);
+          }
+        }
+      }
+      if (category === 'playlists' && saved.playlist && normalize(saved.playlist).includes(search)) {
+        const row = node(rows, 'tr');
+        button(node(row, 'td'), saved.playlist, () => {
+          sideMode = 'play';
+          renderSide();
+        });
+      }
+      if (!rows.children.length) {
+        const empty = node(tables, 'div', 'svm-player-empty');
+        node(empty, 'p', '', emptyMessage());
+        if (isMusic && !search) {
+          node(empty, 'p', '', L(
+            '通过“组织”菜单可以管理本演示的视频库。',
+            'Use Organize to manage the video library in this demo.',
+            '구성 메뉴에서 데모의 비디오 라이브러리를 관리할 수 있습니다.'
+          ));
+        }
+        if (!filter.value.trim() && category === 'videos' && !saved.imported) {
+          button(empty, L('管理视频库', 'Manage video library', '비디오 라이브러리 관리'), openImport);
+        }
+      }
+    }
+
+    function renderSide() {
+      updateSide(sideMode);
+      side.hidden = !sideMode;
+      layout.classList.toggle('svm-player-has-side', Boolean(sideMode));
+      side.replaceChildren();
+      if (!sideMode) return;
+      node(side, 'h3', '', sideMode === 'burn' ? labels.burn : (saved.playlist || labels.playlists));
+      if (sideMode === 'burn') {
+        node(side, 'p', 'svm-note', L('没有可用的光盘刻录机。', 'No disc burner is available.', '사용할 수 있는 디스크 버너가 없습니다.'));
+      } else if (!saved.imported || (saved.playlist && !saved.playlistClips.length)) {
+        node(side, 'p', 'svm-note', L('列表为空。', 'The list is empty.', '목록이 비어 있습니다.'));
+      } else {
+        const source = saved.playlist ? 'playlist' : 'library';
+        for (const clip of playbackQueue(source)) {
+          const row = node(side, 'div', 'svm-player-side-row');
+          const control = button(row, clipTitle(api, clip), () => selectClip(clip, true, source), 'svm-queue-entry');
+            setPressed(control, source === saved.source && clip === selected);
+          if (source === 'playlist') {
+            symbol(row, '×', L('从列表移除', 'Remove from playlist', '재생 목록에서 제거') + ' · ' + clipTitle(api, clip), () => {
+              removePlaylistClip(clip);
+            });
+          }
+        }
+      }
+    }
+
+    function playbackQueue(source = saved.source) {
+      if (!saved.imported) return [];
+      return source === 'playlist' ? saved.playlistClips : recordings;
+    }
+
+    function removePlaylistClip(clip) {
+      const index = saved.playlistClips.indexOf(clip);
+      if (index < 0) return;
+      saved.playlistClips.splice(index, 1);
+      const removingSelection = saved.source === 'playlist' && selected === clip;
+      const replacementIndex = Math.min(index, saved.playlistClips.length - 1);
+      const replacement = removingSelection && saved.playlistClips[replacementIndex];
+      if (replacement) {
+        selectClip(replacement, !media.paused && !media.ended);
+      } else {
+        if (removingSelection) clearSelection();
+        renderSide();
+        updateControls();
+      }
+      renderLibrary();
+      (side.querySelector('button') || entries.get('videos')).focus({ preventScroll: true });
+    }
+
+    function updateControls() {
+      const queue = playbackQueue();
+      const index = queue.indexOf(selected);
+      const timing = ready && Number.isFinite(media.duration) && media.duration > 0;
+      seek.disabled = !timing;
+      seek.max = timing ? String(media.duration) : '0';
+      seek.value = timing ? String(media.currentTime) : '0';
+      elapsed.value = timing ? positionTime(media.currentTime) : '0:00';
+      duration.value = timing ? positionTime(media.duration) : '0:00';
+      if (timing && selected && !media.ended) saved.positions[selected] = media.currentTime;
+      const available = queue.length > 0;
+      const canShuffle = saved.shuffle && queue.length > 1;
+      clearRecordings.disabled = !saved.imported;
+      play.disabled = !available;
+      stop.disabled = index < 0;
+      previous.disabled = index < 0 || (index === 0 && !canShuffle);
+      next.disabled = !available || (index === queue.length - 1 && !canShuffle);
+      shuffle.disabled = !available;
+      repeat.disabled = !available;
+      setPressed(shuffle, saved.shuffle);
+      setPressed(repeat, saved.repeat);
+      const paused = media.paused || media.ended;
+      play.textContent = paused ? '▶' : 'Ⅱ';
+      play.setAttribute('aria-label', paused ? labels.play : labels.pause);
+      play.title = paused ? labels.play : labels.pause;
+    }
+
+    function unload() {
+      loadToken += 1;
+      ready = false;
+      media.pause();
+      media.removeAttribute('src');
+      media.removeAttribute('poster');
+      media.load();
+    }
+
+    function clearSelection() {
+      saved.clip = selected = '';
+      unload();
+      media.removeAttribute('aria-label');
+      playbackFeedback.textContent = '';
+      if (!stage.hidden) setNowPlaying(true);
+    }
+
+    function startPlayback(moveFocus = library.contains(root.ownerDocument.activeElement)) {
+      setNowPlaying(true);
+      if (moveFocus) play.focus({ preventScroll: true });
+      playbackFeedback.textContent = '';
       const token = loadToken;
-      feedback.textContent = '';
       media.play().catch(error => {
         if (!disposed && token === loadToken && error.name !== 'AbortError') {
-          feedback.textContent = L('视频未能播放。请重试或选择另一段。', 'Playback could not start. Try again or choose another clip.', '영상을 재생할 수 없습니다. 다시 시도하거나 다른 영상을 선택하세요.');
+          playbackFeedback.textContent = L('无法播放此实录。', 'This recording could not be played.', '이 녹화를 재생할 수 없습니다.');
         }
       });
     }
 
+    function selectClip(clip, autoPlay, source = saved.source) {
+      if (!playbackQueue(source).includes(clip)) return;
+      saved.source = source;
+      if (clip !== selected || !media.getAttribute('src')) {
+        loadToken += 1;
+        ready = false;
+        media.pause();
+        selected = saved.clip = clip;
+        media.poster = 'media/' + clip + '.webp';
+        media.src = 'media/' + clip + '.mp4';
+        media.setAttribute('aria-label', clipTitle(api, clip));
+        clipName.textContent = clipTitle(api, clip);
+        playbackFeedback.textContent = '';
+      }
+      updateControls();
+      const moveFocus = main.contains(root.ownerDocument.activeElement) || side.contains(root.ownerDocument.activeElement);
+      renderSide();
+      if (autoPlay) startPlayback(moveFocus);
+    }
+
     function togglePlayback() {
-      if (media.paused || media.ended) startPlayback();
+      if (!selected) selectClip(playbackQueue()[0], true);
+      else if (media.paused || media.ended) startPlayback();
       else media.pause();
     }
 
-    function selectClip(index, autoPlay) {
-      const clip = ids[index];
-      if (!clip) return;
-      if (loaded && index === selectedIndex && autoPlay) {
-        startPlayback();
-        return;
-      }
-      loadToken += 1;
-      loaded = false;
-      selectedIndex = index;
-      playerState.clip = clip;
-      media.pause();
-      media.poster = 'media/' + clip + '.webp';
-      media.src = 'media/' + clip + '.mp4';
-      media.setAttribute('aria-label', clipTitle(api, clip));
-      clipName.textContent = clipTitle(api, clip);
-      feedback.textContent = '';
-      entries.forEach((control, key) => setPressed(control, key === clip));
-      previous.disabled = index === 0;
-      next.disabled = index >= ids.length - 1;
-      updateTime();
-      updatePlay();
-      if (autoPlay) startPlayback();
-    }
-
     function step(direction) {
-      selectClip(selectedIndex + direction, !media.paused || media.ended);
+      const queue = playbackQueue();
+      const position = queue.indexOf(selected);
+      let nextPosition = position + direction;
+      if (position >= 0 && saved.shuffle && queue.length > 1) {
+        nextPosition = (position + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length;
+      }
+      selectClip(queue[nextPosition], !media.paused || media.ended || !selected);
     }
 
+    media.loop = saved.repeat;
     media.addEventListener('loadedmetadata', () => {
-      const saved = playerState.positions[ids[selectedIndex]] || 0;
-      if (saved > 0 && saved < media.duration) media.currentTime = saved;
-      loaded = true;
-      updateTime();
+      if (!selected || disposed) return;
+      const position = saved.positions[selected];
+      if (position > 0 && position < media.duration) media.currentTime = position;
+      ready = true;
+      updateControls();
     });
-    media.addEventListener('timeupdate', updateTime);
-    media.addEventListener('durationchange', updateTime);
-    media.addEventListener('play', updatePlay);
-    media.addEventListener('pause', updatePlay);
+    for (const event of ['timeupdate', 'durationchange', 'pause', 'play']) media.addEventListener(event, updateControls);
     media.addEventListener('ended', () => {
-      updatePlay();
-      playerState.positions[ids[selectedIndex]] = 0;
+      if (!selected) return;
+      saved.positions[selected] = 0;
       if (!media.loop) step(1);
-    });
-    media.addEventListener('error', () => {
-      if (!disposed) feedback.textContent = L('找不到此实录。', 'This recording could not be loaded.', '이 녹화 영상을 불러올 수 없습니다.');
+      updateControls();
     });
     media.addEventListener('click', togglePlayback);
-    progress.addEventListener('input', () => {
-      if (!progress.disabled) media.currentTime = Number(progress.value);
-    });
-
+    seek.addEventListener('input', () => { if (!seek.disabled) media.currentTime = Number(seek.value); });
+    selectClip(saved.clip, false);
     renderLibrary();
-    setView(playerState.view);
-    setPressed(repeat, playerState.repeat);
-    media.loop = playerState.repeat;
-    selectClip(selectedIndex, false);
-    if (!ids.length) {
-      [play, previous, next, repeat, progress].forEach(control => { control.disabled = true; });
-      feedback.textContent = L('没有可播放的实录。', 'No recordings are available.', '재생할 녹화가 없습니다.');
-    }
+    renderSide();
+    updateControls();
+
     return () => {
       disposed = true;
-      media.pause();
-      if (loaded && ids[selectedIndex] && !media.ended) {
-        playerState.positions[ids[selectedIndex]] = media.currentTime;
-      }
-      loaded = false;
-      media.removeAttribute('src');
-      media.load();
+      if (ready && selected && !media.ended) saved.positions[selected] = media.currentTime;
+      unload();
     };
   }
 
-  function store(root, api, L, model) {
-    const catalog = Array.isArray(api.catalog) ? [...new Set(api.catalog)] : [];
-    const openText = L('打开', 'Open', '열기');
-    const homeText = L('主页', 'Home', '홈');
-    const appsText = L('应用', 'Apps', '앱');
-    const libraryText = L('库', 'Library', '라이브러리');
-    const searchLabel = L('搜索本地应用', 'Search local apps', '로컬 앱 검색');
-
+  function store(root, api, L) {
     const header = node(root, 'header', 'svm-store-header');
-    const title = node(header, 'div', 'svm-store-title');
-    icon(title, api, 'store');
-    node(title, 'h2', '', api.name('store'));
-    const searchForm = node(header, 'form', 'svm-store-search');
-    searchForm.setAttribute('role', 'search');
-    const input = searchInput(searchForm, searchLabel);
-    const layout = node(root, 'div', 'svm-store-layout');
-    let page = 'home';
-    let connection = api.state.quick?.wifi !== false;
-    let connectionFeedback;
-    let retried = false;
-
-    const updateNav = nav(layout, { home: homeText, apps: appsText, library: libraryText }, page, navigate,
-      api.name('store'), 'svm-store-nav');
-    const content = node(layout, 'section', 'svm-store-content');
-    content.setAttribute('aria-label', api.name('store'));
-
-    function navigate(next) {
-      input.value = '';
-      page = next;
-      render();
-    }
-
-    function launch(id) {
-      model.storeHistory = [id, ...model.storeHistory.filter(other => other !== id)];
-      if (id === 'store') {
-        navigate('home');
-        return;
-      }
-      if (page === 'library' && !input.value.trim()) render();
-      api.open(id);
-    }
-
-    function tiles(parent, ids) {
-      const grid = node(parent, 'div', 'svm-store-grid');
-      for (const id of ids) {
-        const control = button(grid, '', () => launch(id), 'svm-store-tile');
-        icon(control, api, id);
-        node(control, 'strong', '', api.name(id));
-        node(control, 'span', 'svm-store-open', openText);
-      }
-    }
-
-    function getMatches(query) {
-      const tokens = normalize(query).trim().split(/\s+/);
-      return catalog.filter(id => {
-        const terms = window.SV09Catalog?.terms?.[id] || '';
-        const name = normalize(api.name(id) + ' ' + id + ' ' + terms);
-        return tokens.every(token => name.includes(token));
-      });
-    }
-
-    function updateConnectionFeedback() {
-      if (!connectionFeedback) return;
-      if (!connection) {
-        connectionFeedback.textContent = retried
-          ? L('已重试，虚拟网络开关仍关闭。', 'Retried. The virtual network is still off.', '다시 확인했습니다. 가상 네트워크가 아직 꺼져 있습니다.')
-          : L('虚拟网络开关已关闭。', 'The virtual network is off.', '가상 네트워크가 꺼져 있습니다.');
-      } else {
-        connectionFeedback.textContent = retried
-          ? L('已重试，在线商店仍不可用。', 'Retried. The online store is still unavailable.', '다시 확인했습니다. 온라인 스토어를 아직 이용할 수 없습니다.')
-          : '';
-      }
-    }
-
-    function renderConnection() {
-      const pane = node(content, 'section', 'svm-store-connection');
-      const art = node(pane, 'div', 'svm-store-illustration');
-      art.setAttribute('aria-hidden', 'true');
-      node(art, 'span', 'svm-store-art-shadow');
-      node(art, 'span', 'svm-store-art-card');
-      node(art, 'span', 'svm-store-art-bag');
-      node(art, 'span', 'svm-store-art-signal');
-      node(pane, 'h3', '', L('检查你的连接', 'Check your connection', '연결을 확인하세요'));
-      node(pane, 'p', '', L(
-        '在线 Microsoft Store 在此网页桌面中不可用。',
-        'The online Microsoft Store is unavailable in this web desktop.',
-        '이 웹 바탕 화면에서는 온라인 Microsoft Store를 이용할 수 없습니다.'
-      ));
-      const actions = node(pane, 'div', 'svm-actions');
-      button(actions, L('刷新页面', 'Refresh page', '페이지 새로 고침'), () => {
-        connection = api.state.quick?.wifi !== false;
-        retried = true;
-        updateConnectionFeedback();
-      }, 'svm-store-link');
-      button(actions, L('检查连接', 'Check connection', '연결 확인'), () => api.open('settings', { section: 'network' }), 'svm-primary');
-      button(pane, L('浏览本地应用', 'Browse local apps', '로컬 앱 찾아보기'), () => {
-        navigate('apps');
-        input.focus();
-      }, 'svm-store-link svm-store-browse');
-      connectionFeedback = status(pane);
-      updateConnectionFeedback();
-    }
-
-    function render() {
-      content.replaceChildren();
-      connectionFeedback = undefined;
-      const query = input.value.trim();
-      const showConnection = !query && page === 'home';
-      root.classList.toggle('svm-store-offline', showConnection);
-      updateNav(query ? '' : page);
-      if (query) {
-        const matches = getMatches(query);
-        node(content, 'h3', '', L('搜索结果', 'Search results', '검색 결과'));
-        status(content).textContent = L('找到 ' + matches.length + ' 个应用', matches.length + ' apps found', '앱 ' + matches.length + '개 찾음');
-        tiles(content, matches);
-        return;
-      }
-      if (page === 'library') {
-        node(content, 'h3', '', L('最近打开', 'Recently opened', '최근에 연 앱'));
-        const recent = model.storeHistory.filter(id => catalog.includes(id));
-        if (recent.length) tiles(content, recent);
-        else node(content, 'p', 'svm-note', L('从应用目录打开的程序会出现在这里。', 'Apps opened from this catalog appear here.', '이 카탈로그에서 연 앱이 여기에 표시됩니다.'));
-        return;
-      }
-      if (showConnection) {
-        renderConnection();
-        return;
-      }
-      node(content, 'h3', '', L('本地应用目录', 'Local app catalog', '로컬 앱 카탈로그'));
-      tiles(content, catalog);
-    }
-
-    input.addEventListener('input', render);
-    searchForm.addEventListener('submit', event => {
-      event.preventDefault();
-      const first = input.value.trim() && getMatches(input.value)[0];
-      if (first) launch(first);
-    });
-    render();
-    const timer = setInterval(() => {
-      const nextConnection = api.state.quick?.wifi !== false;
-      if (connection === nextConnection) return;
-      connection = nextConnection;
-      updateConnectionFeedback();
-    }, 500);
-    return () => clearInterval(timer);
-  }
-
-  function odr(root, api, L) {
-    const title = node(root, 'header', 'svm-dialog-title');
-    icon(title, api, 'odr');
-    const heading = node(title, 'div');
-    node(heading, 'h2', '', 'Odr');
-    node(heading, 'code', '', 'Client.CBS / WMSS');
-    node(root, 'p', '', L(
-      'SV09 从 App Paths 收录了 Odr.exe。Windows 包清单将它登记为 WMSS，隐藏其应用列表入口。实机启动时未观察到独立窗口。',
-      'SV09 lists Odr.exe from App Paths. The Windows package manifest registers it as WMSS and hides its app-list entry. No separate window appeared in the SV09 launch test.',
-      'SV09는 App Paths의 Odr.exe를 표시합니다. Windows 패키지 매니페스트는 WMSS로 등록하고 앱 목록 항목을 숨깁니다. SV09 실행 시험에서는 별도 창이 나타나지 않았습니다.'
+    const search = searchInput(header, L('搜索应用、游戏等', 'Search apps, games, and more', '앱, 게임 등 검색'));
+    search.disabled = true;
+    const content = node(root, 'section', 'svm-store-content');
+    const pane = node(content, 'section', 'svm-store-connection');
+    const art = node(pane, 'div', 'svm-store-illustration');
+    art.setAttribute('aria-hidden', 'true');
+    node(art, 'span', 'svm-store-art-shadow');
+    node(art, 'span', 'svm-store-art-puddle');
+    const pop = node(art, 'span', 'svm-store-art-pop');
+    node(pop, 'span', 'svm-store-art-stick');
+    node(pop, 'span', 'svm-store-art-ice');
+    node(art, 'span', 'svm-store-art-sun');
+    node(pane, 'h2', '', L('检查你的连接', 'Check your connection', '연결을 확인하세요'));
+    node(pane, 'p', '', L(
+      'Microsoft Store 需要联网。你似乎没有联网。',
+      'Microsoft Store needs a connection. You appear to be offline.',
+      'Microsoft Store에 연결이 필요합니다. 오프라인 상태인 것 같습니다.'
     ));
-    const details = node(root, 'details', 'svm-odr-registration');
-    node(details, 'summary', '', L('查看登记信息', 'View registration', '등록 정보 보기'));
-    node(details, 'code', '', 'MicrosoftWindows.Client.CBS_cw5n1h2txyewy / Odr.exe');
-    node(details, 'code', '', 'AppListEntry="none"');
+    const actions = node(pane, 'div', 'svm-actions');
+    const retry = button(actions, L('刷新页面', 'Refresh page', '페이지 새로 고침'), refreshPage, 'svm-store-link');
+    button(actions, L('检查连接', 'Check connection', '연결 확인'), () => {
+      api.open('settings', { section: 'network' });
+    }, 'svm-primary');
+    const feedback = status(pane);
+    let timer;
 
-    const section = node(root, 'section', 'svm-odr-related');
-    node(section, 'h3', '', L('网页桌面工具', 'Web desktop tools', '웹 바탕 화면 도구'));
-    node(section, 'p', '', L(
-      'Odr 的原生用途尚未确认。可在下方打开网页桌面的设置或事件。',
-      'Odr’s native purpose is unverified. You can open the web desktop settings or events below.',
-      'Odr의 원래 용도는 확인되지 않았습니다. 아래에서 웹 바탕 화면의 설정이나 이벤트를 열 수 있습니다.'
-    ));
-    const actions = node(section, 'div', 'svm-actions');
-    button(actions, L('打开设置', 'Open Settings', '설정 열기'), () => api.open('settings'), 'svm-primary');
-    button(actions, L('查看会话事件', 'View session events', '세션 이벤트 보기'), () => api.open('events'));
+    function refreshPage() {
+      retry.disabled = true;
+      content.setAttribute('aria-busy', 'true');
+      feedback.textContent = L('正在检查连接…', 'Checking connection…', '연결을 확인하는 중…');
+      timer = setTimeout(() => {
+        retry.disabled = false;
+        content.setAttribute('aria-busy', 'false');
+        feedback.textContent = api.state.quick?.wifi === false
+          ? L('网页桌面的网络开关已关闭。', 'The web desktop network switch is off.', '웹 바탕 화면의 네트워크 스위치가 꺼져 있습니다.')
+          : L('本地演示中无法连接到 Microsoft Store。', 'Microsoft Store is unavailable in the local demo.', '로컬 데모에서 Microsoft Store에 연결할 수 없습니다.');
+      }, 280);
+    }
+
+    return () => clearTimeout(timer);
   }
 
   function guidePages(L) {
@@ -549,8 +705,8 @@
         sections: [
           [L('播放列表', 'Play queue', '재생 목록'),
             L('选择一个片段并拖动进度条，可跳到片段中的某一时刻。', 'Choose a clip and drag the progress control to jump to a moment in the recording.', '영상을 고르고 진행 막대를 움직여 원하는 위치로 이동합니다.')],
-          [L('收藏片段', 'Bookmark a clip', '영상 북마크'),
-            L('Game Bar 可把当前实录片段加入网页会话的收藏。', 'Game Bar can bookmark the current recording in the web session.', 'Game Bar에서 현재 녹화를 웹 세션에 북마크할 수 있습니다.')]
+          [L('打开实录', 'Open recordings', '녹화 열기'),
+            L('从桌面顶部的“SV09 实录”打开全部片段。', 'Open SV09 Recordings from the top of the desktop for all clips.', '바탕 화면 위의 SV09 녹화에서 모든 영상을 열 수 있습니다.')]
         ]
       },
       {
@@ -571,6 +727,7 @@
   }
 
   function xps(root, api, L) {
+    api.setTitle?.(L('XPS 查看器', 'XPS Viewer', 'XPS 뷰어'));
     const pages = guidePages(L);
     const labels = {
       previous: L('上一页', 'Previous page', '이전 페이지'),
@@ -580,17 +737,24 @@
       fit: L('适合宽度', 'Fit width', '너비에 맞추기')
     };
     const zoomLevels = [50, 75, 100, 125, 150, 200];
+    let hasDocument = false;
     let pageIndex = 0;
     let fixedZoom = 0;
     let matches = [];
     let matchIndex = -1;
 
     const title = node(root, 'header', 'svm-xps-title');
-    icon(title, api, 'xps');
-    node(title, 'h2', '', pages[0].title);
-    node(title, 'span', '', L('内置示例', 'Built-in sample', '기본 예제'));
+    const openLabel = L('打开', 'Open', '열기');
+    const quickGuide = pages[0].title;
+    const file = menu(title, L('文件', 'File', '파일'), [
+      [openLabel + '…', showOpenDialog],
+      [L('关闭文档', 'Close document', '문서 닫기'), () => setDocument(false)]
+    ]);
+    const permissions = button(title, L('权限', 'Permissions', '권한'), showPermissions, 'svm-menu-trigger');
+    const titleText = node(title, 'strong', 'svm-xps-document-name');
     const toolbar = node(root, 'div', 'svm-xps-toolbar');
     const pager = node(toolbar, 'form', 'svm-xps-pager');
+    node(pager, 'span', '', L('页面', 'Page', '페이지'));
     const previous = symbol(pager, '‹', labels.previous, () => changePage(pageIndex - 1));
     const pageNumber = node(pager, 'input');
     pageNumber.type = 'number';
@@ -599,7 +763,7 @@
     pageNumber.required = true;
     pageNumber.inputMode = 'numeric';
     pageNumber.setAttribute('aria-label', labels.page);
-    node(pager, 'span', '', '/ ' + pages.length);
+    const pageTotal = node(pager, 'span');
     const next = symbol(pager, '›', labels.next, () => changePage(pageIndex + 1));
     pager.addEventListener('submit', event => {
       event.preventDefault();
@@ -619,7 +783,7 @@
       updateZoom();
     });
 
-    const searchForm = node(toolbar, 'form', 'svm-xps-search');
+    const searchForm = node(title, 'form', 'svm-xps-search');
     searchForm.setAttribute('role', 'search');
     const query = searchInput(searchForm, labels.find);
     query.maxLength = 120;
@@ -642,7 +806,75 @@
     });
     const viewport = node(workspace, 'div', 'svm-xps-viewport');
     const page = node(viewport, 'article', 'svm-sheet');
+    root.append(toolbar);
     const result = status(root, 'svm-xps-status');
+    const openDialog = node(root, 'section', 'svm-xps-open');
+    openDialog.hidden = true;
+    const openTitle = L('打开本地示例', 'Open a local sample', '로컬 예제 열기');
+    openDialog.setAttribute('role', 'dialog');
+    openDialog.setAttribute('aria-label', openTitle);
+    node(openDialog, 'h3', '', openTitle);
+    const docChoices = node(openDialog, 'div', 'svm-actions');
+    const sample = button(docChoices, quickGuide, () => {
+      openDialog.hidden = true;
+      setDocument(true);
+      pageNumber.focus({ preventScroll: true });
+    }, 'svm-xps-sample');
+    button(docChoices, L('取消', 'Cancel', '취소'), () => {
+      openDialog.hidden = true;
+      file.trigger.focus({ preventScroll: true });
+    });
+    const permissionsDialog = node(root, 'section', 'svm-xps-open');
+    permissionsDialog.hidden = true;
+    const permissionsTitle = L('文档权限', 'Document permissions', '문서 권한');
+    permissionsDialog.setAttribute('role', 'dialog');
+    permissionsDialog.setAttribute('aria-label', permissionsTitle);
+    node(permissionsDialog, 'h3', '', permissionsTitle);
+    node(permissionsDialog, 'p', 'svm-note', L(
+      '此本地示例允许查看和搜索。',
+      'This local sample is available to view and search.',
+      '이 로컬 예제를 보고 검색할 수 있습니다.'
+    ));
+    const closePermissions = button(permissionsDialog, L('关闭', 'Close', '닫기'), () => {
+      permissionsDialog.hidden = true;
+      permissions.focus({ preventScroll: true });
+    });
+
+    function showOpenDialog() {
+      permissionsDialog.hidden = true;
+      openDialog.hidden = false;
+      sample.focus({ preventScroll: true });
+    }
+
+    function showPermissions() {
+      openDialog.hidden = true;
+      permissionsDialog.hidden = false;
+      closePermissions.focus({ preventScroll: true });
+    }
+
+    function setDocument(open) {
+      hasDocument = open;
+      pageIndex = 0;
+      fixedZoom = 0;
+      matches = [];
+      matchIndex = -1;
+      query.value = '';
+      pageNumber.disabled = query.disabled = zoomLevel.disabled = permissions.disabled = !open;
+      pageTotal.textContent = '/ ' + (open ? pages.length : '0');
+      rail.hidden = page.hidden = !open;
+      workspace.classList.toggle('svm-xps-no-document', !open);
+      file.panel.querySelectorAll('button')[1].disabled = !open;
+      permissionsDialog.hidden = true;
+      titleText.textContent = open ? quickGuide : '';
+      if (open) changePage(0);
+      else {
+        pageNumber.value = '';
+        previous.disabled = next.disabled = backResult.disabled = nextResult.disabled = true;
+        zoomLevel.value = '0';
+        updateZoom();
+        result.textContent = '';
+      }
+    }
 
     function effectiveZoom() {
       return fixedZoom || Math.max(30, Math.min(100, (viewport.clientWidth - 32) / 5.2));
@@ -653,8 +885,8 @@
       page.style.setProperty('--svm-page-width', (520 * effective / 100) + 'px');
       page.style.setProperty('--svm-page-scale', String(effective / 100));
       zoomLevel.value = String(fixedZoom);
-      zoomOut.disabled = effective <= zoomLevels[0];
-      zoomIn.disabled = effective >= zoomLevels.at(-1);
+      zoomOut.disabled = !hasDocument || effective <= zoomLevels[0];
+      zoomIn.disabled = !hasDocument || effective >= zoomLevels.at(-1);
     }
 
     function nudgeZoom(direction) {
@@ -755,290 +987,71 @@
       }
     }
 
-    renderPage(false);
+    setDocument(false);
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(updateZoom) : null;
     observer?.observe(viewport);
     return () => observer?.disconnect();
   }
 
-  function captureList(root, api, L, model, announce = () => {}) {
-    if (!model.captures.length) {
-      node(root, 'p', 'svm-note', L('从 Game Bar 收藏实录，便可在此打开。', 'Bookmark a recording in Game Bar to open it here.', 'Game Bar에서 녹화를 북마크하면 여기에 표시됩니다.'));
-      return;
-    }
-    const list = node(root, 'ul', 'svm-captures');
-    for (const clip of model.captures) {
-      const row = node(list, 'li');
-      const launch = button(row, '', () => openClip(api, clip), 'svm-capture');
-      const thumb = node(launch, 'img');
-      thumb.src = 'media/' + clip + '.webp';
-      thumb.alt = '';
-      node(launch, 'span', '', clipTitle(api, clip));
-      symbol(row, '×', L('移除收藏', 'Remove bookmark', '북마크 삭제') + ' · ' + clipTitle(api, clip), () => {
-        model.captures = model.captures.filter(item => item !== clip);
-        root.replaceChildren();
-        captureList(root, api, L, model, announce);
-        root.querySelector('button')?.focus();
-        announce(L('已移除收藏。', 'Bookmark removed.', '북마크가 삭제되었습니다.'));
-      });
-    }
-  }
-
-  function gamebar(root, api, L, model) {
-    const tabs = {
-      capture: L('捕获', 'Capture', '캡처'),
-      audio: L('音频', 'Audio', '오디오'),
-      performance: L('性能', 'Performance', '성능'),
-      links: L('Xbox', 'Xbox', 'Xbox')
-    };
-    let active = 'capture';
-    const header = node(root, 'header', 'svm-gamebar-dock');
-    icon(header, api, 'gamebar');
-    const updateNav = nav(header, tabs, active, choice => {
-      active = choice;
-      render();
-    }, L('Game Bar 小组件', 'Game Bar widgets', 'Game Bar 위젯'), 'svm-gamebar-nav');
-    const body = node(root, 'div', 'svm-gamebar-content');
-
-    function render() {
-      body.replaceChildren();
-      updateNav(active);
-      const widget = node(body, 'section', 'svm-gamebar-widget');
-      node(widget, 'h2', '', tabs[active]);
-
-      if (active === 'capture') {
-        const actions = node(widget, 'div', 'svm-actions');
-        button(actions, L('截取网页桌面', 'Snip web desktop', '웹 바탕 화면 캡처'), () => api.open('snip'));
-        const feedback = status(widget);
-        const gallery = node(widget, 'div');
-        const current = api.state.footage?.activeClip;
-        const save = button(actions, L('收藏当前实录', 'Bookmark current recording', '현재 녹화 북마크'), () => {
-          const clip = api.state.footage?.activeClip;
-          if (!clipsFor(api).includes(clip)) {
-            feedback.textContent = L('请先选择实录片段。', 'Choose a recording first.', '먼저 녹화 영상을 선택하세요.');
-            return;
-          }
-          if (model.captures.includes(clip)) {
-            feedback.textContent = L('已收藏。', 'Already bookmarked.', '이미 북마크에 있습니다.');
-            return;
-          }
-          model.captures.unshift(clip);
-          gallery.replaceChildren();
-          captureList(gallery, api, L, model, text => { feedback.textContent = text; });
-          feedback.textContent = L('已收藏', 'Bookmarked', '북마크됨') + ' · ' + clipTitle(api, clip);
-        }, 'svm-primary');
-        save.disabled = !clipsFor(api).includes(current);
-        const clips = node(body, 'section', 'svm-gamebar-widget');
-        node(clips, 'h2', '', L('实录收藏', 'Recording bookmarks', '녹화 북마크'));
-        clips.append(gallery);
-        captureList(gallery, api, L, model, text => { feedback.textContent = text; });
-        return;
-      }
-
-      if (active === 'audio') {
-        const volumeText = L('虚拟桌面音量', 'Virtual desktop volume', '가상 바탕 화면 볼륨');
-        const label = node(widget, 'label', 'svm-gamebar-volume');
-        node(label, 'span', '', volumeText);
-        const slider = node(label, 'input');
-        slider.type = 'range';
-        slider.min = '0';
-        slider.max = '100';
-        slider.setAttribute('aria-label', volumeText);
-        const quick = api.state.quick;
-        slider.value = String(quick?.volume ?? 0);
-        slider.disabled = !quick;
-        const value = node(label, 'output', '', slider.value + '%');
-        slider.addEventListener('input', () => {
-          if (!quick) return;
-          quick.volume = Number(slider.value);
-          value.value = slider.value + '%';
-        });
-        slider.addEventListener('change', () => api.refresh?.());
-        node(widget, 'p', 'svm-note', L('音量值用于网页会话。SV09 实录为无声视频。', 'This volume belongs to the web session. SV09 recordings are silent.', '이 볼륨은 웹 세션에 적용됩니다. SV09 녹화는 무음입니다.'));
-        return;
-      }
-
-      if (active === 'performance') {
-        node(widget, 'p', 'svm-note', L('网页会话指标', 'Web session metrics', '웹 세션 지표'));
-        const metrics = node(widget, 'dl', 'svm-gamebar-metrics');
-        for (const [label, value] of [
-          [L('进程列表条目', 'Process list entries', '프로세스 목록 항목'), api.state.argus?.processes?.length || 0],
-          [L('已收藏片段', 'Bookmarked clips', '북마크한 영상'), model.captures.length],
-          [L('应用目录条目', 'Catalog entries', '카탈로그 항목'), api.catalog?.length || 0]
-        ]) {
-          node(metrics, 'dt', '', label);
-          node(metrics, 'dd', '', String(value));
-        }
-        button(widget, L('打开任务管理器', 'Open Task Manager', '작업 관리자 열기'), () => api.open('argus'));
-        return;
-      }
-
-      const links = node(widget, 'div', 'svm-actions');
-      button(links, api.name('xbox'), () => api.open('xbox'), 'svm-primary');
-      button(links, api.name('xboxce'), () => api.open('xboxce'));
-      button(links, L('打开 SV09 实录', 'Open SV09 recordings', 'SV09 녹화 열기'), () => openClip(api));
-    }
-
-    render();
-  }
-
   function xbox(root, api, L, model, id) {
-    const consoleLayout = id === 'xboxce';
-    const tabs = {
-      home: L('主页', 'Home', '홈'),
-      library: L('媒体库', 'Library', '라이브러리'),
-      captures: L('收藏', 'Bookmarks', '북마크'),
-      controller: L('手柄', 'Controller', '컨트롤러'),
-      profile: L('个人资料', 'Profile', '프로필')
-    };
-    let active = 'home';
-    let stopController;
-    const title = node(root, 'header', 'svm-xbox-title');
-    icon(title, api, id);
-    node(title, 'h2', '', api.name(id));
-    const local = node(title, 'span', 'svm-xbox-local', L('本地会话', 'Local session', '로컬 세션'));
-    const layout = node(root, 'div', 'svm-xbox-layout');
-    const updateNav = nav(layout, tabs, active, choice => {
-      active = choice;
-      render();
-    }, api.name(id), 'svm-xbox-nav');
-    const content = node(layout, 'section', 'svm-xbox-content');
-    content.setAttribute('aria-label', api.name(id));
-    if (consoleLayout) {
-      title.hidden = layout.hidden = true;
-      const startup = node(root, 'section', 'svm-xbox-startup');
-      icon(startup, api, 'xbox');
-      node(startup, 'h2', '', 'Xbox');
-      node(startup, 'p', 'svm-note', L('本地会话', 'Local session', '로컬 세션'));
-      const actions = node(startup, 'div', 'svm-actions');
-      button(actions, L('打开 Xbox', 'Open Xbox', 'Xbox 열기'), () => api.open('xbox'), 'svm-primary');
-      button(actions, L('在此窗口继续', 'Continue here', '여기서 계속'), () => {
-        startup.remove();
-        title.hidden = layout.hidden = false;
-        render();
-        content.querySelector('button')?.focus();
-      });
-    }
+    api.setTitle?.('Xbox');
+    root.classList.add('svm-xbox-launch');
+    const demoLabel = L('本地启动演示', 'Local startup preview', '로컬 시작 미리 보기');
+    const badge = node(root, 'p', 'svm-xbox-demo', demoLabel);
+    const splash = node(root, 'section', 'svm-xbox-splash');
+    icon(splash, api, 'xbox', 'svm-app-icon svm-xbox-mark');
+    const update = node(splash, 'div', 'svm-xbox-progress');
+    const progressLabel = L('更新进度演示', 'Update progress preview', '업데이트 진행 미리 보기');
+    const message = status(update, 'svm-xbox-progress-status');
+    const progress = node(update, 'progress');
+    progress.max = 100;
+    progress.setAttribute('aria-label', progressLabel);
 
-    function render() {
-      stopController?.();
-      stopController = undefined;
-      updateNav(active);
-      content.replaceChildren();
-      statusProfile();
-      if (active === 'home') {
-        const hero = node(content, 'section', 'svm-xbox-hero');
-        const welcome = node(hero, 'div');
-        node(welcome, 'h3', '', L('本地游戏会话', 'Local gaming session', '로컬 게임 세션'));
-        const choices = node(welcome, 'div', 'svm-actions');
-        button(choices, L('浏览媒体库', 'Browse library', '라이브러리 찾아보기'), () => {
-          active = 'library';
-          render();
-          content.querySelector('button')?.focus();
-        }, 'svm-primary');
-        button(choices, api.name('gamebar'), () => api.open('gamebar'));
-        if (consoleLayout) {
-          const launchpad = node(content, 'div', 'svm-xbox-tiles');
-          tiles(launchpad, ['xbox', 'wmp', 'footage']);
-        }
-        return;
-      }
-      node(content, 'h3', '', tabs[active]);
-      if (active === 'library') {
-        tiles(node(content, 'div', 'svm-xbox-tiles'), consoleLayout ? ['gamebar', 'footage', 'wmp', 'wmplegacy'] : GAMING_IDS.filter(app => app !== id));
-        return;
-      }
-      if (active === 'captures') {
-        const gallery = node(content, 'div');
-        const feedback = status(content);
-        captureList(gallery, api, L, model, text => { feedback.textContent = text; });
-        return;
-      }
-      if (active === 'controller') {
-        stopController = controllerMonitor(content, L);
-        return;
-      }
-      const copy = L('昵称保存在当前网页会话中。', 'Your display name stays in this web session.', '표시 이름은 현재 웹 세션에 저장됩니다.');
-      node(content, 'p', 'svm-note', copy);
-      const form = node(content, 'form', 'svm-xbox-profile');
-      const label = node(form, 'label', '', L('显示名称', 'Display name', '표시 이름'));
-      const input = node(label, 'input');
-      input.type = 'text';
-      input.maxLength = 24;
-      input.autocomplete = 'off';
-      input.value = model.profile;
-      const save = node(form, 'button', 'svm-primary', L('保存', 'Save', '저장'));
-      save.type = 'submit';
-      const feedback = status(content);
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        model.profile = input.value.trim();
-        input.value = model.profile;
-        statusProfile();
-        feedback.textContent = L('个人资料已保存。', 'Profile saved.', '프로필을 저장했습니다.');
-      });
-    }
-
-    function statusProfile() {
-      local.textContent = model.profile || L('本地会话', 'Local session', '로컬 세션');
-      local.title = local.textContent;
-    }
-
-    function tiles(parent, ids) {
-      for (const app of ids) {
-        const action = button(parent, '', () => app === 'footage' ? openClip(api) : api.open(app), 'svm-xbox-tile');
-        icon(action, api, app);
-        node(action, 'strong', '', api.name(app));
-      }
-    }
-
-    render();
-    return () => stopController?.();
-  }
-
-  function controllerMonitor(parent, L) {
-    const navigator = parent.ownerDocument.defaultView?.navigator;
-    const availability = status(parent);
-    const lead = L('连接手柄并按任意键，可查看按键和摇杆读数。', 'Connect a controller and press a button to see buttons and stick positions.', '컨트롤러를 연결하고 버튼을 눌러 버튼과 스틱 위치를 확인하세요.');
-    node(parent, 'p', 'svm-note', lead);
-    const state = node(parent, 'div', 'svm-controller-readout');
-    let snapshot = '';
+    const failure = node(root, 'section', 'svm-xbox-error');
+    failure.hidden = true;
+    node(failure, 'h2', '', L('重试更新', 'Retry update', '업데이트 다시 시도'));
+    status(failure, 'svm-xbox-error-summary').textContent = L(
+      '实机启动时更新遇到问题。',
+      'The update failed during the SV09 startup.',
+      'SV09 시작 중 업데이트에 실패했습니다.'
+    );
+    const code = L('错误代码', 'Error code', '오류 코드') + ' 0x80070057';
+    const info = node(failure, 'details');
+    node(info, 'summary', '', code);
+    node(info, 'p', 'svm-note', L(
+      '此处重现 SV09 启动时出现的错误。重试会重新播放本地进度演示。',
+      'This was the startup error on SV09. Retry replays the local progress preview.',
+      'SV09에서 시작 시 표시된 오류입니다. 다시 시도하면 로컬 진행 미리 보기를 재생합니다.'
+    ));
+    const retry = button(failure, L('再试下', 'Try again', '다시 시도'), () => start(true), 'svm-xbox-retry');
     let timer;
 
-    function render() {
-      if (parent.closest('[inert]')) return;
-      try {
-        const gamepads = Array.from(navigator?.getGamepads?.() || []).filter(pad => pad?.connected);
-        const readings = gamepads.map(({ id, index, axes, buttons }) => ({
-          id, index, axes: axes.map(value => Number(value).toFixed(2)), pressed: buttons.flatMap((button, slot) => button.pressed ? [slot + 1] : [])
-        }));
-        const nextSnapshot = JSON.stringify(readings);
-        if (nextSnapshot === snapshot) return;
-        snapshot = nextSnapshot;
-        availability.textContent = gamepads.length
-          ? L('已连接手柄', 'Controller connected', '컨트롤러 연결됨')
-          : L('等待手柄输入', 'Waiting for controller input', '컨트롤러 입력 대기 중');
-        state.replaceChildren();
-        for (const reading of readings) {
-          const pane = node(state, 'section');
-          node(pane, 'h4', '', reading.id || L('手柄', 'Controller', '컨트롤러') + ' ' + (reading.index + 1));
-          node(pane, 'p', '', L('摇杆', 'Axes', '축') + ' · ' + (reading.axes.join(' / ') || '—'));
-          node(pane, 'p', '', L('已按下的按键', 'Buttons held', '누른 버튼') + ' · ' + (reading.pressed.join(', ') || '—'));
+    function start(fromRetry = false) {
+      const stages = [22, 99];
+      let index = 0;
+      info.open = false;
+      failure.hidden = true;
+      splash.hidden = false;
+      if (fromRetry) badge.focus({ preventScroll: true });
+      function frame() {
+        if (index >= stages.length) {
+          splash.hidden = true;
+          failure.hidden = false;
+          if (fromRetry && root.ownerDocument.activeElement === badge) retry.focus({ preventScroll: true });
+          return;
         }
-      } catch {
-        availability.textContent = L('此网页环境无法读取手柄。', 'Controller input is unavailable in this page.', '이 페이지에서 컨트롤러 입력을 읽을 수 없습니다.');
-        clearInterval(timer);
+        progress.value = stages[index];
+        message.textContent = L('正在安装更新…', 'Installing update…', '업데이트 설치 중…') + ' ' + stages[index] + '%';
+        index += 1;
+        timer = setTimeout(frame, index === 1 && id === 'xboxce' ? 1050 : 700);
       }
+      frame();
     }
 
-    if (typeof navigator?.getGamepads === 'function') {
-      timer = setInterval(render, 150);
-      render();
-    } else {
-      availability.textContent = L('当前浏览器未提供手柄接口。', 'This browser does not provide a controller interface.', '현재 브라우저에서는 컨트롤러 인터페이스를 사용할 수 없습니다.');
-    }
-    return () => clearInterval(timer);
+    badge.tabIndex = -1;
+    start();
+    return () => clearTimeout(timer);
   }
 
-  window.SV09Media = { mount };
+  window.SV09Media = { mount, startupFeedback };
 })();

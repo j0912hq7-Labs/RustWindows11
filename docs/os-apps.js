@@ -134,7 +134,10 @@
       remove: '删除', restore: '还原', copyDesktop: '复制到桌面', close: '关闭', file: '文件',
       image: '图像', text: '文本文档', newName: '输入新名称', save: '确定', cancel: '取消',
       clipboardMove: '已剪切所选项目', clipboardCopy: '已复制所选项目', sidebar: '收藏与标签',
-      dropMove: '移到 {place}', dropCopy: '复制到 {place}', dropRecycle: '移到回收站', sort: '按名称排序', options: '更多操作'
+      dropMove: '移到 {place}', dropCopy: '复制到 {place}', dropRecycle: '移到回收站', sort: '按名称排序', options: '更多操作',
+      address: '编辑地址', places: '地址位置', badAddress: '找不到此位置', allTabs: '所有标签页', duplicate: '复制标签页',
+      layout: '视图选项', list: '列表', photos: '照片', modified: '修改日期', sortAsc: '名称升序', sortDesc: '名称降序', importContacts: '导入联系人',
+      drives: '驱动器', optical: 'CD 驱动器 (D:)', noDisc: '无介质', driveSpace: '{free} GB 可用，共 {total} GB', globalSearch: '搜索整个网页桌面 (Ctrl+F)'
     },
     en: {
       favorites: 'Favorites', tabs: 'Tabs', settings: 'Settings', back: 'Back', forward: 'Forward', refresh: 'Refresh',
@@ -144,7 +147,10 @@
       remove: 'Delete', restore: 'Restore', copyDesktop: 'Copy to Desktop', close: 'Close', file: 'File',
       image: 'Image', text: 'Text document', newName: 'Enter a new name', save: 'OK', cancel: 'Cancel',
       clipboardMove: 'Selected items cut', clipboardCopy: 'Selected items copied', sidebar: 'Favorites and tabs',
-      dropMove: 'Move to {place}', dropCopy: 'Copy to {place}', dropRecycle: 'Move to Recycle Bin', sort: 'Sort by name', options: 'More actions'
+      dropMove: 'Move to {place}', dropCopy: 'Copy to {place}', dropRecycle: 'Move to Recycle Bin', sort: 'Sort by name', options: 'More actions',
+      address: 'Edit address', places: 'Address locations', badAddress: 'Location could not be found', allTabs: 'All tabs', duplicate: 'Duplicate tab',
+      layout: 'View options', list: 'List', photos: 'Photos', modified: 'Date modified', sortAsc: 'Name ascending', sortDesc: 'Name descending', importContacts: 'Import contacts',
+      drives: 'Drives', optical: 'CD Drive (D:)', noDisc: 'No media', driveSpace: '{free} GB free of {total} GB', globalSearch: 'Search the web desktop (Ctrl+F)'
     },
     ko: {
       favorites: '즐겨찾기', tabs: '탭', settings: '설정', back: '뒤로', forward: '앞으로', refresh: '새로 고침',
@@ -154,7 +160,10 @@
       remove: '삭제', restore: '복원', copyDesktop: '바탕 화면으로 복사', close: '닫기', file: '파일',
       image: '이미지', text: '텍스트 문서', newName: '새 이름 입력', save: '확인', cancel: '취소',
       clipboardMove: '선택 항목 잘라냄', clipboardCopy: '선택 항목 복사됨', sidebar: '즐겨찾기와 탭',
-      dropMove: '{place}(으)로 이동', dropCopy: '{place}(으)로 복사', dropRecycle: '휴지통으로 이동', sort: '이름순 정렬', options: '추가 작업'
+      dropMove: '{place}(으)로 이동', dropCopy: '{place}(으)로 복사', dropRecycle: '휴지통으로 이동', sort: '이름순 정렬', options: '추가 작업',
+      address: '주소 편집', places: '주소 위치', badAddress: '위치를 찾을 수 없습니다', allTabs: '모든 탭', duplicate: '탭 복제',
+      layout: '보기 옵션', list: '목록', photos: '사진', modified: '수정한 날짜', sortAsc: '이름 오름차순', sortDesc: '이름 내림차순', importContacts: '연락처 가져오기',
+      drives: '드라이브', optical: 'CD 드라이브 (D:)', noDisc: '미디어 없음', driveSpace: '{total}GB 중 {free}GB 사용 가능', globalSearch: '웹 데스크톱 검색 (Ctrl+F)'
     }
   };
   const ARKE_ICON = {
@@ -172,7 +181,10 @@
     folder: 'M3 6h7l2 3h9v11H3z', add: 'M12 5v14M5 12h14', more: 'M5 12h.01M12 12h.01M19 12h.01',
     close: 'm6 6 12 12M18 6 6 18', search: 'M15 10a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-1 4 5 5',
     chevron: 'm9 6 6 6-6 6', pin: 'M8 4h8l-2 6 3 3v2H7v-2l3-3zm4 11v5',
-    network: 'M4 4h16v11H4zm8 11v5m-6 0h12', info: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9-1v5m0-9h.01'
+    network: 'M4 4h16v11H4zm8 11v5m-6 0h12', info: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9-1v5m0-9h.01',
+    down: 'm6 9 6 6 6-6', edit: 'm4 20 4-1 12-12-3-3L5 16zM15 6l3 3',
+    duplicate: 'M8 8V4h12v12h-4M4 8h12v12H4z', folderAdd: 'M3 6h7l2 3h9v11H3zM9 14h6m-3-3v6',
+    import: 'M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4'
   };
   const arkeIcon = (key) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' + ARKE_ICON[key] + '"/></svg>';
 
@@ -187,6 +199,8 @@
     const activeTab = st.tabs.find((tab) => tab.id === st.activeTabId) || st.tabs[0];
     if (!fs.has(activeTab.path)) activeTab.path = 'home';
     const { path } = activeTab;
+    const atHome = path === 'home';
+    const searchLabel = text(atHome ? 'globalSearch' : 'search', { place: fs.name(path) });
     const history = (activeTab.history ||= { pages: [path], index: 0 });
     if (history.pages[history.index] !== path) {
       history.pages = [path];
@@ -201,15 +215,39 @@
     let suppressDoubleClickUntil = 0;
     let menuReturn;
     let menuAnchor;
-    const view = activeTab.view || (path === 'pictures' ? 'grid' : 'details');
+    const compactView=container.closest('.rw-win')?.dataset.fileMode==='compat';
+    const view = activeTab.view || (compactView ? 'list' : path === 'pictures' ? 'grid' : 'details');
+    const viewNames = ['details', 'list', 'grid', 'photos'];
+    const cardView = view === 'grid' || view === 'photos';
     const targetAttr = (target) => target && fs.accepts(target) ? ' data-file-dest="' + esc(target) + '"' : '';
     const button = (action, icon, title, extras = '') => '<button type="button" class="rw-arke-command" data-action="' + action
       + '" title="' + esc(title) + '" aria-label="' + esc(title) + '" ' + extras + '>' + arkeIcon(icon) + '</button>';
     const navButton = (place, icon) => '<button type="button" class="rw-arke-nav-item' + (place === path ? ' is-current' : '')
       + '" data-action="nav" data-path="' + place + '"' + targetAttr(place) + (place === path ? ' aria-current="location"' : '')
       + '>' + arkeIcon(icon) + '<span>' + esc(fs.name(place)) + '</span></button>';
-    const crumbPaths = [path];
-    for (let place = fs.parent(path); place && crumbPaths.length < 3; place = fs.parent(place)) crumbPaths.unshift(place);
+    const getPathParts = (target) => {
+      const parts = [target];
+      for (let place = fs.parent(target); place && !parts.includes(place); place = fs.parent(place)) parts.unshift(place);
+      return parts;
+    };
+    const displayAddress = (target) => getPathParts(target).map(fs.name).join(' / ');
+    const virtualAddress = (target) => {
+      const parts = getPathParts(target);
+      const base = parts.findIndex(p => p === 'profile' || p === 'windows');
+      if (base < 0) return '';
+      const dir = parts[base] === 'profile' ? 'C:/Users/'+fs.name('profile') : 'C:/Windows';
+      const folders = parts.slice(base+1).map(p => ['desktop','downloads','documents','pictures','music','videos','contacts'].includes(p) ? p : fs.name(p));
+      return [dir, ...folders].join('/');
+    };
+    function searchable(folder) {
+      const seen = new Set();
+      for (let p=folder; p; p=fs.parent(p)) {
+        if (p === 'recycle' || p === 'shelf' || seen.has(p)) return false;
+        seen.add(p);
+      }
+      return true;
+    }
+    const crumbPaths = getPathParts(path).slice(-3);
     const photo = (item) => {
       const [x,y] = item.frame;
       return '<svg class="sv-photo" aria-hidden="true" viewBox="' + x + ' ' + y + ' 158 98"><image width="1920" height="1080" href="assets/pictures.webp"/></svg>';
@@ -222,15 +260,16 @@
     };
 
     container.innerHTML = `
-      <div class="rw-arke-pro">
-        <div class="rw-arke-header">
+      <div class="rw-arke-pro${st.hidePlaces ? ' rw-arke-no-sidebar' : ''}" data-arke-path="${esc(path)}">
+        <div class="rw-arke-header" data-sv-caption-tools>
           ${button('back', 'back', text('back'), history.index <= 0 ? 'disabled' : '')}
           ${button('forward', 'forward', text('forward'), history.index >= history.pages.length - 1 ? 'disabled' : '')}
           ${button('refresh', 'refresh', text('refresh'))}
-          ${button('sidebar', 'tabs', text('sidebar'), 'aria-expanded="' + Boolean(st.showPlaces) + '"')}
+          ${button('address-edit', 'edit', text('address'))}
+          ${button('sidebar', 'tabs', text('sidebar'))}
           <label class="rw-arke-search">
             ${arkeIcon('search')}
-            <input class="rw-arke-query" type="search" autocomplete="off" spellcheck="false" aria-label="${esc(text('search', { place: fs.name(path) }))}" placeholder="${esc(text('search', { place: fs.name(path) }))}" value="${esc(activeTab.query || '')}">
+            <input class="rw-arke-query" type="search" autocomplete="off" spellcheck="false" aria-label="${esc(searchLabel)}" placeholder="${esc(searchLabel)}" value="${esc(activeTab.query || '')}">
           </label>
         </div>
         <div class="rw-arke-columns">
@@ -244,15 +283,17 @@
               ${navButton('recycle','recycle')}
               ${navButton('shelf','shelf')}
               ${navButton('thispc','thispc')}
+              <div class="rw-arke-pc-places">${navButton('profile','profile')}${navButton('windows','thispc')}</div>
+              ${navButton('network','network')}
             </div>
             <div class="rw-arke-tab-stack">
-              <header><b>${arkeIcon('tabs')}${esc(text('tabs'))}</b><span>${st.tabs.length}</span>${button('new-tab','add',t.newTab)}</header>
+              <header><b>${arkeIcon('tabs')}${esc(text('tabs'))}</b><span>${st.tabs.length}</span>${button('new-tab','add',t.newTab)}${button('duplicate-tab','duplicate',text('duplicate'))}</header>
               <div class="rw-arke-tab-scroll">
-                ${st.tabs.map((tab) => `
-                  <div class="rw-arke-side-tab ${tab === activeTab ? 'is-current' : ''}">
-                    <button type="button" data-action="switch-tab" data-tab-id="${esc(tab.id)}"${tab === activeTab ? ' aria-current="page"' : ''}${targetAttr(tab.path)}>${arkeIcon('folder')}<span>${esc(fs.name(tab.path))}</span></button>
-                    ${st.tabs.length > 1 ? button('close-tab','close',t.closeTab,'data-tab-id="' + esc(tab.id) + '"') : ''}
-                  </div>`).join('')}
+                <div class="rw-arke-side-tab is-current${st.tabs.length > 1 ? ' is-stacked' : ''}">
+                  <button type="button" data-action="all-tabs" aria-haspopup="true" aria-label="${esc(text('allTabs'))}"${targetAttr(path)}>${arkeIcon('folder')}<span>${esc(fs.name(path))}</span></button>
+                  ${st.tabs.length > 1 ? button('close-tab','close',t.closeTab,'data-tab-id="' + esc(activeTab.id) + '"') : ''}
+                </div>
+                ${st.tabs.length > 1 ? button('all-tabs','down',text('allTabs'),'aria-haspopup="true"') : ''}
               </div>
             </div>
             <button type="button" data-action="settings" class="rw-arke-nav-item rw-arke-settings">${arkeIcon('settings')}<span>${esc(text('settings'))}</span></button>
@@ -264,10 +305,16 @@
                 ${crumbPaths.map((place, i) => `${i ? arkeIcon('chevron') : ''}${i === crumbPaths.length - 1
                   ? '<strong aria-current="location">' + esc(fs.name(place)) + '</strong>'
                   : '<button type="button" data-action="nav" data-path="' + esc(place) + '"' + targetAttr(place) + '>' + esc(fs.name(place)) + '</button>'}`).join('')}
+                ${button('address-locations','down',text('places'),'aria-haspopup="true"')}
               </nav>
-              ${button('new-folder','folder',t.toolbar.newFolder,fs.writable(path) ? '' : 'disabled')}
+              <form class="rw-arke-address-form" hidden>
+                <input type="text" aria-label="${esc(text('address'))}" autocomplete="off" spellcheck="false">
+                <button type="submit" title="${esc(text('open'))}" aria-label="${esc(text('open'))}">${arkeIcon('forward')}</button>
+              </form>
+              ${button('new-folder','folderAdd',t.toolbar.newFolder,fs.writable(path) ? '' : 'disabled')}
+              ${path === 'Contacts' && api.open ? button('import-contacts','import',text('importContacts')) : ''}
               ${button('more','more',text('options'),'aria-haspopup="true"')}
-              ${button('view',view === 'grid' ? 'details' : 'grid',view === 'grid' ? text('details') : text('grid'))}
+              <span class="rw-arke-view-switch">${button('view',cardView ? 'grid' : 'details',cardView ? text('details') : text('grid'))}${button('view-menu','down',text('layout'),'aria-haspopup="true"')}</span>
               ${button('inspector','info',t.toolbar.inspector,'aria-pressed="' + Boolean(st.inspectorOpen) + '"')}
             </header>
             <div class="rw-arke-items" tabindex="0" aria-label="${esc(fs.name(path))}"${targetAttr(path)}></div>
@@ -293,10 +340,19 @@
     const status = root.querySelector('.rw-arke-selection');
     const dragNote = root.querySelector('.rw-arke-drag-note');
     const menu = root.querySelector('.rw-arke-menu');
+    const sidebar = root.querySelector('[data-action="sidebar"]');
     const renamePanel = root.querySelector('.rw-arke-rename');
     const renameField = renamePanel.querySelector('input');
+    const addressForm = root.querySelector('.rw-arke-address-form');
+    const addressField = addressForm.querySelector('input');
     let renameId;
     let pointerCleanup = null;
+    const compact = () => root.clientWidth <= 530;
+    const syncSidebar = () => sidebar.setAttribute('aria-expanded', String(compact() ? Boolean(st.showPlaces) : !st.hidePlaces));
+    syncSidebar();
+    // The same button controls the docked sidebar or the drawer, depending on width.
+    root.addEventListener('focusin', syncSidebar);
+    root.addEventListener('pointerover', syncSidebar);
     const typeLabel = (item) => t.types[item.typeKey] || strings[item.typeKey] || item.typeKey;
     const primary = () => fs.get(activeTab.selectedId);
     const clipboard = () => st.clipboard?.ids?.some((id) => fs.get(id));
@@ -335,9 +391,9 @@
       inspector.hidden = !st.inspectorOpen && !st.arkeSettingsOpen;
       if (st.arkeSettingsOpen) {
         inspector.innerHTML = '<div class="rw-arke-properties-head"><b>' + esc(text('settings')) + '</b>' + button('settings','close',text('close')) + '</div>'
-          + '<div class="rw-arke-settings-options"><button type="button" data-action="view-grid" aria-pressed="' + (view === 'grid') + '">'
-          + arkeIcon('grid') + esc(text('grid')) + '</button><button type="button" data-action="view-details" aria-pressed="'
-          + (view === 'details') + '">' + arkeIcon('details') + esc(text('details')) + '</button></div>';
+          + '<div class="rw-arke-settings-options">' + viewNames.map(mode => '<button type="button" data-action="view-' + mode
+            + '" aria-pressed="' + (view === mode) + '">' + arkeIcon(mode === 'list' ? 'details' : mode === 'photos' ? 'pictures' : mode)
+            + esc(text(mode)) + '</button>').join('') + '</div>';
         return;
       }
       inspector.innerHTML = [
@@ -351,25 +407,47 @@
 
     function renderItems() {
       const query = (activeTab.query || '').trim().toLocaleLowerCase();
-      items = fs.list(path).filter((item) => !query || fs.itemName(item).toLocaleLowerCase().includes(query));
+      if (atHome && !query) {
+        items = [];
+        const drive = fs.get('c_drive');
+        const sizes = drive?.size.match(/^([\d.]+) GB\s*\/\s*([\d.]+) GB$/);
+        const used = sizes ? Number(sizes[1]) : 0;
+        const total = sizes ? Number(sizes[2]) : 0;
+        const space = sizes ? text('driveSpace', { free: +(total - used).toFixed(1), total }) : drive?.size;
+        region.innerHTML = '<div class="rw-arke-home"><section><h3>' + esc(text('favorites')) + '</h3><div class="rw-arke-home-tiles">'
+          + favorites.map(place => navButton(place, place)).join('') + '</div></section><section><h3>' + esc(text('drives'))
+          + '</h3><div class="rw-arke-home-drives">'
+          + (drive ? '<button type="button" class="rw-arke-drive" data-action="nav" data-path="windows"' + targetAttr('windows') + '>'
+            + arkeIcon('thispc') + '<span>' + esc(fs.itemName(drive)) + (total ? '<meter min="0" max="' + total + '" value="' + used
+              + '" aria-label="' + esc(space) + '"></meter>' : '') + '<small>' + esc(space) + '</small></span></button>' : '')
+          + '<div class="rw-arke-drive rw-arke-drive-absent">' + arkeIcon('thispc') + '<span>' + esc(text('optical')) + '<small>'
+          + esc(text('noDisc')) + '</small></span></div></div></section></div>';
+        updateSelection();
+        return;
+      }
+      const entries = atHome ? Object.keys(st.fs).filter(searchable).flatMap(fs.list) : fs.list(path);
+      const unique = atHome ? [...new Map(entries.map(item => [fs.pathOf(item) || item.id, item])).values()] : entries;
+      items = unique.filter((item) => !query || fs.itemName(item).toLocaleLowerCase().includes(query));
       if (activeTab.sort) items.sort((a, b) => fs.itemName(a).localeCompare(fs.itemName(b), undefined, { numeric: true }) * activeTab.sort);
       const attrs = (item) => ' data-action="select-item" data-item-id="' + esc(item.id) + '"'
         + targetAttr(fs.pathOf(item)) + ' aria-selected="' + selected.has(item.id) + '" tabindex="-1"';
       if (!items.length) {
         const reason = query ? 'noResults' : path === 'network' ? 'noNetwork' : 'empty';
         region.innerHTML = '<div class="rw-arke-empty">' + arkeIcon(path === 'network' ? 'network' : 'folder') + '<span>' + esc(text(reason)) + '</span></div>';
-      } else if (view === 'grid') {
-        region.innerHTML = '<div class="rw-arke-icon-grid" role="listbox" aria-multiselectable="true">' + items.map((item) =>
+      } else if (cardView) {
+        region.innerHTML = '<div class="rw-arke-icon-grid' + (view === 'photos' ? ' rw-arke-photo-grid' : '') + '" role="listbox" aria-multiselectable="true">' + items.map((item) =>
           '<button type="button" role="option" class="rw-arke-card' + tone(item) + '"' + attrs(item) + '>'
             + fileIcon(item, true) + '<span>' + esc(fs.itemName(item)) + '</span></button>').join('') + '</div>';
       } else {
-        region.innerHTML = '<table class="rw-arke-detail" role="grid" aria-multiselectable="true"><thead><tr>'
+        region.innerHTML = '<table class="rw-arke-detail' + (view === 'list' ? ' rw-arke-list' : '') + '" role="grid" aria-multiselectable="true"><thead><tr>'
           + '<th scope="col"><button type="button" data-action="sort">' + esc(t.columns.name)
-          + (activeTab.sort ? (activeTab.sort === 1 ? ' ↑' : ' ↓') : '') + '</button></th><th scope="col">'
-          + esc(t.columns.type) + '</th><th scope="col">' + esc(t.columns.size) + '</th></tr></thead><tbody>'
+          + (activeTab.sort ? (activeTab.sort === 1 ? ' ↑' : ' ↓') : '') + '</button></th>'
+          + (view === 'list' ? '' : '<th scope="col">' + esc(text('modified')) + '</th><th scope="col">'
+            + esc(t.columns.type) + '</th><th scope="col">' + esc(t.columns.size) + '</th>') + '</tr></thead><tbody>'
           + items.map((item) => '<tr class="rw-arke-row' + tone(item) + '"' + attrs(item) + '><td>' + fileIcon(item)
-            + '<span title="' + esc(fs.itemName(item)) + '">' + esc(fs.itemName(item)) + '</span></td><td>'
-            + esc(typeLabel(item)) + '</td><td>' + esc(item.size) + '</td></tr>').join('') + '</tbody></table>';
+            + '<span title="' + esc(fs.itemName(item)) + '">' + esc(fs.itemName(item)) + '</span></td>'
+            + (view === 'list' ? '' : '<td>' + esc(item.modified || '—') + '</td><td>' + esc(typeLabel(item))
+              + '</td><td>' + esc(item.size) + '</td>') + '</tr>').join('') + '</tbody></table>';
       }
       updateSelection();
       if (activeTab.selectedId && path === 'Programs') {
@@ -416,11 +494,25 @@
 
     function dismissMenu(returnFocus = false) {
       menu.hidden = true;
+      menuReturn?.removeAttribute('aria-expanded');
       if (returnFocus) (menuReturn?.isConnected ? menuReturn : region).focus({ preventScroll: true });
+    }
+    function displayMenu(actions, clientX, clientY, returnTo) {
+      menuReturn = returnTo;
+      if (returnTo?.hasAttribute('aria-haspopup')) returnTo.setAttribute('aria-expanded', 'true');
+      menu.innerHTML = actions.map(([id, label, shortcut, value, checked]) => '<button type="button" data-action="' + id
+        + '"' + (value ? ' data-value="' + esc(value) + '"' : '') + (checked == null ? '' : ' aria-pressed="' + checked + '"')
+        + '><span>' + esc(label) + '</span>' + (shortcut ? '<kbd>' + esc(shortcut) + '</kbd>' : '') + '</button>').join('');
+      menu.hidden = false;
+      const rect = root.getBoundingClientRect();
+      const x = (clientX - rect.left) * root.clientWidth / (rect.width || 1);
+      const y = (clientY - rect.top) * root.clientHeight / (rect.height || 1);
+      menu.style.left = Math.max(4, Math.min(x, root.clientWidth - menu.offsetWidth - 4)) + 'px';
+      menu.style.top = Math.max(4, Math.min(y, root.clientHeight - menu.offsetHeight - 4)) + 'px';
+      menu.querySelector('button')?.focus({ preventScroll: true });
     }
     function showMenu(clientX, clientY, item, returnTo) {
       if (item && !selected.has(item.id)) showSelection(item.id);
-      menuReturn = returnTo;
       menuAnchor = item;
       const actions = [];
       if (item) {
@@ -437,17 +529,23 @@
           actions.push(['new-folder', t.toolbar.newFolder]);
           if (clipboard()) actions.push(['paste', text('paste'), 'Ctrl+V']);
         }
-        actions.push(['refresh', text('refresh')], ['view', view === 'grid' ? text('details') : text('grid')]);
+        actions.push(['refresh', text('refresh')], ['view', cardView ? text('details') : text('grid')]);
+        if (returnTo?.dataset.action === 'more') actions.push(['sort-asc', text('sortAsc')], ['sort-desc', text('sortDesc')]);
       }
-      menu.innerHTML = actions.map(([id, label, shortcut]) => '<button type="button" data-action="' + id + '"><span>'
-        + esc(label) + '</span>' + (shortcut ? '<kbd>' + shortcut + '</kbd>' : '') + '</button>').join('');
-      menu.hidden = false;
-      const rect = root.getBoundingClientRect();
-      const x = (clientX - rect.left) * root.clientWidth / (rect.width || 1);
-      const y = (clientY - rect.top) * root.clientHeight / (rect.height || 1);
-      menu.style.left = Math.max(4, Math.min(x, root.clientWidth - menu.offsetWidth - 4)) + 'px';
-      menu.style.top = Math.max(4, Math.min(y, root.clientHeight - menu.offsetHeight - 4)) + 'px';
-      menu.querySelector('button')?.focus({ preventScroll: true });
+      displayMenu(actions, clientX, clientY, returnTo);
+    }
+    function editAddress() {
+      addressForm.hidden = false;
+      root.querySelector('.rw-arke-address').hidden = true;
+      addressField.value = displayAddress(path);
+      addressField.setCustomValidity('');
+      addressField.focus();
+      addressField.select();
+    }
+    function closeAddress(returnFocus = true) {
+      addressForm.hidden = true;
+      root.querySelector('.rw-arke-address').hidden = false;
+      if (returnFocus) root.querySelector('[data-action="address-edit"]').focus({ preventScroll: true });
     }
     function startRename() {
       const item = selected.size === 1 ? primary() : null;
@@ -474,14 +572,21 @@
           return;
         }
         case 'refresh': renderItems(); return;
-        case 'nav': navigate(control.dataset.path); return;
+        case 'nav': navigate(control.dataset.path || control.dataset.value); return;
         case 'go-up': navigate(fs.parent(path)); return;
-        case 'sidebar': st.showPlaces = !st.showPlaces; rerender(); return;
+        case 'address-edit': editAddress(); return;
+        case 'import-contacts': api.open?.('wabmig'); return;
+        case 'sidebar':
+          if (compact()) st.showPlaces = !st.showPlaces;
+          else st.hidePlaces = !st.hidePlaces;
+          rerender();
+          container.querySelector('[data-action="sidebar"]').focus({ preventScroll: true });
+          return;
         case 'settings':
           st.arkeSettingsOpen = !st.arkeSettingsOpen;
           st.showPlaces = false;
           root.querySelector('.rw-arke-nav').classList.remove('is-expanded');
-          root.querySelector('[data-action="sidebar"]').setAttribute('aria-expanded', 'false');
+          syncSidebar();
           updateSelection();
           return;
         case 'inspector':
@@ -489,11 +594,22 @@
           st.arkeSettingsOpen = false;
           updateSelection();
           return;
-        case 'view-grid': activeTab.view = 'grid'; rerender(); return;
-        case 'view-details': activeTab.view = 'details'; rerender(); return;
-        case 'view': activeTab.view = view === 'grid' ? 'details' : 'grid'; rerender(); return;
+        case 'view-grid': case 'view-details': case 'view-list': case 'view-photos': case 'view':
+          activeTab.view = action === 'view' ? (cardView ? 'details' : 'grid') : action.slice(5);
+          rerender();
+          container.querySelector('[data-action="view"]').focus({ preventScroll: true });
+          return;
         case 'sort': activeTab.sort = activeTab.sort === 1 ? -1 : 1; renderItems(); return;
-        case 'switch-tab': st.activeTabId = control.dataset.tabId; rerender(); return;
+        case 'sort-asc': case 'sort-desc':
+          activeTab.sort = action === 'sort-asc' ? 1 : -1;
+          renderItems();
+          root.querySelector('[data-action="more"]').focus({ preventScroll: true });
+          return;
+        case 'switch-tab':
+          st.activeTabId = control.dataset.tabId || control.dataset.value;
+          rerender();
+          container.querySelector('.rw-arke-items').focus({ preventScroll: true });
+          return;
         case 'close-tab': {
           if (st.tabs.length < 2) return;
           const idx = st.tabs.findIndex((tab) => tab.id === control.dataset.tabId);
@@ -503,11 +619,13 @@
           rerender();
           return;
         }
-        case 'new-tab': {
+        case 'new-tab': case 'duplicate-tab': {
           const id = 'tab-' + st.nextTabSeq++;
-          st.tabs.push({ id, path: 'home', selectedId: null });
+          st.tabs.push(action === 'duplicate-tab' ? { id, path, view, sort: activeTab.sort, query: activeTab.query }
+            : { id, path: 'profile', selectedId: null });
           st.activeTabId = id;
           rerender();
+          container.querySelector('.rw-arke-items').focus({ preventScroll: true });
           return;
         }
         case 'new-folder': {
@@ -542,10 +660,19 @@
     root.addEventListener('click', (event) => {
       if (suppressClick) { event.preventDefault(); return; }
       const control = event.target.closest('[data-action]');
-      if (control?.dataset.action === 'more') {
-        if (!menu.hidden) { dismissMenu(true); return; }
+      const action = control?.dataset.action;
+      if (['more', 'view-menu', 'all-tabs', 'address-locations'].includes(action)) {
+        if (!menu.hidden && menuReturn === control) { dismissMenu(true); return; }
+        dismissMenu();
         const rect = control.getBoundingClientRect();
-        showMenu(rect.left, rect.bottom + 3, null, control);
+        const x = rect.left, y = rect.bottom + 3;
+        if (action === 'more') showMenu(x, y, null, control);
+        else if (action === 'view-menu') displayMenu(viewNames.map(mode => ['view-' + mode, text(mode), '', '', mode === view]), x, y, control);
+        else if (action === 'all-tabs') displayMenu(st.tabs.map(tab => ['switch-tab', fs.name(tab.path), '', tab.id, tab === activeTab]), x, y, control);
+        else {
+          const options = [...new Set([...getPathParts(path), ...history.pages.slice().reverse(), ...favorites, 'thispc'])];
+          displayMenu(options.map(location => ['nav', fs.name(location), '', location, location === path]), x, y, control);
+        }
         return;
       }
       dismissMenu();
@@ -579,9 +706,32 @@
       if (fs.rename(renameId, renameField.value)) closeRename();
       else renameField.focus();
     });
+    addressForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const normalize = (value) => value.trim().replace(/\s*[\\/]\s*/g, '/').replace(/\/$/, '').toLocaleLowerCase();
+      const value = normalize(addressField.value);
+      const paths = Object.keys(st.fs).filter(fs.has);
+      const exact = value && paths.find(location => value === normalize(displayAddress(location))
+        || value === normalize(location) || value === normalize(virtualAddress(location)));
+      const named = paths.filter(location => value === normalize(fs.name(location)));
+      const next = exact || (value === 'c:' ? 'windows' : named.length === 1 ? named[0] : null);
+      if (next) navigate(next);
+      else { addressField.setCustomValidity(text('badAddress')); addressField.reportValidity(); }
+    });
+    addressField.addEventListener('input', () => addressField.setCustomValidity(''));
+    addressForm.addEventListener('focusout', (event) => {
+      if (!addressForm.hidden && !addressForm.contains(event.relatedTarget)) closeAddress(false);
+    });
     root.addEventListener('keydown', (event) => {
       if (event.isComposing) return;
       const key = event.key.toLowerCase();
+      const command = event.ctrlKey || event.metaKey;
+      if (!addressForm.hidden && key === 'escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeAddress();
+        return;
+      }
       if (key === 'escape' && (!menu.hidden || !renamePanel.hidden)) {
         event.preventDefault();
         event.stopPropagation();
@@ -596,7 +746,19 @@
         controls[(next + controls.length) % controls.length]?.focus();
         return;
       }
-      if ((event.ctrlKey || event.metaKey) && key === 'f') {
+      if ((command && key === 'l') || key === 'f4') {
+        event.preventDefault();
+        event.stopPropagation();
+        editAddress();
+        return;
+      }
+      if (command && key === 't' && !event.target.closest('input,textarea')) {
+        event.preventDefault();
+        event.stopPropagation();
+        handleAction('new-tab');
+        return;
+      }
+      if (command && key === 'f') {
         event.preventDefault();
         event.stopPropagation();
         search.focus();
@@ -604,6 +766,7 @@
         return;
       }
       if (event.target.closest('input,textarea') || !region.contains(event.target)) return;
+      if (key === 'enter' && event.target.closest('button:not([data-item-id]),a[href]')) return;
       if (event.ctrlKey || event.metaKey) {
         const action = { x: 'cut', c: 'copy', v: 'paste' }[key];
         if (action) {
@@ -644,6 +807,7 @@
       if (!menu.contains(event.relatedTarget)) dismissMenu();
     });
     root.addEventListener('pointerdown', (event) => {
+      if (!menu.hidden && event.target.closest('button') === menuReturn) event.preventDefault();
       if (event.button !== 0 || event.pointerType !== 'mouse' || pointerCleanup) return;
       const row = event.target.closest('[data-item-id]');
       const item = row && fs.get(row.dataset.itemId);
@@ -1378,33 +1542,99 @@
       title: '画图', untitled: '无标题', file: '文件', home: '主页', view: '查看', tools: '工具',
       width: '粗细', colors: '颜色', pencil: '铅笔', brush: '画笔', eraser: '橡皮擦',
       undo: '撤销', redo: '重做', clear: '清空标注', blank: '新建画布', sample: '打开日落实录',
-      zoom: '缩放', original: '适合窗口', canvas: '标注画布', capture: '实录缩略图', captureRegion: '实录可见区域', arch: '系统组件'
+      zoom: '缩放', original: '适合窗口', canvas: '标注画布', capture: '实录缩略图', captureRegion: '实录可见区域', arch: '系统组件',
+      shapes: '形状', line: '直线', rectangle: '矩形', ellipse: '椭圆', solid: '用颜色 2 填充', color1: '颜色 1', color2: '颜色 2',
+      editColors: '编辑颜色', grid: '网格线', status: '状态栏', pixels: '像素', collapse: '折叠功能区',
+      save: '保存到网页会话', saved: '本次会话的画作', savedMessage: '已保存画作'
     },
     en: {
       title: 'Paint', untitled: 'Untitled', file: 'File', home: 'Home', view: 'View', tools: 'Tools',
       width: 'Size', colors: 'Colors', pencil: 'Pencil', brush: 'Brush', eraser: 'Eraser',
       undo: 'Undo', redo: 'Redo', clear: 'Clear marks', blank: 'New canvas', sample: 'Open sunset capture',
-      zoom: 'Zoom', original: 'Fit to window', canvas: 'Annotation canvas', capture: 'Recording thumbnail', captureRegion: 'Visible area from recording', arch: 'System components'
+      zoom: 'Zoom', original: 'Fit to window', canvas: 'Annotation canvas', capture: 'Recording thumbnail', captureRegion: 'Visible area from recording', arch: 'System components',
+      shapes: 'Shapes', line: 'Line', rectangle: 'Rectangle', ellipse: 'Ellipse', solid: 'Fill with Color 2', color1: 'Color 1', color2: 'Color 2',
+      editColors: 'Edit colors', grid: 'Gridlines', status: 'Status bar', pixels: 'px', collapse: 'Collapse ribbon',
+      save: 'Save in this session', saved: 'Saved in this session', savedMessage: 'Drawing saved'
     },
     ko: {
       title: '그림판', untitled: '제목 없음', file: '파일', home: '홈', view: '보기', tools: '도구',
       width: '크기', colors: '색', pencil: '연필', brush: '붓', eraser: '지우개',
       undo: '실행 취소', redo: '다시 실행', clear: '표시 지우기', blank: '새 캔버스', sample: '일몰 캡처 열기',
-      zoom: '확대/축소', original: '창에 맞추기', canvas: '주석 캔버스', capture: '실록 썸네일', captureRegion: '실록에 보이는 영역', arch: '시스템 구성 요소'
+      zoom: '확대/축소', original: '창에 맞추기', canvas: '주석 캔버스', capture: '실록 썸네일', captureRegion: '실록에 보이는 영역', arch: '시스템 구성 요소',
+      shapes: '도형', line: '직선', rectangle: '직사각형', ellipse: '타원', solid: '색 2로 채우기', color1: '색 1', color2: '색 2',
+      editColors: '색 편집', grid: '눈금선', status: '상태 표시줄', pixels: '픽셀', collapse: '리본 접기',
+      save: '이 세션에 저장', saved: '이 세션에 저장된 그림', savedMessage: '그림 저장됨'
     }
   };
   const paintText = (locale = '') => PAINT_COPY[String(locale).slice(0, 2).toLowerCase()] || PAINT_COPY.en;
-  const paintColors = ['#1a191b', '#f5f5f5', '#6a6a74', '#c6c6cc', '#79449e', '#c79de0', '#df314f', '#eea1a8',
-    '#bb6134', '#ffb263', '#e8ae00', '#f9d35e', '#38499c', '#8ca2ed', '#1375bf', '#85c7ef'];
+  const paintRibbonCopy = {
+    clipboard: ['剪贴板', 'Clipboard', '클립보드'], paste: ['粘贴', 'Paste', '붙여넣기'],
+    cut: ['剪切', 'Cut', '잘라내기'], copy: ['复制', 'Copy', '복사'], image: ['图像', 'Image', '이미지'],
+    select: ['选择', 'Select', '선택'], crop: ['裁剪', 'Crop', '자르기'], resize: ['调整大小', 'Resize', '크기 조정'],
+    rotate: ['旋转', 'Rotate', '회전'], rotateRight: ['向右旋转 90°', 'Rotate right 90°', '오른쪽으로 90° 회전'],
+    rotateLeft: ['向左旋转 90°', 'Rotate left 90°', '왼쪽으로 90° 회전'], rotateHalf: ['旋转 180°', 'Rotate 180°', '180° 회전'],
+    flipX: ['水平翻转', 'Flip horizontal', '가로 대칭'], shapeFill: ['填充', 'Fill', '채우기'],
+    flipY: ['垂直翻转', 'Flip vertical', '세로 대칭'], horizontal: ['宽度', 'Width', '너비'], vertical: ['高度', 'Height', '높이'],
+    cancel: ['取消', 'Cancel', '취소'], apply: ['确定', 'Apply', '적용'], text: ['文字', 'Text', '텍스트'],
+    bucket: ['颜色填充', 'Fill with color', '색 채우기'], eyedropper: ['取色器', 'Color picker', '색 추출'],
+    magnifier: ['放大镜', 'Magnifier', '돋보기'], outline: ['轮廓', 'Outline', '윤곽선'],
+    round: ['圆头画笔', 'Round brush', '둥근 붓'], flat: ['平头画笔', 'Flat brush', '평평한 붓'],
+    curve: ['曲线', 'Curve', '곡선'], roundRect: ['圆角矩形', 'Rounded rectangle', '둥근 사각형'],
+    trapezoid: ['梯形', 'Trapezoid', '사다리꼴'], hexagon: ['六边形', 'Hexagon', '육각형'],
+    triangle: ['三角形', 'Triangle', '삼각형'], rightTriangle: ['直角三角形', 'Right triangle', '직각삼각형'],
+    diamond: ['菱形', 'Diamond', '마름모'], pentagon: ['五边形', 'Pentagon', '오각형'],
+    arrowRight: ['右箭头', 'Right arrow', '오른쪽 화살표'], arrowLeft: ['左箭头', 'Left arrow', '왼쪽 화살표'],
+    arrowUp: ['上箭头', 'Up arrow', '위쪽 화살표'], arrowDown: ['下箭头', 'Down arrow', '아래쪽 화살표'],
+    star4: ['四角星', 'Four-point star', '네 꼭짓점 별'], star5: ['五角星', 'Five-point star', '다섯 꼭짓점 별'],
+    star6: ['六角星', 'Six-point star', '여섯 꼭짓점 별'], bubble: ['单角对话框', 'Speech bubble', '말풍선'],
+    cloud: ['云形', 'Cloud', '구름'], unreadable: ['图片像素当前不可读取', 'Image pixels are currently unavailable', '현재 이미지 픽셀을 읽을 수 없습니다']
+  };
+  const paintColors = ['#1a191b', '#ffffff', '#6a6a74', '#c6c6cc', '#8f223d', '#eea1a8', '#df314f', '#f6c5e8',
+    '#ed7424', '#f9d35e', '#ecd300', '#f4e6a9', '#339568', '#aad03e', '#168acc', '#85c7ef', '#38499c', '#8ca2ed', '#79449e', '#c79de0',
+    '#414246', '#e9e9ea', '#b76438', '#f2a1a2', '#fbcc9b', '#f6f3c4', '#c6ebc8', '#a5e5ea', '#d1d9f5', '#e9d5ef'];
+  const paintPolygon = {
+    trapezoid: [[.22,0],[.78,0],[1,1],[0,1]], hexagon: [[.23,0],[.77,0],[1,.5],[.77,1],[.23,1],[0,.5]],
+    triangle: [[.5,0],[1,1],[0,1]], rightTriangle: [[0,0],[1,1],[0,1]], diamond: [[.5,0],[1,.5],[.5,1],[0,.5]],
+    pentagon: [[.5,0],[1,.4],[.8,1],[.2,1],[0,.4]], arrowRight: [[0,.3],[.58,.3],[.58,0],[1,.5],[.58,1],[.58,.7],[0,.7]],
+    bubble: [[0,0],[1,0],[1,.75],[.45,.75],[.22,1],[.22,.75],[0,.75]]
+  };
+  paintPolygon.arrowLeft = paintPolygon.arrowRight.map(([x,y]) => [1-x,y]);
+  paintPolygon.arrowUp = paintPolygon.arrowRight.map(([x,y]) => [y,1-x]);
+  paintPolygon.arrowDown = paintPolygon.arrowRight.map(([x,y]) => [y,x]);
+  for (const tips of [4,5,6]) {
+    paintPolygon['star' + tips] = Array.from({length: tips*2}, (_, i) => {
+      const angle = i * Math.PI / tips - Math.PI / 2;
+      const radius = i % 2 ? .23 : .5;
+      return [.5 + Math.cos(angle)*radius, .5 + Math.sin(angle)*radius];
+    });
+  }
+  const paintShapes = ['line','curve','ellipse','rectangle','roundRect','trapezoid','triangle','rightTriangle','diamond','pentagon',
+    'hexagon','arrowRight','arrowLeft','arrowUp','arrowDown','star4','star5','star6','bubble','cloud'];
   const paintIconPath = {
     pencil: 'm4 20 3-1 13-13-3-3L4 16v4zm11-15 3 3',
     brush: 'm10 12 8-9c2-2 5 1 3 3l-9 8m-2-2c-3-1-5 1-5 4 0 2-1 3-3 4 5 0 9 0 10-6z',
     eraser: 'm4 13 8-9a2 2 0 0 1 3 0l5 4a2 2 0 0 1 0 3l-8 9H9zm4-4 8 7M12 20h9',
     undo: 'm8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12', redo: 'm16 4 5 5-5 5m5-5H10a6 6 0 0 0 0 12',
     clear: 'M4 7h16m-14 0 1 13h10l1-13M9 7V4h6v3', open: 'M3 6h7l2 3h9v11H3z',
-    menu: 'm6 9 6 6 6-6', minus: 'M6 12h12', plus: 'M6 12h12m-6-6v12'
+    menu: 'm6 9 6 6 6-6', minus: 'M6 12h12', plus: 'M6 12h12m-6-6v12',
+    line: 'M5 19 19 5', rectangle: 'M4 6h16v12H4z', ellipse: 'M22 12a10 6 0 1 1-20 0 10 6 0 1 1 20 0z',
+    grid: 'M4 4h16v16H4zm5 0v16m6-16v16M4 9h16M4 15h16', size: 'M4 5h16M4 9h16M4 14h16M4 19h16',
+    solid: 'm4 13 7-8 8 8-7 7zm15 0 2 4a1 1 0 0 1-2 0zM7 10h10', save: 'M4 4h13l3 3v13H4zM8 4v5h8V4M8 20v-6h8v6',
+    paste: 'M9 4h6v4H9zM9 6H5v15h14V6h-4M8 12h8m-8 4h8', copy: 'M9 9h11v12H9zM15 6V3H4v12h3',
+    cut: 'M8 9a3 3 0 1 1-4-4 3 3 0 0 1 4 4zm0 6a3 3 0 1 0-4 4 3 3 0 0 0 4-4zM7 9l13 10M7 15 20 5',
+    select: 'M4 4h2m3 0h2m3 0h2m3 0h1v1m0 3v2m0 3v2m0 3v2h-1m-3 0h-2m-3 0H9m-3 0H4v-2m0-3v-2m0-3V8',
+    crop: 'M6 2v16h16M2 6h16v16M8 16l9-9', resize: 'M10 4h10v10M4 10h10v10H4zM14 10l6-6',
+    rotate: 'M7 6h9a4 4 0 0 1 0 8h-4m-2-11L6 6l4 3M3 12h6v8H3z', text: 'm4 20 7-16h2l7 16M7 14h10',
+    bucket: 'm3 12 8-8 8 8-8 8zm5-9 4 5m-8 4h14m2 3c2 3 2 5 0 5s-2-2 0-5z',
+    eyedropper: 'm4 20 1-5 9-9 4 4-9 9zm8-15 7 7m-4-7 2-2c2-2 6 2 4 4l-2 2',
+    magnifier: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6', curve: 'M3 18C9 1 15 23 21 5',
+    roundRect: 'M7 6h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z',
+    cloud: 'M6 17a4 4 0 1 1 0-8 5 5 0 0 1 9-2 4 4 0 1 1 2 10z'
   };
-  const paintIcon = (key) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paintIconPath[key] + '"/></svg>';
+  const paintIcon = (key) => {
+    const path = paintIconPath[key] || 'M' + paintPolygon[key].map(([x,y]) => [3+x*18,4+y*16].join(' ')).join('L') + 'Z';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
+  };
 
   function preparePaint(state, item) {
     const paint = state.arch.paint;
@@ -1415,7 +1645,10 @@
     paint.strokes = [];
     paint.redo = [];
     paint.zoom = 100;
+    paint.savedId = null;
   }
+
+  const clonePaintMarks = (marks) => marks.map(mark => ({ ...mark, points: mark.points?.map(point => [...point]) }));
 
   function isPaintImage(item) {
     return Array.isArray(item?.frame) && item.frame.length === 2 &&
@@ -1424,7 +1657,36 @@
 
   function getPaintTitle(state, locale) {
     const labels = paintText(locale);
-    return (state.arch.paint.picture?.name || labels.untitled) + ' - ' + labels.title;
+    return paintDocumentName(state.arch.paint, labels) + ' - ' + labels.title;
+  }
+
+  const paintDocumentName = (paint, labels) => paint.picture?.name || paint.saved?.find(item => item.id === paint.savedId)?.name || labels.untitled;
+
+  function paintFlood(image, x, y, color) {
+    const {data, width, height} = image;
+    const rgb = color.slice(1).match(/../g).map(part => Number.parseInt(part, 16));
+    const replacement = new Uint32Array(Uint8ClampedArray.of(...rgb,255).buffer)[0];
+    const pixels = new Uint32Array(data.buffer, data.byteOffset, data.length / 4);
+    const start = y * width + x;
+    const target = pixels[start];
+    if (target === replacement) return false;
+    const stack = new Uint32Array(width * height);
+    let count = 0;
+    const visit = index => {
+      if (pixels[index] !== target) return;
+      pixels[index] = replacement;
+      stack[count++] = index;
+    };
+    visit(start);
+    while (count) {
+      const i = stack[--count];
+      const col = i % width;
+      if (col) visit(i-1);
+      if (col + 1 < width) visit(i+1);
+      if (i >= width) visit(i-width);
+      if (i + width < pixels.length) visit(i+width);
+    }
+    return true;
   }
 
   function renderPaint(container, api) {
@@ -1432,16 +1694,23 @@
     const paint = st.paint;
     const locale = api.t().apps.arke.places.desktop === '桌面' ? 'zh'
       : api.t().apps.arke.places.desktop === '바탕 화면' ? 'ko' : 'en';
-    const t = paintText(locale);
+    const language = ['zh','en','ko'].indexOf(locale);
+    const t = { ...paintText(locale), ...Object.fromEntries(Object.entries(paintRibbonCopy).map(([key, values]) => [key, values[language]])) };
     const picture = paint.picture;
     const frame = picture?.frame;
     // The sunset tile references this crop in the Arke recording. Copies keep the same frame.
     const sunset = frame?.[0] === 1423 && frame?.[1] === 495;
-    const size = sunset ? 1152 : 800;
-    const height = sunset ? 518 : frame ? 496 : 450;
+    const baseWidth = sunset ? 1152 : frame ? 800 : 960;
+    const baseHeight = sunset ? 518 : frame ? 496 : 540;
     const zoom = (paint.zoom ||= 100);
-    const action = (id, icon, label) => '<button type="button" data-paint="' + id + '" title="' + esc(label)
-      + '" aria-label="' + esc(label) + '">' + (icon ? paintIcon(icon) : '') + '<span>' + esc(label) + '</span></button>';
+    paint.color2 ??= '#ffffff';
+    paint.colorSlot ??= 'color';
+    const saved = (paint.saved ||= []);
+    const action = (id, icon, label, extra = '', caption = label) => '<button type="button" data-paint="' + id + '" title="' + esc(label)
+      + '" aria-label="' + esc(label) + '" ' + extra + '>' + (icon ? paintIcon(icon) : '') + '<span>' + esc(caption) + '</span></button>';
+    const tool = (key, caption = false) => `<button type="button" data-tool="${key}" title="${esc(t[key])}" aria-label="${esc(t[key])}" aria-pressed="${paint.tool === key}">${paintIcon(key)}${caption ? '<span>' + esc(t[key]) + '</span>' : ''}</button>`;
+    const firstRow = Array.from({length:10}, (_, i) => i*2);
+    const paletteOrder = [...firstRow, ...firstRow.map(i => i+1), ...firstRow.map((_,i) => i+20)];
 
     container.onclick = null;
     container.innerHTML = `
@@ -1450,31 +1719,54 @@
           <button type="button" data-paint="file" class="sv-paint-file" aria-haspopup="true" aria-expanded="false">${esc(t.file)}</button>
           <button type="button" data-paint="home" aria-pressed="true">${esc(t.home)}</button>
           <button type="button" data-paint="view" aria-pressed="false">${esc(t.view)}</button>
-          <span class="sv-paint-quick">${action('undo', 'undo', t.undo)}${action('redo', 'redo', t.redo)}</span>
+          <span class="sv-paint-quick">${action('save', 'save', t.save)}${action('undo', 'undo', t.undo)}${action('redo', 'redo', t.redo)}${action('collapse','menu',t.collapse)}</span>
         </header>
         <div class="sv-paint-file-menu" hidden>
           ${action('blank', null, t.blank)}
           ${action('sample', 'open', t.sample)}
+          ${action('save', 'save', t.save)}
+          <div class="sv-paint-saved"></div>
           ${action('arch', null, t.arch)}
         </div>
-        <div class="sv-paint-ribbon">
-          <section class="sv-paint-group">
-            <div class="sv-paint-tool-row">
-              ${['pencil','brush','eraser'].map(tool => `<button type="button" data-tool="${tool}" title="${esc(t[tool])}" aria-label="${esc(t[tool])}" aria-pressed="${paint.tool === tool}">${paintIcon(tool)}</button>`).join('')}
-            </div>
+        <div class="sv-paint-ribbon sv-paint-home">
+          <section class="sv-paint-group sv-paint-clipboard">
+            <div class="sv-paint-pair"><div class="sv-paint-tall">${action('paste','paste',t.paste)}</div>
+              <div class="sv-paint-small-stack">${action('cut','cut',t.cut)}${action('copy','copy',t.copy)}</div></div>
+            <span>${esc(t.clipboard)}</span>
+          </section>
+          <section class="sv-paint-group sv-paint-image">
+            <div class="sv-paint-pair"><div class="sv-paint-tall">${tool('select',true)}</div>
+              <div class="sv-paint-small-stack">${action('crop','crop',t.crop)}${action('resize','resize',t.resize)}${action('rotate','rotate',t.rotate,'aria-expanded="false"')}</div></div>
+            <span>${esc(t.image)}</span>
+          </section>
+          <section class="sv-paint-group sv-paint-tools">
+            <div class="sv-paint-tool-matrix">${['pencil','bucket','text','eraser','eyedropper','magnifier'].map(key => tool(key)).join('')}</div>
             <span>${esc(t.tools)}</span>
           </section>
-          <section class="sv-paint-group">
-            <div class="sv-paint-tool-row">
+          <section class="sv-paint-group sv-paint-brush">
+            <div class="sv-paint-tall">${tool('brush',true)}${action('brush-menu','menu',t.brush,'aria-expanded="false"')}</div>
+          </section>
+          <section class="sv-paint-group sv-paint-shapes">
+            <div class="sv-paint-pair"><div class="sv-paint-shape-matrix">${paintShapes.map(key => tool(key)).join('')}</div>
+              <div class="sv-paint-small-stack">${action('outline','pencil',t.outline)}${action('solid','solid',t.solid,'',t.shapeFill)}</div></div>
+            <span>${esc(t.shapes)}</span>
+          </section>
+          <section class="sv-paint-group sv-paint-width">
+            <div class="sv-paint-size-stack">
+              ${action('size-menu','size',t.width,'aria-expanded="false"')}
               <input type="range" class="sv-paint-size" aria-label="${esc(t.width)}" min="1" max="40" value="${paint.size}">
               <output class="sv-paint-px">${paint.size} px</output>
             </div>
             <span>${esc(t.width)}</span>
           </section>
           <section class="sv-paint-group sv-paint-colors">
-            <div class="sv-paint-swatches">
-              <span class="sv-paint-current" aria-hidden="true"></span>
-              ${paintColors.map((color, i) => `<button type="button" data-color="${i}" aria-label="${color}" title="${color}" style="--swatch:${color}" aria-pressed="${paint.color === color}"></button>`).join('')}
+            <div class="sv-paint-palette">
+              <button type="button" data-slot="color" class="sv-paint-current"><i aria-hidden="true"></i>${esc(t.color1)}</button>
+              <button type="button" data-slot="color2" class="sv-paint-current"><i aria-hidden="true"></i>${esc(t.color2)}</button>
+              <div class="sv-paint-swatches">
+                ${paletteOrder.map(i => `<button type="button" data-color="${i}" aria-label="${paintColors[i]}" title="${paintColors[i]}" style="--swatch:${paintColors[i]}"></button>`).join('')}
+              </div>
+              <label class="sv-paint-edit" title="${esc(t.editColors)}"><input type="color" aria-label="${esc(t.editColors)}"><span>${esc(t.editColors)}</span></label>
             </div>
             <span>${esc(t.colors)}</span>
           </section>
@@ -1484,18 +1776,34 @@
           <section class="sv-paint-group">${action('fit',null,t.original)}</section>
           <section class="sv-paint-group">${action('less','minus',t.zoom + ' −')}</section>
           <section class="sv-paint-group">${action('more','plus',t.zoom + ' +')}</section>
+          <section class="sv-paint-group">${action('grid','grid',t.grid)}${action('status',null,t.status)}</section>
         </div>
         <div class="sv-paint-well">
-          <div class="sv-paint-sheet" style="--paint-zoom:${zoom}%;--paint-scale:${zoom / 100};--paint-ratio:${size}/${height}">
+          <div class="sv-paint-sheet" style="--paint-zoom:${zoom}%;--paint-scale:${zoom / 100};--paint-ratio:${baseWidth}/${baseHeight};--paint-base-width:${baseWidth}px">
             ${frame ? `<svg class="sv-paint-picture" aria-hidden="true" viewBox="${frame.join(' ')} 158 98"><image href="assets/pictures.webp" width="1920" height="1080"/></svg>` : ''}
+            ${frame ? '<img class="sv-paint-sample-source" src="assets/pictures.webp" alt="" hidden>' : ''}
             ${sunset ? '<img class="sv-paint-picture sv-paint-capture" src="assets/sunset.webp?v=sv09sunset1" alt="" draggable="false">' : ''}
-            <canvas width="${size}" height="${height}" aria-label="${esc(t.canvas)}"></canvas>
+            <canvas width="${baseWidth}" height="${baseHeight}" aria-label="${esc(t.canvas)}" tabindex="0"></canvas>
+            <div class="sv-paint-selection" aria-hidden="true" hidden></div>
           </div>
         </div>
         <footer class="sv-paint-footer">
-          <span class="sv-paint-document-note">${frame ? esc(sunset ? t.captureRegion : t.capture) + ' · ' + esc(paint.picture.name) : esc(t.untitled)}</span>
-          <label><output class="sv-paint-zoom-value">${zoom}%</output><input type="range" aria-label="${esc(t.zoom)}" min="25" max="175" step="5" value="${zoom}"></label>
+          <span class="sv-paint-document-note">${frame ? esc(sunset ? t.captureRegion : t.capture) + ' · ' + esc(paint.picture.name) : esc(paintDocumentName(paint, t))}</span>
+          <output class="sv-paint-coordinate" aria-hidden="true"></output>
+          <output class="sv-paint-selection-size" aria-hidden="true"></output>
+          <span class="sv-paint-dimensions">${baseWidth} × ${baseHeight} ${esc(t.pixels)}</span>
+          <div class="sv-paint-zoom">${action('less','minus',t.zoom + ' −')}<output class="sv-paint-zoom-value">${zoom}%</output><input type="range" aria-label="${esc(t.zoom)}" min="25" max="175" step="5" value="${zoom}">${action('more','plus',t.zoom + ' +')}</div>
         </footer>
+        <div class="sv-paint-command-menu" role="group" hidden></div>
+        <div class="sv-paint-edit-layer" hidden>
+          <form class="sv-paint-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-paint-edit-title">
+            <h3 id="sv-paint-edit-title"></h3>
+            <div class="sv-paint-size-fields"><label>${esc(t.horizontal)}<input name="width" type="number" min="1" max="2048" required></label>
+            <label>${esc(t.vertical)}<input name="height" type="number" min="1" max="2048" required></label></div>
+            <label class="sv-paint-text-field">${esc(t.text)}<input name="caption" type="text" maxlength="120" required></label>
+            <div class="sv-paint-edit-actions">${action('cancel-edit',null,t.cancel)}<button type="submit">${esc(t.apply)}</button></div>
+          </form>
+        </div>
       </div>`;
 
     const root = container.querySelector('.sv-paint');
@@ -1505,7 +1813,15 @@
     const fileMenu = root.querySelector('.sv-paint-file-menu');
     const sheet = root.querySelector('.sv-paint-sheet');
     const zoomInput = root.querySelector('.sv-paint-footer input');
+    const colorInput = root.querySelector('.sv-paint-edit input');
+    const coordinate = root.querySelector('.sv-paint-coordinate');
+    const savedList = root.querySelector('.sv-paint-saved');
+    const selectionBox = root.querySelector('.sv-paint-selection');
+    const commandMenu = root.querySelector('.sv-paint-command-menu');
+    const editor = root.querySelector('.sv-paint-edit-layer');
+    const form = editor.querySelector('form');
     const largeCapture = root.querySelector('.sv-paint-capture');
+    const sampleSource = root.querySelector('.sv-paint-sample-source');
     if (largeCapture) {
       const useThumbnail = () => {
         largeCapture.hidden = true;
@@ -1516,28 +1832,89 @@
     }
     let stroke = null;
     let pointerId = null;
+    let selection = null;
+    let selectionStart = null;
+    let menuAnchor = null;
+    let editReturn = null;
+    let textOrigin = null;
+    let flattened = false;
 
     function setMenu(open) {
       fileMenu.hidden = !open;
       root.querySelector('[data-paint="file"]').setAttribute('aria-expanded', String(open));
     }
+    function showSaved() {
+      savedList.hidden = saved.length === 0;
+      savedList.innerHTML = '<span>' + esc(t.saved) + '</span>' + saved.map(item => '<button type="button" data-paint="load" data-saved-id="'
+        + item.id + '">' + paintIcon('open') + '<span>' + esc(item.name) + '</span></button>').join('');
+    }
+    function saveWork() {
+      if (stroke) return;
+      let item = saved.find(entry => entry.id === paint.savedId);
+      if (!item) {
+        const id = (paint.saveSeq || 0) + 1;
+        paint.saveSeq = paint.savedId = id;
+        item = { id, name: picture?.name || t.untitled + ' ' + id };
+        saved.unshift(item);
+      }
+      item.picture = picture;
+      item.strokes = clonePaintMarks(paint.strokes);
+      showSaved();
+      if (!picture) root.querySelector('.sv-paint-document-note').textContent = item.name;
+      notifyDocument();
+      api.toast?.(t.savedMessage + ' · ' + item.name);
+    }
+    function notifyDocument() {
+      container.dispatchEvent(new CustomEvent('rw-paint-document', {
+        bubbles: true,
+        detail: { name: paintDocumentName(paint, t), title: getPaintTitle(api.state, locale) }
+      }));
+    }
+    function loadWork(id) {
+      const item = saved.find(entry => entry.id === Number(id));
+      if (!item) return;
+      paint.savedId = item.id;
+      paint.picture = item.picture;
+      paint.strokes = clonePaintMarks(item.strokes);
+      paint.redo = [];
+      paint.zoom = 100;
+      renderPaint(container, api);
+      container.querySelector('.sv-paint-file').focus();
+    }
     function controls() {
       root.querySelector('[data-paint="undo"]').disabled = paint.strokes.length === 0;
       root.querySelector('[data-paint="redo"]').disabled = redo.length === 0;
-      root.querySelector('[data-paint="clear"]').disabled = paint.strokes.length === 0;
-      root.querySelector('.sv-paint-current').style.setProperty('--swatch', paint.color);
+      root.querySelector('[data-paint="clear"]').disabled = !paint.strokes.length || paint.strokes.at(-1).tool === 'clear';
+      for (const id of ['cut','copy','crop']) root.querySelector('[data-paint="' + id + '"]').disabled = !selection;
+      root.querySelector('[data-paint="paste"]').disabled = !paint.clipboard;
+      root.querySelector('[data-paint="outline"]').disabled = !paint.solid;
+      root.querySelector('[data-paint="outline"]').setAttribute('aria-pressed', String(!paint.noOutline));
+      root.querySelectorAll('[data-tool]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tool === paint.tool)));
+      root.querySelectorAll('[data-slot]').forEach(slot => {
+        slot.style.setProperty('--swatch', paint[slot.dataset.slot]);
+        slot.setAttribute('aria-pressed', String(paint.colorSlot === slot.dataset.slot));
+      });
+      root.querySelectorAll('[data-color]').forEach(button => {
+        button.setAttribute('aria-pressed', String(paint[paint.colorSlot] === paintColors[Number(button.dataset.color)]));
+      });
+      colorInput.value = paint[paint.colorSlot];
+      for (const setting of ['solid', 'grid', 'status', 'collapse']) {
+        const on = setting === 'status' ? paint.showStatus !== false : setting === 'collapse' ? paint.ribbonCollapsed : paint[setting];
+        root.querySelector('[data-paint="' + setting + '"]').setAttribute('aria-pressed', String(Boolean(on)));
+      }
     }
     function segment(mark, first, last) {
       if (!ctx) return;
       ctx.globalCompositeOperation = mark.tool === 'eraser' ? 'destination-out' : 'source-over';
       ctx.strokeStyle = mark.color;
       ctx.fillStyle = mark.color;
-      ctx.lineCap = 'round';
+      ctx.lineCap = mark.flat ? 'square' : 'round';
       ctx.lineJoin = 'round';
       ctx.lineWidth = mark.width;
       ctx.beginPath();
       if (!last) {
-        ctx.arc(first[0], first[1], mark.width / 2, 0, 2 * Math.PI);
+        if (mark.flat) ctx.rect(first[0] - mark.width / 2, first[1] - mark.width / 2, mark.width, mark.width);
+        else ctx.arc(first[0], first[1], mark.width / 2, 0, 2 * Math.PI);
         ctx.fill();
       } else {
         ctx.moveTo(...first);
@@ -1545,37 +1922,109 @@
         ctx.stroke();
       }
     }
+    function drawShape(mark) {
+      const [first, last] = mark.points;
+      if (!last || !ctx) return;
+      if (mark.tool === 'line') { segment(mark, first, last); return; }
+      const x = Math.min(first[0], last[0]), y = Math.min(first[1], last[1]);
+      const width = Math.abs(last[0] - first[0]), height = Math.abs(last[1] - first[1]);
+      if (width === 0 || height === 0) return;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = mark.color;
+      ctx.lineWidth = mark.width;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (mark.tool === 'rectangle') ctx.rect(x, y, width, height);
+      else if (mark.tool === 'roundRect') ctx.roundRect(x, y, width, height, Math.min(width,height) * .18);
+      else if (mark.tool === 'ellipse') ctx.ellipse(x + width / 2, y + height / 2, width / 2, height / 2, 0, 0, 2 * Math.PI);
+      else if (mark.tool === 'curve') {
+        ctx.moveTo(...first);
+        ctx.bezierCurveTo(first[0] + (last[0] - first[0]) * .28, last[1], first[0] + (last[0] - first[0]) * .72, first[1], ...last);
+        ctx.stroke();
+        return;
+      } else if (mark.tool === 'cloud') {
+        ctx.moveTo(x + width*.2, y + height*.86);
+        ctx.bezierCurveTo(x - width*.07, y + height*.86, x - width*.05, y + height*.33, x + width*.23, y + height*.38);
+        ctx.bezierCurveTo(x + width*.28, y - height*.05, x + width*.59, y - height*.1, x + width*.72, y + height*.29);
+        ctx.bezierCurveTo(x + width*1.08, y + height*.18, x + width*1.09, y + height*.94, x + width*.78, y + height*.86);
+        ctx.closePath();
+      } else {
+        for (const [index, [px,py]] of paintPolygon[mark.tool].entries()) {
+          ctx[index ? 'lineTo' : 'moveTo'](x + width * px, y + height * py);
+        }
+        ctx.closePath();
+      }
+      if (mark.fill) { ctx.fillStyle = mark.fill; ctx.fill(); }
+      if (mark.outline !== false || !mark.fill) ctx.stroke();
+    }
     function repaint() {
+      const base = paint.strokes.findLastIndex(mark => mark.tool === 'raster');
+      const image = paint.strokes[base]?.image;
+      const width = image?.width ?? baseWidth;
+      const height = image?.height ?? baseHeight;
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+        setSelection(null);
+      }
+      flattened = !!image;
+      sheet.classList.toggle('sv-paint-flattened', flattened);
+      sheet.style.setProperty('--paint-ratio', width + '/' + height);
+      sheet.style.setProperty('--paint-base-width', width + 'px');
+      root.querySelector('.sv-paint-dimensions').textContent = width + ' × ' + height + ' ' + t.pixels;
       if (ctx) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (const mark of paint.strokes) {
-          if (!mark.points.length) continue;
+        if (image) ctx.putImageData(image, 0, 0);
+        for (const mark of paint.strokes.slice(base + 1)) {
+          if (mark.tool === 'clear') { ctx.clearRect(0, 0, canvas.width, canvas.height); continue; }
+          if (mark.tool === 'text') {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = mark.color;
+            ctx.font = mark.font + 'px Segoe UI, sans-serif';
+            ctx.textBaseline = 'top';
+            ctx.fillText(mark.value, ...mark.points[0]);
+            continue;
+          }
+          if (paintShapes.includes(mark.tool)) { drawShape(mark); continue; }
+          if (!mark.points?.length) continue;
           segment(mark, mark.points[0]);
           for (let i = 1; i < mark.points.length; i++) segment(mark, mark.points[i - 1], mark.points[i]);
         }
       }
       controls();
     }
-    function setZoom(value) {
+    function setZoom(value, fit = false) {
       paint.zoom = Math.max(25, Math.min(175, Number(value) || 100));
+      paint.fit = fit;
+      sheet.classList.toggle('sv-paint-fit', fit);
       sheet.style.setProperty('--paint-zoom', paint.zoom + '%');
       sheet.style.setProperty('--paint-scale', String(paint.zoom / 100));
       root.querySelector('.sv-paint-zoom-value').textContent = paint.zoom + '%';
       zoomInput.value = paint.zoom;
     }
     function setTab(view) {
-      root.querySelector('.sv-paint-ribbon:not(.sv-paint-view)').hidden = view;
-      root.querySelector('.sv-paint-view').hidden = !view;
+      paint.showView = view;
+      root.querySelector('.sv-paint-ribbon:not(.sv-paint-view)').hidden = view || paint.ribbonCollapsed;
+      root.querySelector('.sv-paint-view').hidden = !view || paint.ribbonCollapsed;
       root.querySelector('[data-paint="view"]').setAttribute('aria-pressed', String(view));
       root.querySelector('[data-paint="home"]').setAttribute('aria-pressed', String(!view));
     }
+    function updateView() {
+      sheet.classList.toggle('sv-paint-grid', Boolean(paint.grid));
+      sheet.classList.toggle('sv-paint-fit', Boolean(paint.fit));
+      root.querySelector('.sv-paint-footer').hidden = paint.showStatus === false;
+      setTab(Boolean(paint.showView));
+      controls();
+    }
     function undo() {
       if (stroke || !paint.strokes.length) return;
+      setSelection(null);
       redo.push(paint.strokes.pop());
       repaint();
     }
     function redoMark() {
       if (stroke || !redo.length) return;
+      setSelection(null);
       paint.strokes.push(redo.pop());
       repaint();
     }
@@ -1584,88 +2033,320 @@
       renderPaint(container, api);
       container.querySelector('.sv-paint-file').focus();
     }
+    function setSelection(rect) {
+      selection = rect?.width && rect.height ? rect : null;
+      selectionBox.hidden = !selection;
+      root.querySelector('.sv-paint-selection-size').textContent = selection ? selection.width + ' × ' + selection.height : '';
+      if (!selection) return;
+      selectionBox.style.left = selection.x / canvas.width * 100 + '%';
+      selectionBox.style.top = selection.y / canvas.height * 100 + '%';
+      selectionBox.style.width = selection.width / canvas.width * 100 + '%';
+      selectionBox.style.height = selection.height / canvas.height * 100 + '%';
+    }
+    function selectBetween(first, last) {
+      const [x,y] = first.map(Math.round);
+      const [xx,yy] = last.map(Math.round);
+      setSelection({x: Math.min(x,xx), y: Math.min(y,yy), width: Math.abs(x-xx), height: Math.abs(y-yy)});
+    }
+    function makeSurface(width, height) {
+      const target = document.createElement('canvas');
+      target.width = width;
+      target.height = height;
+      return {canvas: target, ctx: target.getContext('2d', { willReadFrequently: true })};
+    }
+    function surfaceWithArtwork() {
+      const surface = makeSurface(canvas.width, canvas.height);
+      const context = surface.ctx;
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      if (frame && !flattened) {
+        if (largeCapture?.naturalWidth) {
+          const scale = Math.min(canvas.width/largeCapture.naturalWidth, canvas.height/largeCapture.naturalHeight);
+          const width = largeCapture.naturalWidth * scale, height = largeCapture.naturalHeight * scale;
+          context.drawImage(largeCapture, (canvas.width-width)/2, (canvas.height-height)/2, width, height);
+        } else {
+          if (!sampleSource?.naturalWidth) throw new Error('Paint sample is not ready');
+          context.drawImage(sampleSource, ...frame, 158, 98, 0, 0, canvas.width, canvas.height);
+        }
+      }
+      context.drawImage(canvas, 0, 0);
+      return surface;
+    }
+    function withArtwork(callback) {
+      if (stroke || !ctx) return;
+      try { callback(surfaceWithArtwork()); }
+      catch (error) {
+        if (error.name !== 'SecurityError' && error.message !== 'Paint sample is not ready') throw error;
+        api.toast?.(t.unreadable);
+      }
+    }
+    function commit(mark, nextSelection = null) {
+      paint.strokes.push(mark);
+      redo.length = 0;
+      repaint();
+      setSelection(nextSelection);
+      controls();
+    }
+    function raster(surface, nextSelection) {
+      commit({tool: 'raster', image: surface.ctx.getImageData(0, 0, surface.canvas.width, surface.canvas.height)}, nextSelection);
+    }
+    function editSelection(operation) {
+      if (operation === 'paste' ? !paint.clipboard : !selection) return;
+      withArtwork(surface => {
+        const context = surface.ctx;
+        if (operation === 'paste') {
+          const {x = 0,y = 0} = selection || {};
+          context.putImageData(paint.clipboard, x, y);
+          raster(surface, {x,y,width: Math.min(paint.clipboard.width,canvas.width-x),height: Math.min(paint.clipboard.height,canvas.height-y)});
+        } else {
+          const {x,y,width,height} = selection;
+          const image = context.getImageData(x,y,width,height);
+          if (operation === 'crop') { commit({tool:'raster', image}); return; }
+          paint.clipboard = image;
+          if (operation === 'cut') {
+            context.fillStyle = '#ffffff';
+            context.fillRect(x,y,width,height);
+            raster(surface);
+          } else controls();
+        }
+      });
+    }
+    function transformArtwork(operation, width = canvas.width, height = canvas.height) {
+      withArtwork(source => {
+        const rotate = operation === 'rotate-right' || operation === 'rotate-left';
+        const target = makeSurface(rotate ? height : width, rotate ? width : height);
+        const context = target.ctx;
+        if (operation === 'rotate-right') { context.translate(height,0); context.rotate(Math.PI/2); }
+        else if (operation === 'rotate-left') { context.translate(0,width); context.rotate(-Math.PI/2); }
+        else if (operation === 'rotate-half') { context.translate(width,height); context.rotate(Math.PI); }
+        else if (operation === 'flip-x') { context.translate(width,0); context.scale(-1,1); }
+        else if (operation === 'flip-y') { context.translate(0,height); context.scale(1,-1); }
+        context.drawImage(source.canvas,0,0,width,height);
+        raster(target);
+      });
+    }
+    function pickPixel(origin, slot, fill) {
+      withArtwork(surface => {
+        const x = Math.min(canvas.width-1,Math.floor(origin[0]));
+        const y = Math.min(canvas.height-1,Math.floor(origin[1]));
+        if (fill) {
+          const image = surface.ctx.getImageData(0,0,canvas.width,canvas.height);
+          if (paintFlood(image,x,y,paint[slot])) commit({tool:'raster', image});
+          return;
+        }
+        const {data} = surface.ctx.getImageData(x,y,1,1);
+        paint[slot] = '#' + [...data.slice(0,3)].map(value => value.toString(16).padStart(2,'0')).join('');
+        paint.colorSlot = slot;
+        controls();
+      });
+    }
+    function closeCommandMenu(focus = false) {
+      commandMenu.hidden = true;
+      menuAnchor?.setAttribute('aria-expanded','false');
+      if (focus) menuAnchor?.focus({preventScroll:true});
+      menuAnchor = null;
+    }
+    function showCommandMenu(button, key) {
+      if (menuAnchor === button) { closeCommandMenu(true); return; }
+      closeCommandMenu();
+      menuAnchor = button;
+      button.setAttribute('aria-expanded','true');
+      const rotations = [['rotate-right',t.rotateRight],['rotate-left',t.rotateLeft],['rotate-half',t.rotateHalf],['flip-x',t.flipX],['flip-y',t.flipY]];
+      commandMenu.innerHTML = key === 'rotate' ? rotations.map(([id,label]) => action(id,'rotate',label)).join('')
+        : key === 'brush-menu' ? ['round','flat'].map(name => action('brush-' + name,'brush',t[name], 'aria-pressed="' + ((paint.brushStyle || 'round') === name) + '"')).join('')
+          : [1,3,6,12,20].map(size => action('width-' + size,'size',size + ' px', 'aria-pressed="' + (paint.size === size) + '"')).join('');
+      commandMenu.hidden = false;
+      const bounds = root.getBoundingClientRect();
+      const origin = button.getBoundingClientRect();
+      const scale = root.clientWidth / (bounds.width || 1);
+      commandMenu.style.left = Math.max(2, Math.min((origin.left-bounds.left)*scale, root.clientWidth-commandMenu.offsetWidth-2)) + 'px';
+      commandMenu.style.top = Math.max(2, Math.min((origin.bottom-bounds.top)*scale, root.clientHeight-commandMenu.offsetHeight-2)) + 'px';
+      commandMenu.querySelector('button')?.focus({preventScroll:true});
+    }
+    function setWidth(value) {
+      paint.size = Number(value);
+      root.querySelector('.sv-paint-size').value = paint.size;
+      root.querySelector('.sv-paint-px').textContent = paint.size + ' px';
+    }
+    function showEditor(mode, anchor, origin) {
+      editReturn = anchor;
+      textOrigin = origin;
+      const resize = mode === 'resize';
+      form.querySelector('h3').textContent = resize ? t.resize : t.text;
+      form.querySelector('.sv-paint-size-fields').hidden = !resize;
+      form.querySelector('.sv-paint-text-field').hidden = resize;
+      const {width,height,caption} = form.elements;
+      width.disabled = height.disabled = !resize;
+      caption.disabled = resize;
+      width.value = canvas.width;
+      height.value = canvas.height;
+      caption.value = '';
+      editor.hidden = false;
+      (resize ? width : caption).focus({preventScroll:true});
+    }
+    function closeEditor() {
+      editor.hidden = true;
+      textOrigin = null;
+      editReturn?.focus({preventScroll:true});
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const {width,height,caption} = form.elements;
+      if (!caption.disabled && caption.value.trim() && textOrigin) {
+        commit({tool:'text',color:paint.color,font:Math.max(12,paint.size*4),value:caption.value,points:[textOrigin]});
+      } else if (caption.disabled && form.checkValidity()) {
+        const nextWidth = width.valueAsNumber;
+        const nextHeight = height.valueAsNumber;
+        if (nextWidth !== canvas.width || nextHeight !== canvas.height) transformArtwork('resize',nextWidth,nextHeight);
+      }
+      closeEditor();
+    });
     root.addEventListener('click', (event) => {
       const button = event.target.closest('button');
       const key = button?.dataset.paint;
+      if (!fileMenu.contains(event.target) && key !== 'file') setMenu(false);
+      if (['rotate','brush-menu','size-menu'].includes(key)) { showCommandMenu(button,key); return; }
+      closeCommandMenu(commandMenu.contains(event.target));
       if (!button) return;
       if (key === 'file') { setMenu(fileMenu.hidden); return; }
       setMenu(false);
       if (button.dataset.tool) {
         paint.tool = button.dataset.tool;
-        root.querySelectorAll('[data-tool]').forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
+        controls();
+      } else if (button.dataset.slot) {
+        paint.colorSlot = button.dataset.slot;
+        controls();
       } else if (button.dataset.color !== undefined) {
-        paint.color = paintColors[Number(button.dataset.color)];
-        root.querySelectorAll('[data-color]').forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
+        paint[paint.colorSlot] = paintColors[Number(button.dataset.color)];
         controls();
       } else if (key === 'undo') undo();
       else if (key === 'redo') redoMark();
-      else if (key === 'clear' && !stroke) { paint.strokes.length = redo.length = 0; repaint(); }
-      else if (key === 'blank') { paint.strokes.length = redo.length = 0; open(null); }
+      else if (key === 'clear' && !stroke) commit({tool:'clear'});
+      else if (key === 'blank') { paint.strokes.length = redo.length = 0; paint.zoom = 100; paint.fit = false; paint.savedId = null; open(null); }
+      else if (key === 'save') saveWork();
+      else if (key === 'load') loadWork(button.dataset.savedId);
+      else if (['copy','cut','paste','crop'].includes(key)) editSelection(key);
+      else if (['rotate-right','rotate-left','rotate-half','flip-x','flip-y'].includes(key)) transformArtwork(key);
+      else if (key === 'resize') showEditor('resize',button);
+      else if (key === 'cancel-edit') closeEditor();
+      else if (key?.startsWith('width-')) setWidth(key.slice(6));
+      else if (key?.startsWith('brush-')) { paint.brushStyle = key.slice(6); paint.tool = 'brush'; controls(); }
       else if (key === 'sample') {
         const item = api.files?.get('sample_frame_5');
         if (item) open(item);
       } else if (key === 'arch') { st.tab = 'arch'; renderArch(container, api); }
-      else if (key === 'home' || key === 'view') setTab(key === 'view');
-      else if (key === 'fit') setZoom(100);
+      else if (key === 'home' || key === 'view') { paint.ribbonCollapsed = false; setTab(key === 'view'); controls(); }
+      else if (key === 'collapse') { paint.ribbonCollapsed = !paint.ribbonCollapsed; updateView(); }
+      else if (key === 'solid' || key === 'grid') { paint[key] = !paint[key]; updateView(); }
+      else if (key === 'outline') { paint.noOutline = !paint.noOutline; controls(); }
+      else if (key === 'status') { paint.showStatus = paint.showStatus === false; updateView(); }
+      else if (key === 'fit') setZoom(100,true);
       else if (key === 'less' || key === 'more') setZoom(paint.zoom + (key === 'more' ? 10 : -10));
     });
     root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !fileMenu.hidden) {
-        event.stopPropagation();
-        setMenu(false);
-        root.querySelector('[data-paint="file"]').focus();
-      }
-      if (event.ctrlKey || event.metaKey) {
-        const key = event.key.toLowerCase();
-        if (key !== 'z' && key !== 'y') return;
+      if (event.key === 'Escape' && (!editor.hidden || !commandMenu.hidden || !fileMenu.hidden || selection)) {
         event.preventDefault();
         event.stopPropagation();
-        if (key === 'y' || event.shiftKey) redoMark(); else undo();
+        if (!editor.hidden) closeEditor();
+        else if (!commandMenu.hidden) closeCommandMenu(true);
+        else if (!fileMenu.hidden) { setMenu(false); root.querySelector('[data-paint="file"]').focus(); }
+        else { setSelection(null); controls(); }
+        return;
+      }
+      if (!commandMenu.hidden && commandMenu.contains(event.target) && ['ArrowUp','ArrowDown','Home','End'].includes(event.key)) {
+        const buttons = [...commandMenu.querySelectorAll('button')];
+        const index = buttons.indexOf(event.target);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length-1
+          : (index + (event.key === 'ArrowUp' ? buttons.length-1 : 1)) % buttons.length;
+        event.preventDefault();
+        buttons[next]?.focus({preventScroll:true});
+        return;
+      }
+      if (event.target.matches('input,textarea') || !editor.hidden) return;
+      if (event.ctrlKey || event.metaKey) {
+        const key = event.key.toLowerCase();
+        if (!['z','y','n','s','a','x','c','v'].includes(key)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (key === 'n') root.querySelector('[data-paint="blank"]').click();
+        else if (key === 's') saveWork();
+        else if (key === 'a') { setSelection({x:0,y:0,width:canvas.width,height:canvas.height}); controls(); }
+        else if (key === 'x' || key === 'c' || key === 'v') editSelection({x:'cut',c:'copy',v:'paste'}[key]);
+        else if (key === 'y' || event.shiftKey) redoMark();
+        else undo();
       }
     });
-    root.querySelector('.sv-paint-size').addEventListener('input', (event) => {
-      paint.size = Number(event.target.value);
-      root.querySelector('.sv-paint-px').textContent = paint.size + ' px';
-    });
+    root.querySelector('.sv-paint-size').addEventListener('input', (event) => setWidth(event.target.value));
+    colorInput.addEventListener('input', () => { paint[paint.colorSlot] = colorInput.value; controls(); });
     zoomInput.addEventListener('input', () => setZoom(zoomInput.value));
 
     const point = (event) => {
       const box = canvas.getBoundingClientRect();
-      return [Math.min(size, Math.max(0, (event.clientX - box.left) * size / (box.width || 1))),
-        Math.min(height, Math.max(0, (event.clientY - box.top) * height / (box.height || 1)))];
+      return [Math.min(canvas.width, Math.max(0, (event.clientX - box.left) * canvas.width / (box.width || 1))),
+        Math.min(canvas.height, Math.max(0, (event.clientY - box.top) * canvas.height / (box.height || 1)))];
     };
     canvas.addEventListener('pointerdown', (event) => {
-      if (pointerId !== null || event.button !== 0) return;
+      if (pointerId !== null || ![0, 2].includes(event.button)) return;
       event.preventDefault();
+      canvas.focus({preventScroll:true});
       setMenu(false);
+      closeCommandMenu();
+      const first = point(event);
+      const slot = event.button === 2 ? 'color2' : 'color';
+      if (paint.tool === 'bucket' || paint.tool === 'eyedropper') { pickPixel(first, slot, paint.tool === 'bucket'); return; }
+      if (paint.tool === 'magnifier') { setZoom(paint.zoom + (event.button === 2 ? -25 : 25)); return; }
+      if (paint.tool === 'text') { showEditor('text',canvas,first); return; }
       pointerId = event.pointerId;
       canvas.setPointerCapture(pointerId);
-      const first = point(event);
+      setSelection(null);
+      if (paint.tool === 'select') { selectionStart = first; controls(); return; }
       const width = paint.tool === 'pencil' ? Math.max(1, paint.size * .42) : paint.size;
-      stroke = { tool: paint.tool, color: paint.color, width, points: [first] };
+      const color = paint[slot];
+      stroke = { tool: paint.tool, color, width, fill: paint.solid ? (event.button === 2 ? paint.color : paint.color2) : null,
+        outline: !paint.noOutline, flat: paint.tool === 'brush' && paint.brushStyle === 'flat', points: [first] };
       paint.strokes.push(stroke);
       redo.length = 0;
-      segment(stroke, first);
+      if (!paintShapes.includes(stroke.tool)) segment(stroke, first);
       controls();
     });
     canvas.addEventListener('pointermove', (event) => {
-      if (!stroke || pointerId !== event.pointerId) return;
       const next = point(event);
+      coordinate.textContent = Math.min(canvas.width - 1, Math.round(next[0])) + ', ' + Math.min(canvas.height - 1, Math.round(next[1])) + ' ' + t.pixels;
+      if (selectionStart && pointerId === event.pointerId) { selectBetween(selectionStart, next); return; }
+      if (!stroke || pointerId !== event.pointerId) return;
       const previous = stroke.points[stroke.points.length - 1];
       if (Math.hypot(next[0] - previous[0], next[1] - previous[1]) < .35) return;
-      stroke.points.push(next);
-      segment(stroke, previous, next);
+      if (paintShapes.includes(stroke.tool)) {
+        stroke.points[1] = next;
+        repaint();
+      } else {
+        stroke.points.push(next);
+        segment(stroke, previous, next);
+      }
     });
     const end = (event) => {
-      if (pointerId === event.pointerId) { stroke = null; pointerId = null; }
+      if (pointerId !== event.pointerId) return;
+      if (selectionStart && event.type === 'pointerup') selectBetween(selectionStart, point(event));
+      if (stroke && paintShapes.includes(stroke.tool) && stroke.points.length === 1) {
+        if (event.type === 'pointerup') {
+          const next = point(event);
+          if (Math.hypot(next[0]-stroke.points[0][0],next[1]-stroke.points[0][1]) > .35) stroke.points[1] = next;
+        }
+        if (stroke.points.length === 1) paint.strokes.pop();
+        repaint();
+      }
+      selectionStart = null;
+      stroke = null;
+      pointerId = null;
+      controls();
     };
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(event, end);
+    canvas.addEventListener('contextmenu', event => { event.preventDefault(); event.stopPropagation(); });
 
     repaint();
-    container.dispatchEvent(new CustomEvent('rw-paint-document', {
-      bubbles: true,
-      detail: { name: paint.picture?.name || t.untitled, title: getPaintTitle(api.state, locale) }
-    }));
+    showSaved();
+    updateView();
+    notifyDocument();
   }
 
 

@@ -205,6 +205,12 @@
 
     const target = document.getElementById(id);
     if (!target) return;
+    if (document.body.classList.contains('sv-standalone') && location.hash !== `#${id}`) {
+      if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+      window.addEventListener('hashchange', () => target.focus({ preventScroll: true }), { once: true });
+      location.hash = id;
+      return;
+    }
     if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
     if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
     target.focus({ preventScroll: true });

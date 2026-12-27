@@ -25,8 +25,9 @@
     psx86: 'Windows PowerShell 5.1 (x86)', ise: 'Windows PowerShell ISE 5.1',
     ise86: 'Windows PowerShell ISE 5.1 (x86)', winget: 'winget'
   };
-  const terminalDefaults = { wt32: 'powershell', wtappx: 'powershell7' };
+  const terminalDefaults = { wt32: 'powershell7', wtappx: 'powershell7' };
   const terminalProfiles = ['powershell7', 'powershell', 'psx86', 'cmd', 'winget'];
+  const system32Launches = new Set(['powershell7', 'pwsh', 'powershell', 'psx86', 'ise86']);
   const launchAliases = {
     notepad: 'notepad3', explorer: 'arke', eventvwr: 'events', taskmgr: 'argus',
     snippingtool: 'snip', mspaint: 'paint', wt: 'wt32', terminal: 'wt32',
@@ -52,7 +53,7 @@
       installed: '已安装（示例）', available: '可用（示例）',
       selectProfile: '选择终端配置文件', profileList: '配置文件', tabList: '终端标签页',
       addTab: '新建标签页', closeTab: '关闭标签页', prompt: '输入命令', output: '会话输出',
-      cmd: '命令提示符', appx: '终端 (AppX)', win32: '终端 (Win32)',
+      cmd: '命令提示符', appx: '终端 (AppX)', win32: '终端 (Win32)', quit: '退出', administrator: '管理员',
       newFile: '新建', openFile: '打开', save: '保存', saveAs: '另存为', close: '关闭',
       run: '运行脚本', runSelection: '运行所选内容', commands: '命令', file: '文件', view: '视图',
       scriptName: '文件名', untitled: '无标题', scriptList: '脚本标签页', editor: '脚本编辑器',
@@ -65,7 +66,14 @@
       restored: '已恢复未保存的脚本',
       editorBoundary: '网页模拟 · 脚本仅保存到虚拟桌面',
       scriptLimit: '请分段运行。每次最多运行 200 行。',
-      useCommands: '选择命令以插入示例', insert: '插入', commandSearch: '筛选命令'
+      useCommands: '选择命令以插入示例', insert: '插入', commandSearch: '筛选命令',
+      edit: '编辑', tools: '工具', debug: '调试', addons: '附加工具', help: '帮助', about: '关于', copy: '复制', cut: '剪切', paste: '粘贴',
+      selectAll: '全选', clearOutput: '清除输出', copyAll: '复制全部输出', consoleMenu: '会话菜单',
+      copyDone: '已复制', copyUnavailable: '请使用系统的复制快捷键。', pasteUnavailable: '请使用系统的粘贴快捷键。',
+      scriptTop: '脚本窗格位于顶部', scriptRight: '脚本窗格位于右侧', scriptOnly: '最大化脚本窗格',
+      showEditor: '显示脚本窗格', consoleFocus: '转到控制台', sampleScript: '插入示例脚本',
+      script: '脚本', module: '模块', allModules: '所有', refresh: '刷新', runCommand: '运行',
+      sampleLimits: '可运行文本输出、版本和虚拟文件读取等示例。', copyright: '版权所有。'
     },
     en: {
       simulation: 'Web simulation · Type help for commands',
@@ -83,7 +91,7 @@
       installed: 'Installed (sample)', available: 'Available (sample)',
       selectProfile: 'Choose a terminal profile', profileList: 'Profiles', tabList: 'Terminal tabs',
       addTab: 'New tab', closeTab: 'Close tab', prompt: 'Enter command', output: 'Session output',
-      cmd: 'Command Prompt', appx: 'Terminal (AppX)', win32: 'Terminal (Win32)',
+      cmd: 'Command Prompt', appx: 'Terminal (AppX)', win32: 'Terminal (Win32)', quit: 'Exit', administrator: 'Administrator',
       newFile: 'New', openFile: 'Open', save: 'Save', saveAs: 'Save as', close: 'Close',
       run: 'Run script', runSelection: 'Run selection', commands: 'Commands', file: 'File', view: 'View',
       scriptName: 'File name', untitled: 'Untitled', scriptList: 'Script tabs', editor: 'Script editor',
@@ -96,7 +104,14 @@
       restored: 'Unsaved scripts restored',
       editorBoundary: 'Web simulation · Scripts are saved to the virtual desktop',
       scriptLimit: 'Run the script in sections of up to 200 lines.',
-      useCommands: 'Select a command to insert its example', insert: 'Insert', commandSearch: 'Filter commands'
+      useCommands: 'Select a command to insert its example', insert: 'Insert', commandSearch: 'Filter commands',
+      edit: 'Edit', tools: 'Tools', debug: 'Debug', addons: 'Add-ons', help: 'Help', about: 'About', copy: 'Copy', cut: 'Cut', paste: 'Paste',
+      selectAll: 'Select all', clearOutput: 'Clear output', copyAll: 'Copy all output', consoleMenu: 'Session menu',
+      copyDone: 'Copied', copyUnavailable: 'Use your system copy shortcut.', pasteUnavailable: 'Use your system paste shortcut.',
+      scriptTop: 'Script pane on top', scriptRight: 'Script pane on the right', scriptOnly: 'Maximize script pane',
+      showEditor: 'Show script pane', consoleFocus: 'Go to console', sampleScript: 'Insert sample script',
+      script: 'Script', module: 'Module', allModules: 'All', refresh: 'Refresh', runCommand: 'Run',
+      sampleLimits: 'Run examples for text output, version information, and reading virtual files.', copyright: 'All rights reserved.'
     },
     ko: {
       simulation: '웹 시뮬레이션 · help로 명령 보기',
@@ -114,7 +129,7 @@
       installed: '설치됨 (예제)', available: '사용 가능 (예제)',
       selectProfile: '터미널 프로필 선택', profileList: '프로필', tabList: '터미널 탭',
       addTab: '새 탭', closeTab: '탭 닫기', prompt: '명령 입력', output: '세션 출력',
-      cmd: '명령 프롬프트', appx: '터미널 (AppX)', win32: '터미널 (Win32)',
+      cmd: '명령 프롬프트', appx: '터미널 (AppX)', win32: '터미널 (Win32)', quit: '끝내기', administrator: '관리자',
       newFile: '새로 만들기', openFile: '열기', save: '저장', saveAs: '다른 이름으로 저장', close: '닫기',
       run: '스크립트 실행', runSelection: '선택 영역 실행', commands: '명령', file: '파일', view: '보기',
       scriptName: '파일 이름', untitled: '제목 없음', scriptList: '스크립트 탭', editor: '스크립트 편집기',
@@ -128,7 +143,14 @@
       restored: '저장하지 않은 스크립트 복원됨',
       editorBoundary: '웹 시뮬레이션 · 스크립트는 가상 바탕 화면에 저장됩니다',
       scriptLimit: '한 번에 최대 200줄씩 나누어 실행하세요.',
-      useCommands: '명령을 선택하면 예제를 삽입할 수 있습니다', insert: '삽입', commandSearch: '명령 필터'
+      useCommands: '명령을 선택하면 예제를 삽입할 수 있습니다', insert: '삽입', commandSearch: '명령 필터',
+      edit: '편집', tools: '도구', debug: '디버그', addons: '추가 기능', help: '도움말', about: '정보', copy: '복사', cut: '잘라내기', paste: '붙여넣기',
+      selectAll: '모두 선택', clearOutput: '출력 지우기', copyAll: '모든 출력 복사', consoleMenu: '세션 메뉴',
+      copyDone: '복사됨', copyUnavailable: '시스템 복사 단축키를 사용하세요.', pasteUnavailable: '시스템 붙여넣기 단축키를 사용하세요.',
+      scriptTop: '위쪽에 스크립트 창', scriptRight: '오른쪽에 스크립트 창', scriptOnly: '스크립트 창 최대화',
+      showEditor: '스크립트 창 표시', consoleFocus: '콘솔로 이동', sampleScript: '예제 스크립트 삽입',
+      script: '스크립트', module: '모듈', allModules: '모두', refresh: '새로 고침', runCommand: '실행',
+      sampleLimits: '텍스트 출력, 버전 정보, 가상 파일 읽기 예제를 실행할 수 있습니다.', copyright: '모든 권리 보유.'
     }
   };
 
@@ -143,7 +165,7 @@
     ['Microsoft Visual Studio Code', 'Microsoft.VisualStudioCode', '1.107.1', false]
   ];
 
-  const helpExamples = ['help', 'dir', 'cd Documents', 'pwd', 'Get-Content hello.ps1',
+  const helpExamples = ['help', 'dir', 'cd ~\\Documents', 'pwd', 'Get-Content "FILE"',
     'echo Hello, SV09!', 'cls', '$PSVersionTable', 'start APP', 'exit'];
   const packageExamples = ['winget --version', 'winget search QUERY', 'winget list [QUERY]', 'winget show ID'];
 
@@ -169,6 +191,39 @@
   function keyAction(event) {
     event.preventDefault();
     event.stopPropagation();
+  }
+
+  async function copyText(doc, value) {
+    if (!value) return false;
+    try {
+      const clipboard = doc.defaultView?.navigator?.clipboard;
+      if (clipboard?.writeText) {
+        await clipboard.writeText(value);
+        return true;
+      }
+    } catch { /* Use the current text selection when clipboard access is limited. */ }
+    if (!doc.body || typeof doc.execCommand !== 'function') return false;
+    const focused = doc.activeElement;
+    const selection = doc.getSelection?.();
+    const range = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+    const field = element(doc.body, 'textarea', 'svdc-clipboard');
+    field.value = value;
+    field.readOnly = true;
+    field.select();
+    let copied = false;
+    try {
+      copied = doc.execCommand('copy');
+    } catch {
+      copied = false;
+    } finally {
+      field.remove();
+      focused?.focus({ preventScroll: true });
+      if (range) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
+    return copied;
   }
 
   function trimQuotes(value) {
@@ -244,7 +299,8 @@
   }
 
   function resolvePath(api, current, input) {
-    const name = trimQuotes(input).replaceAll('/', backslash).replace(/[\\]+$/, '');
+    const name = trimQuotes(input).replace(/^%userprofile%(?=[\\/]|$)/i, homePath)
+      .replaceAll('/', backslash).replace(/[\\]+$/, '');
     const key = name.toLowerCase();
     if (/^[a-z]:/i.test(name)) {
       const roots = Object.keys(standardPath).filter((id) => id === 'system32' || hasPath(api, id));
@@ -274,8 +330,9 @@
     return current;
   }
 
-  function shellSession(api, profile) {
-    const path = profile === 'cmd' ? 'system32' : hasPath(api, 'profile') ? 'profile' : 'desktop';
+  function shellSession(api, profile, launchId) {
+    const useProfile = !system32Launches.has(launchId) && hasPath(api, 'profile');
+    const path = useProfile ? 'profile' : system32Launches.has(launchId) || profile === 'cmd' ? 'system32' : 'desktop';
     return { profile, path, rows: [], history: [], draft: '',
       recall: null, welcome: true };
   }
@@ -351,7 +408,12 @@
 
   function commandHelp(session, t) {
     const examples = [...helpExamples];
-    if (session.profile === 'cmd') examples[7] = 'ver';
+    if (session.profile === 'cmd') {
+      examples[2] = 'cd %USERPROFILE%\\Documents';
+      examples[3] = 'cd';
+      examples[4] = 'type "FILE"';
+      examples[7] = 'ver';
+    }
     return examples.map((example, i) => example + '  —  ' + t.helpTopics[i]).join('\n')
       + '\n' + t.apps + '  ·  notepad3, explorer, taskmgr, pwsh, wt';
   }
@@ -384,13 +446,18 @@
       output(commandHelp(session, t));
     } else if (/^(?:dir|ls|gci|get-childitem)$/.test(command)) {
       const folder = args ? resolvePath(api, session.path, args) : session.path;
-      const entries = listFiles(api, folder);
       if (!folder) error(t.missingPath);
-      else output(entries.length ? entries.map((entry) => itemName(api, entry)).join('\n') : t.emptyFolder);
+      else {
+        const entries = listFiles(api, folder);
+        output(entries.length ? entries.map((entry) => itemName(api, entry)).join('\n') : t.emptyFolder);
+      }
     } else if (/^(?:cd|chdir|sl|set-location)$/.test(command)) {
-      const folder = args ? resolvePath(api, session.path, args) : 'profile';
-      if (folder) session.path = folder;
-      else error(t.missingPath);
+      if (session.profile === 'cmd' && !args) output(virtualPath(api, session.path));
+      else {
+        const folder = args ? resolvePath(api, session.path, args) : 'profile';
+        if (folder) session.path = folder;
+        else error(t.missingPath);
+      }
     } else if (!args && /^(?:pwd|gl|get-location)$/.test(command)) {
       output(virtualPath(api, session.path));
     } else if (/^(?:type|cat|get-content)$/.test(command)) {
@@ -402,7 +469,7 @@
     } else if (/^(?:echo|write-output|write-host)$/.test(command)) {
       output(trimQuotes(args));
     } else if (!args && /^(?:ver|sysinfo)$/.test(command)) {
-      output('Microsoft Windows [10.0.29716.1001] · SV09');
+      output('Microsoft Windows [' + t.version + ' ' + build + ']');
     } else if (!args && command === '$psversiontable' && session.profile !== 'cmd') {
       const info = profiles[session.profile];
       output('PSVersion     ' + info.version + '\nPSEdition     ' + info.edition
@@ -440,8 +507,11 @@
     if (id === 'cmd') headline = 'Microsoft Windows [' + t.version + ' ' + build + ']';
     else if (id === 'winget') headline = 'Windows Package Manager v' + info.version;
     else if (info.edition === 'Core') headline = 'PowerShell ' + info.version;
-    else headline = (id.startsWith('ise') ? 'Windows PowerShell ISE 5.1' : 'Windows PowerShell 5.1')
-      + (info.arch === 'x86' ? ' (x86)' : '');
+    else headline = id.startsWith('ise') ? profileName(id, t) : 'Windows PowerShell 5.1';
+    if (id === 'cmd') headline += '\n(c) Microsoft Corporation. ' + t.copyright;
+    else if (info.edition === 'Desktop' && !id.startsWith('ise')) {
+      headline += '\nCopyright (C) Microsoft Corporation. ' + t.copyright;
+    }
     element(output, 'div', 'svdc-line svdc-welcome', headline);
   }
 
@@ -452,6 +522,7 @@
     const output = element(scroll, 'div', 'svdc-output');
     output.setAttribute('role', 'log');
     output.setAttribute('aria-label', t.output);
+    output.tabIndex = 0;
     const form = element(scroll, 'form', 'svdc-form');
     const mark = element(form, 'span', 'svdc-mark');
     mark.setAttribute('aria-hidden', 'true');
@@ -462,7 +533,15 @@
     input.spellcheck = false;
     input.maxLength = 2048;
     input.value = session.draft;
+    const menu = element(shell, 'div', 'svdc-console-menu');
+    menu.hidden = true;
+    menu.setAttribute('role', 'group');
+    menu.setAttribute('aria-label', t.consoleMenu);
+    const announce = element(shell, 'span', 'svdc-sr');
+    announce.setAttribute('role', 'status');
     let historyIndex = session.history.length;
+    let returnFocus = output;
+    let selectionText = '';
 
     const draw = () => {
       output.replaceChildren();
@@ -475,22 +554,116 @@
       scroll.scrollTop = scroll.scrollHeight;
     };
 
+    function selectedOutput() {
+      const selection = output.ownerDocument.getSelection?.();
+      return selection?.anchorNode && output.contains(selection.anchorNode) && output.contains(selection.focusNode)
+        ? selection.toString() : '';
+    }
+
+    function selectOutput() {
+      if (!output.textContent) return;
+      output.focus({ preventScroll: true });
+      const range = output.ownerDocument.createRange?.();
+      const selection = output.ownerDocument.getSelection?.();
+      if (range && selection) {
+        range.selectNodeContents(output);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
+
+    function closeMenu(focus = true) {
+      menu.hidden = true;
+      if (focus) returnFocus.focus({ preventScroll: true });
+    }
+
+    async function copyOutput(value) {
+      if (!value) return;
+      closeMenu();
+      announce.textContent = await copyText(output.ownerDocument, value) ? t.copyDone : t.copyUnavailable;
+    }
+
+    const copySelected = button(menu, t.copy, () => copyOutput(selectionText));
+    const copyAll = button(menu, t.copyAll, () => copyOutput(output.innerText ?? output.textContent));
+    const selectAll = button(menu, t.selectAll, () => { closeMenu(false); selectOutput(); });
+    const clear = () => {
+      session.rows = [];
+      session.welcome = false;
+      draw();
+      input.focus({ preventScroll: true });
+    };
+    const clearButton = button(menu, t.clearOutput, () => { closeMenu(false); clear(); });
+
+    function showMenu(event) {
+      keyAction(event);
+      selectionText = selectedOutput();
+      returnFocus = input === shell.ownerDocument.activeElement ? input : output;
+      menu.hidden = false;
+      copySelected.disabled = !selectionText;
+      copyAll.disabled = selectAll.disabled = clearButton.disabled = !output.textContent;
+      if (menu.style) {
+        const bounds = shell.getBoundingClientRect();
+        const keyboard = !event.clientX && !event.clientY;
+        const x = keyboard ? 12 : event.clientX - bounds.left;
+        const y = keyboard ? 12 : event.clientY - bounds.top;
+        const scaleX = shell.clientWidth / (bounds.width || 1);
+        const scaleY = shell.clientHeight / (bounds.height || 1);
+        menu.style.left = Math.max(0, Math.min(x * scaleX, shell.clientWidth - menu.offsetWidth)) + 'px';
+        menu.style.top = Math.max(0, Math.min(y * scaleY, shell.clientHeight - menu.offsetHeight)) + 'px';
+      }
+      (selectionText ? copySelected : copyAll.disabled ? menu : copyAll).focus({ preventScroll: true });
+    }
+    menu.tabIndex = -1;
+    shell.addEventListener('contextmenu', (event) => {
+      if (event.target !== input && !menu.contains(event.target)) showMenu(event);
+    });
+    shell.addEventListener('pointerdown', (event) => {
+      if (!menu.hidden && !menu.contains(event.target)) closeMenu(false);
+    });
+    menu.addEventListener('focusout', (event) => {
+      if (!menu.contains(event.relatedTarget)) closeMenu(false);
+    });
+    shell.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      const key = event.key.toLowerCase();
+      const ctrl = event.ctrlKey || event.metaKey;
+      if (!menu.hidden && key === 'escape') {
+        keyAction(event);
+        closeMenu();
+      } else if (!menu.hidden && menu.contains(event.target) && ['arrowup', 'arrowdown'].includes(key)) {
+        const choices = [copySelected, copyAll, selectAll, clearButton].filter((choice) => !choice.disabled);
+        if (choices.length) {
+          keyAction(event);
+          const next = choices.indexOf(event.target) + (key === 'arrowup' ? -1 : 1);
+          choices[(next + choices.length) % choices.length].focus();
+        }
+      } else if (key === 'contextmenu' || (event.shiftKey && key === 'f10')) {
+        showMenu(event);
+      } else if (ctrl && key === 'a' && event.target === output) {
+        keyAction(event);
+        selectOutput();
+      } else if (ctrl && event.shiftKey && key === 'c' && selectedOutput()) {
+        keyAction(event);
+        copyOutput(selectedOutput());
+      }
+    });
+
     input.addEventListener('input', () => {
       session.draft = input.value;
       historyIndex = session.history.length;
       session.recall = null;
     });
     input.addEventListener('keydown', (event) => {
-      if (event.isComposing || event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+        || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
       keyAction(event);
       if (historyIndex === session.history.length) session.recall = input.value;
       historyIndex = Math.max(0, Math.min(session.history.length,
         historyIndex + (event.key === 'ArrowUp' ? -1 : 1)));
       input.value = session.draft = session.history[historyIndex] ?? session.recall ?? '';
     });
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const raw = input.value.trim();
+    const submit = (value) => {
+      const raw = value.trim();
       if (!raw) return;
       session.history.push(raw);
       if (session.history.length > 100) session.history.shift();
@@ -499,12 +672,16 @@
       session.recall = null;
       runCommand(raw, session, api, t, close);
       draw();
+    };
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submit(input.value);
     });
     scroll.addEventListener('click', (event) => {
       if (event.target === scroll || event.target === form || event.target === mark) input.focus();
     });
     draw();
-    return { draw, focus: () => input.focus({ preventScroll: true }) };
+    return { draw, clear, submit, focus: () => input.focus({ preventScroll: true }) };
   }
 
   function addIcon(parent, id, api) {
@@ -523,12 +700,29 @@
 
   function tabbedConsole(id, host, frame, api, t, model, signal) {
     const profile = terminalDefaults[id] ?? id;
-    model.tabs ??= [shellSession(api, profile)];
+    model.tabs ??= [shellSession(api, profile, id)];
     model.active ??= 0;
     applyDirectory(model, model.tabs[model.active], api);
+    if (id === 'wtappx' && api.options?.wingetHelp && model.wingetHelpOptions !== api.options) {
+      model.wingetHelpOptions = api.options;
+      let tab = model.tabs.find((session) => session.profile === 'winget');
+      if (!tab && model.tabs.length < 20) {
+        tab = shellSession(api, 'winget');
+        model.tabs.push(tab);
+      }
+      tab ??= model.tabs[model.active];
+      runCommand('winget --help', tab, api, t, api.close);
+      model.active = model.tabs.indexOf(tab);
+    }
     const title = frame?.querySelector('.rw-win-title');
     if (title) frame.classList.add('svdc-terminal-window');
     const head = element(title ?? host, 'div', 'svdc-tab-header');
+    head.dataset.svdcApp = id;
+    if (api.options?.elevated) {
+      const badge = element(head, 'span', 'svdc-elevation');
+      badge.title = t.administrator;
+      badge.setAttribute('aria-hidden', 'true');
+    }
     const strip = element(head, 'div', 'svdc-tab-list');
     strip.setAttribute('role', 'tablist');
     strip.setAttribute('aria-label', t.tabList);
@@ -540,7 +734,6 @@
     menu.setAttribute('role', 'group');
     menu.setAttribute('aria-label', t.profileList);
     const notice = element(host, 'aside', 'svdc-notice');
-    notice.textContent = (Object.hasOwn(terminalDefaults, id) ? profileName(id, t) + ' · ' : '') + t.simulation;
     const content = element(host, 'div', 'svdc-terminal-content');
     content.id = model.uid + '-terminal';
     content.setAttribute('role', 'tabpanel');
@@ -577,6 +770,7 @@
 
     for (const item of terminalProfiles) {
       const entry = button(menu, '', () => newTab(item), 'svdc-profile-option', profileName(item, t));
+      entry.dataset.profile = item;
       addIcon(entry, item, api);
       element(entry, 'span', '', profileName(item, t));
     }
@@ -587,7 +781,9 @@
         const group = element(strip, 'div', 'svdc-tab-group');
         group.setAttribute('role', 'presentation');
         group.dataset.active = String(index === model.active);
-        const label = profileName(session.profile, t);
+        group.dataset.profile = session.profile;
+        const profileTitle = profileName(session.profile, t);
+        const label = api.options?.elevated ? t.administrator + ': ' + profileTitle : profileTitle;
         const tab = button(group, '', () => switchTo(index), 'svdc-tab', label);
         tab.id = model.uid + '-tab-' + index;
         tab.setAttribute('role', 'tab');
@@ -605,6 +801,9 @@
       }
       plus.disabled = model.tabs.length >= 20;
       dropdown.disabled = plus.disabled;
+      head.dataset.profile = model.tabs[model.active].profile;
+      const boundary = head.dataset.profile === 'winget' ? t.packagesOnly : t.simulation;
+      notice.textContent = (Object.hasOwn(terminalDefaults, id) ? profileName(id, t) + ' · ' : '') + boundary;
       content.replaceChildren();
       consoleView = connectConsole(content, model.tabs[model.active], api, t, () => closeTab(model.active));
     }
@@ -668,7 +867,7 @@
   function iseSession(state) {
     let session = iseSessions.get(state);
     if (!session) {
-      session = { drafts: new Map(), nextFile: 0 };
+      session = { drafts: new Map(), nextFile: 0, clipboard: '' };
       iseSessions.set(state, session);
     }
     return session;
@@ -689,7 +888,8 @@
       docs: docs.map((doc) => ({ ...doc })),
       active: Math.max(0, docs.indexOf(model.docs[model.active])),
       nextScript: model.nextScript,
-      commands: model.commands
+      commands: model.commands,
+      layout: model.layout
     });
   }
 
@@ -735,22 +935,29 @@
     return { file: previous };
   }
 
+  const editorModules = ['Core', 'Management', 'Utility'];
   const editorExamples = [
-    ['Clear-Host', 'Clear-Host'],
-    ['Get-ChildItem', 'Get-ChildItem'],
-    ['Get-Location', 'Get-Location'],
-    ['Get-Help', 'Get-Help'],
-    ['Write-Output', 'Write-Output "Hello, SV09!"'],
-    ['Write-Host', 'Write-Host "Hello, SV09!"'],
-    ['$PSVersionTable', '$PSVersionTable']
+    ['Clear-Host', 'Clear-Host', 'Core'],
+    ['Get-ChildItem', 'Get-ChildItem', 'Management'],
+    ['Get-Help', 'Get-Help', 'Core'],
+    ['Get-Location', 'Get-Location', 'Management'],
+    ['Write-Host', 'Write-Host "Hello, SV09!"', 'Utility'],
+    ['Write-Output', 'Write-Output "Hello, SV09!"', 'Utility'],
+    ['$PSVersionTable', '$PSVersionTable', 'Core']
   ];
+  const sampleScript = 'Write-Output "Hello, SV09!"\nGet-Location\n$PSVersionTable';
 
   function iseWindow(id, host, api, t, model) {
-    const blankScript = () => ({ number: ++model.nextScript, text: '', saved: '', start: 0, end: 0 });
+    const blankScript = () => ({ number: ++model.nextScript, text: '', saved: '', start: 0, end: 0,
+      scrollTop: 0, scrollLeft: 0 });
     model.nextScript ??= 0;
     model.docs ??= [blankScript()];
     model.active ??= 0;
-    model.session ??= shellSession(api, id);
+    model.session ??= shellSession(api, id, id);
+    if (!model.session.rows.length) model.session.welcome = false;
+    model.commands ??= id === 'ise';
+    model.layout ??= 'console';
+    model.lastEditorLayout ??= 'top';
     applyDirectory(model, model.session, api);
 
     function openScript(file) {
@@ -773,22 +980,30 @@
     if (requested && model.requestedOptions !== api.options) {
       model.requestedOptions = api.options;
       model.active = openScript(requested);
+      if (model.layout === 'console') model.layout = model.lastEditorLayout;
     }
     const script = () => model.docs[model.active];
     const scriptLabel = (doc) => doc.name ?? t.untitled + doc.number + '.ps1';
 
     const bar = element(host, 'div', 'svdc-ise-menu');
-    const fileMenuButton = button(bar, t.file, () => selectMenu(fileMenu, fileMenuButton));
-    const viewMenuButton = button(bar, t.view, () => selectMenu(viewMenu, viewMenuButton));
-    const fileMenu = element(bar, 'div', 'svdc-ise-popover');
-    const viewMenu = element(bar, 'div', 'svdc-ise-popover svdc-ise-view-menu');
-    const menus = [[fileMenu, fileMenuButton], [viewMenu, viewMenuButton]];
-    for (const [menu, trigger] of menus) {
+    const menuKeys = ['file', 'edit', 'view', 'tools', 'debug', 'addons', 'help'];
+    const menuTriggers = element(bar, 'div', 'svdc-ise-menu-triggers');
+    const menus = menuKeys.map((key) => {
+      const trigger = button(menuTriggers, t[key], () => selectMenu(menu, trigger), 'svdc-ise-menu-trigger');
+      trigger.dataset.svdcMenu = key;
+      const menu = element(bar, 'div', 'svdc-ise-popover');
       menu.hidden = true;
       menu.setAttribute('role', 'group');
-      menu.setAttribute('aria-label', trigger.textContent);
+      menu.setAttribute('aria-label', t[key]);
+      menu.id = model.uid + '-menu-' + key;
+      trigger.setAttribute('aria-controls', menu.id);
       trigger.setAttribute('aria-expanded', 'false');
-    }
+      return [menu, trigger];
+    });
+    bar.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !bar.contains(event.relatedTarget)) hideMenus();
+    });
+    const [fileMenu, editMenu, viewMenu, toolsMenu, debugMenu, addonsMenu, helpMenu] = menus.map(([menu]) => menu);
     function hideMenus() {
       for (const [menu, trigger] of menus) {
         menu.hidden = true;
@@ -801,7 +1016,11 @@
       if (show) {
         menu.hidden = false;
         trigger.setAttribute('aria-expanded', 'true');
-        menu.querySelector('button').focus();
+        if (menu.style) {
+          const left = trigger.offsetLeft - menuTriggers.scrollLeft;
+          menu.style.left = Math.max(0, Math.min(left, bar.clientWidth - menu.offsetWidth)) + 'px';
+        }
+        Array.from(menu.querySelectorAll('button')).find((choice) => !choice.disabled)?.focus();
       }
     }
     function menuItem(menu, label, action) {
@@ -812,41 +1031,83 @@
     }
 
     const tools = element(host, 'div', 'svdc-ise-tools');
-    function tool(glyph, label, action, className = '') {
-      return button(tools, glyph, action, 'svdc-ise-tool ' + className, label);
+    function tool(icon, glyph, label, action) {
+      const control = button(tools, '', action, 'svdc-ise-tool', label);
+      control.dataset.svdcAction = icon;
+      const image = element(control, 'span', 'svdc-ise-icon svdc-ise-icon-' + icon, glyph);
+      image.setAttribute('aria-hidden', 'true');
+      return control;
+    }
+    function divider() {
+      element(tools, 'span', 'svdc-ise-divider').setAttribute('aria-hidden', 'true');
     }
     const newDoc = () => {
       model.docs.push(blankScript());
       selectDoc(model.docs.length - 1);
     };
-    tool('▤', t.newFile + ' (Ctrl+N)', newDoc);
-    tool('▱', t.openFile + ' (Ctrl+O)', openPanel);
-    tool('▣', t.save + ' (Ctrl+S)', saveActive);
-    tool('▶', t.run + ' (F5)', () => run(false), 'svdc-ise-run');
-    tool('▸', t.runSelection + ' (F8)', () => run(true), 'svdc-ise-run');
-    const toggle = tool('▥', t.commands, () => changeCommands(), 'svdc-ise-toggle');
+    tool('new', '', t.newFile + ' (Ctrl+N)', newDoc);
+    tool('open', '', t.openFile + ' (Ctrl+O)', openPanel);
+    const saveTool = tool('save', '', t.save + ' (Ctrl+S)', saveActive);
+    divider();
+    const cutTool = tool('cut', '✂', t.cut, () => copyEditor(true));
+    const copyTool = tool('copy', '', t.copy, () => copyEditor(false));
+    tool('paste', '', t.paste, pasteEditor);
+    divider();
+    const runTool = tool('run', '', t.run + ' (F5)', () => run(false));
+    const selectionTool = tool('selection', '', t.runSelection + ' (F8)', () => run(true));
+    divider();
+    const editorTool = tool('editor', '', t.showEditor, toggleEditor);
+    const layouts = [
+      ['top', t.scriptTop, tool('top', '', t.scriptTop, () => setLayout('top'))],
+      ['right', t.scriptRight, tool('right', '', t.scriptRight, () => setLayout('right'))],
+      ['script', t.scriptOnly, tool('script', '', t.scriptOnly, () => setLayout('script'))]
+    ];
+    const toggle = tool('commands', '', t.commands, () => changeCommands());
     menuItem(fileMenu, t.newFile, newDoc);
     menuItem(fileMenu, t.openFile, openPanel);
-    menuItem(fileMenu, t.save, saveActive);
+    const saveMenuItem = menuItem(fileMenu, t.save, saveActive);
     menuItem(fileMenu, t.saveAs, () => savePanel(true));
+    const fileRunItem = menuItem(fileMenu, t.run, () => run(false));
+    const fileSelectionItem = menuItem(fileMenu, t.runSelection, () => run(true));
     menuItem(fileMenu, t.close, () => closeDoc(model.active));
+    menuItem(fileMenu, t.quit, api.close);
+    const cutMenuItem = menuItem(editMenu, t.cut, () => copyEditor(true));
+    const copyMenuItem = menuItem(editMenu, t.copy, () => copyEditor(false));
+    menuItem(editMenu, t.paste, pasteEditor);
+    menuItem(editMenu, t.selectAll, selectEditor);
+    menuItem(viewMenu, t.showEditor, toggleEditor);
+    for (const [layout, label] of layouts) menuItem(viewMenu, label, () => setLayout(layout));
     menuItem(viewMenu, t.commands, () => changeCommands());
-    const tabs = element(host, 'div', 'svdc-ise-tabs');
-    tabs.setAttribute('role', 'tablist');
-    tabs.setAttribute('aria-label', t.scriptList);
-    const notice = element(host, 'aside', 'svdc-notice');
-    notice.textContent = t.editorBoundary;
+    menuItem(toolsMenu, t.sampleScript, () => insertExample(sampleScript));
+    menuItem(toolsMenu, t.consoleFocus, focusConsole);
+    menuItem(toolsMenu, t.clearOutput, () => { focusConsole(); consoleView.clear(); });
+    const runMenuItem = menuItem(debugMenu, t.run, () => run(false));
+    const selectionMenuItem = menuItem(debugMenu, t.runSelection, () => run(true));
+    menuItem(addonsMenu, t.commands, () => changeCommands());
+    menuItem(helpMenu, t.about, aboutPanel);
     const pane = element(host, 'div', 'svdc-ise-pane');
     const panel = element(pane, 'div', 'svdc-ise-dialog');
     panel.hidden = true;
     panel.setAttribute('role', 'group');
-    const editor = element(pane, 'div', 'svdc-ise-editor');
+    const scriptBar = element(pane, 'div', 'svdc-ise-script-bar');
+    const scriptToggle = button(scriptBar, t.script, toggleEditor, 'svdc-ise-script-toggle');
+    const scriptPane = element(pane, 'div', 'svdc-ise-script-pane');
+    scriptPane.id = model.uid + '-script-pane';
+    scriptToggle.setAttribute('aria-controls', scriptPane.id);
+    const tabs = element(scriptPane, 'div', 'svdc-ise-tabs');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', t.scriptList);
+    const editor = element(scriptPane, 'div', 'svdc-ise-editor');
     editor.id = model.uid + '-editor';
     editor.setAttribute('role', 'tabpanel');
     const gutter = element(editor, 'div', 'svdc-ise-gutter');
     gutter.setAttribute('aria-hidden', 'true');
     const numbers = element(gutter, 'div', 'svdc-ise-numbers');
-    const area = element(editor, 'textarea', 'svdc-ise-area');
+    const editable = element(editor, 'div', 'svdc-ise-editable');
+    const colors = element(editable, 'div', 'svdc-ise-colors');
+    colors.setAttribute('aria-hidden', 'true');
+    const highlighted = element(colors, 'pre', 'svdc-ise-highlight');
+    const area = element(editable, 'textarea', 'svdc-ise-area');
     area.maxLength = 32768;
     area.wrap = 'off';
     area.spellcheck = false;
@@ -856,12 +1117,31 @@
     const commandPane = element(pane, 'aside', 'svdc-ise-commands');
     const commandBar = element(commandPane, 'header', 'svdc-ise-cmd-label', t.commands);
     button(commandBar, '×', () => changeCommands(false), '', t.close);
-    const filter = element(commandPane, 'input', 'svdc-ise-filter');
+    const commandFields = element(commandPane, 'div', 'svdc-ise-command-fields');
+    const moduleField = element(commandFields, 'div', 'svdc-ise-field', t.module);
+    const module = element(moduleField, 'select', 'svdc-ise-module');
+    module.setAttribute('aria-label', t.module);
+    element(module, 'option', '', t.allModules).value = '';
+    for (const name of editorModules) element(module, 'option', '', 'Microsoft.PowerShell.' + name).value = name;
+    module.value = model.commandModule ?? '';
+    const refreshCommands = button(moduleField, t.refresh, () => commandChoices());
+    refreshCommands.setAttribute('aria-label', t.refresh + ' · ' + t.commands);
+    const filterField = element(commandFields, 'label', 'svdc-ise-field', t.packageName);
+    const filter = element(filterField, 'input', 'svdc-ise-filter');
     filter.type = 'search';
+    filter.value = model.commandFilter ?? '';
     filter.placeholder = t.commandSearch;
     filter.setAttribute('aria-label', t.commandSearch);
     const commandList = element(commandPane, 'div', 'svdc-ise-cmd-list');
     commandList.setAttribute('aria-label', t.useCommands);
+    const commandButtons = element(commandPane, 'div', 'svdc-ise-cmd-actions');
+    const commandRun = button(commandButtons, t.runCommand, () => {
+      focusConsole();
+      consoleView.submit(chosenCommand()[1]);
+    });
+    const commandInsert = button(commandButtons, t.insert, () => insertExample(chosenCommand()[1]));
+    const commandCopy = button(commandButtons, t.copy, () => copyIse(chosenCommand()[1]));
+    element(host, 'aside', 'svdc-notice', t.editorBoundary);
     const status = element(host, 'div', 'svdc-ise-status');
     const statusText = element(status, 'span', '', t.ready);
     statusText.setAttribute('role', 'status');
@@ -888,17 +1168,39 @@
         }
       }
     }
-    function updateEditor() {
+    function highlightScript() {
       const lines = area.value.split('\n');
       numbers.textContent = lines.map((_, index) => index + 1).join('\n');
+      highlighted.replaceChildren();
+      const tokens = /#.*|"(?:[^"`\n]|`[^\n])*"|'(?:[^'\n]|'')*'|\$[\w:]+|\b(?:Clear|Get|Write|Set)-[A-Za-z]+\b/g;
+      let end = 0;
+      for (const match of area.value.matchAll(tokens)) {
+        if (end < match.index) element(highlighted, 'span', '', area.value.slice(end, match.index));
+        const start = match[0][0];
+        const kind = start === '#' ? 'comment' : start === '$' ? 'variable' : ['"', "'"].includes(start) ? 'string' : 'command';
+        element(highlighted, 'span', 'svdc-ise-token-' + kind, match[0]);
+        end = match.index + match[0].length;
+      }
+      element(highlighted, 'span', '', area.value.slice(end) + '\n');
+    }
+    function updateEditor() {
       gutter.scrollTop = area.scrollTop;
+      colors.scrollTop = area.scrollTop;
+      colors.scrollLeft = area.scrollLeft;
       const prefix = area.value.slice(0, area.selectionStart);
       const line = prefix.split('\n').length;
       const col = prefix.length - prefix.lastIndexOf('\n');
       cursor.textContent = t.line + ' ' + line + ' · ' + t.col + ' ' + col + ' · ' + profiles[id].arch;
+      const noSelection = area.selectionStart === area.selectionEnd || scriptPane.hidden;
+      cutTool.disabled = copyTool.disabled = cutMenuItem.disabled = copyMenuItem.disabled = noSelection;
+      const noScript = !area.value.trim();
+      runTool.disabled = selectionTool.disabled = runMenuItem.disabled = selectionMenuItem.disabled = noScript;
+      fileRunItem.disabled = fileSelectionItem.disabled = noScript;
+      saveTool.disabled = saveMenuItem.disabled = scriptPane.hidden && !area.value && !script().fileId;
     }
     function trackSelection() {
-      Object.assign(script(), { start: area.selectionStart, end: area.selectionEnd });
+      Object.assign(script(), { start: area.selectionStart, end: area.selectionEnd,
+        scrollTop: area.scrollTop, scrollLeft: area.scrollLeft });
       updateEditor();
     }
     function updateScript() {
@@ -906,6 +1208,7 @@
       const wasDirty = dirtyScript(doc);
       doc.text = area.value;
       if (wasDirty !== dirtyScript(doc)) updateTabs();
+      highlightScript();
       trackSelection();
       statusText.textContent = t.ready;
     }
@@ -917,9 +1220,13 @@
       hidePanel();
       model.active = index;
       const doc = script();
+      if (focus && model.layout === 'console') setLayout(model.lastEditorLayout, false);
       area.value = doc.text;
       area.setSelectionRange(doc.start, doc.end);
+      area.scrollTop = doc.scrollTop ?? 0;
+      area.scrollLeft = doc.scrollLeft ?? 0;
       updateTabs();
+      highlightScript();
       updateEditor();
       statusText.textContent = t.ready;
       if (focus) area.focus({ preventScroll: true });
@@ -932,7 +1239,15 @@
     }
     function cancelPanel() {
       hidePanel();
-      area.focus({ preventScroll: true });
+      if (scriptPane.hidden) consoleView.focus();
+      else area.focus({ preventScroll: true });
+    }
+    function aboutPanel() {
+      showPanel(t.about + ' · ' + profileName(id, t));
+      const info = profiles[id];
+      element(panel, 'p', '', t.version + ' ' + info.version + ' · ' + info.arch);
+      element(panel, 'p', '', t.sampleLimits);
+      button(panel, t.close, cancelPanel).focus();
     }
     function openPanel() {
       showPanel(t.openFromDesktop);
@@ -1007,29 +1322,110 @@
         ? area.value.slice(area.selectionStart, area.selectionEnd)
         : selection ? area.value.split('\n')[area.value.slice(0, area.selectionStart).split('\n').length - 1]
           : area.value;
+      if (!source.trim()) return;
       const lines = source.split(/\r?\n/);
       if (lines.length > 200) {
         statusText.textContent = t.scriptLimit;
         return;
       }
+      if (model.layout === 'script') setLayout('top', false);
       for (const line of lines) runCommand(line, model.session, api, t, () => {}, true);
       consoleView.draw();
       statusText.textContent = t.running;
     }
     function insertExample(value) {
+      if (model.layout === 'console') setLayout(model.lastEditorLayout, false);
       const offset = area.selectionStart;
-      area.setRangeText(value, offset, area.selectionEnd, 'end');
+      const remaining = area.maxLength - (area.value.length - (area.selectionEnd - offset));
+      if (remaining < 1) return;
+      area.setRangeText(value.slice(0, remaining), offset, area.selectionEnd, 'end');
       updateScript();
-      area.focus();
+      area.focus({ preventScroll: true });
+    }
+    async function copyIse(value) {
+      if (!value) return;
+      iseSession(api.state).clipboard = value;
+      statusText.textContent = await copyText(host.ownerDocument, value) ? t.copyDone : t.copyUnavailable;
+    }
+    function copyEditor(cut) {
+      const value = area.value.slice(area.selectionStart, area.selectionEnd);
+      if (!value) return;
+      if (cut) {
+        area.setRangeText('', area.selectionStart, area.selectionEnd, 'end');
+        updateScript();
+      }
+      area.focus({ preventScroll: true });
+      copyIse(value);
+    }
+    async function pasteEditor() {
+      if (model.layout === 'console') setLayout(model.lastEditorLayout, false);
+      area.focus({ preventScroll: true });
+      const doc = script();
+      const { value, selectionStart, selectionEnd } = area;
+      let text = iseSession(api.state).clipboard;
+      try {
+        const clipboard = host.ownerDocument.defaultView?.navigator?.clipboard;
+        if (clipboard?.readText) text = await clipboard.readText();
+      } catch { /* Keep a copy made in this web editor available. */ }
+      if (script() !== doc || area.value !== value || area.selectionStart !== selectionStart
+        || area.selectionEnd !== selectionEnd || host.isConnected === false) return;
+      if (text) insertExample(text);
+      else statusText.textContent = t.pasteUnavailable;
+    }
+    function selectEditor() {
+      if (model.layout === 'console') setLayout(model.lastEditorLayout, false);
+      area.focus({ preventScroll: true });
+      area.select();
+      trackSelection();
+    }
+    function setLayout(layout, focus = true) {
+      model.layout = layout;
+      if (layout === 'top' || layout === 'right') model.lastEditorLayout = layout;
+      pane.dataset.layout = layout;
+      scriptPane.hidden = layout === 'console';
+      consolePane.hidden = layout === 'script';
+      scriptToggle.setAttribute('aria-expanded', String(!scriptPane.hidden));
+      editorTool.setAttribute('aria-pressed', String(!scriptPane.hidden));
+      for (const [name, , tool] of layouts) tool.setAttribute('aria-pressed', String(layout === name));
+      updateEditor();
+      if (focus) {
+        if (scriptPane.hidden) consoleView.focus();
+        else area.focus({ preventScroll: true });
+      }
+    }
+    function toggleEditor() {
+      setLayout(model.layout === 'console' ? model.lastEditorLayout : 'console');
+    }
+    function focusConsole() {
+      if (consolePane.hidden) setLayout(model.lastEditorLayout, false);
+      consoleView.focus();
+    }
+    function chosenCommand() {
+      return editorExamples.find(([label]) => label === model.command);
     }
     function commandChoices() {
       commandList.replaceChildren();
-      const value = filter.value.toLowerCase();
-      for (const [label, example] of editorExamples) {
-        if (label.toLowerCase().includes(value)) {
-          button(commandList, label, () => insertExample(example), '', t.insert + ' · ' + label);
-        }
+      model.commandFilter = filter.value;
+      model.commandModule = module.value;
+      const value = filter.value.trim().toLowerCase();
+      const choices = editorExamples.filter(([label, , group]) => label.toLowerCase().includes(value)
+        && (!module.value || module.value === group));
+      if (!choices.some(([label]) => label === model.command)) model.command = '';
+      for (const [label, example] of choices) {
+        const choice = button(commandList, label, () => {
+          model.command = label;
+          updateCommandSelection();
+        });
+        choice.dataset.command = label;
+        choice.addEventListener('dblclick', () => insertExample(example));
       }
+      updateCommandSelection();
+    }
+    function updateCommandSelection() {
+      for (const choice of commandList.querySelectorAll('button')) {
+        choice.setAttribute('aria-pressed', String(choice.dataset.command === model.command));
+      }
+      commandRun.disabled = commandInsert.disabled = commandCopy.disabled = !chosenCommand();
     }
     function changeCommands(show = commandPane.hidden) {
       model.commands = show;
@@ -1037,13 +1433,17 @@
       pane.dataset.commands = String(show);
       toggle.setAttribute('aria-pressed', String(show));
       if (show) filter.focus();
-      else area.focus();
+      else if (scriptPane.hidden) consoleView.focus();
+      else area.focus({ preventScroll: true });
     }
     commandPane.hidden = model.commands !== true;
     pane.dataset.commands = String(!commandPane.hidden);
     toggle.setAttribute('aria-pressed', String(!commandPane.hidden));
     filter.addEventListener('input', commandChoices);
+    module.addEventListener('change', commandChoices);
     area.addEventListener('input', updateScript);
+    area.addEventListener('compositionstart', () => { editable.dataset.composing = 'true'; });
+    area.addEventListener('compositionend', () => { delete editable.dataset.composing; });
     for (const event of ['scroll', 'keyup', 'select', 'click']) area.addEventListener(event, trackSelection);
     host.addEventListener('pointerdown', (event) => {
       if (!bar.contains(event.target)) hideMenus();
@@ -1052,14 +1452,23 @@
       if (event.isComposing) return;
       const key = event.key.toLowerCase();
       const ctrl = event.ctrlKey || event.metaKey;
+      const activeMenu = menus.find(([menu]) => !menu.hidden);
       if (key === 'escape' && !panel.hidden) {
         keyAction(event);
         cancelPanel();
-      } else if (key === 'escape' && menus.some(([menu]) => !menu.hidden)) {
+      } else if (key === 'escape' && activeMenu) {
         keyAction(event);
-        const [, trigger] = menus.find(([menu]) => !menu.hidden);
+        const [, trigger] = activeMenu;
         hideMenus();
         trigger.focus();
+      } else if (activeMenu?.[0].contains(event.target) && ['arrowup', 'arrowdown', 'home', 'end'].includes(key)) {
+        const items = Array.from(activeMenu[0].querySelectorAll('button')).filter((item) => !item.disabled);
+        if (items.length) {
+          keyAction(event);
+          const step = key === 'arrowup' ? -1 : 1;
+          const index = (items.indexOf(event.target) + step + items.length) % items.length;
+          items[key === 'home' ? 0 : key === 'end' ? items.length - 1 : index].focus();
+        }
       } else if ((ctrl && ['n', 'o', 's'].includes(key)) || key === 'f5' || key === 'f8') {
         keyAction(event);
         if (key === 'n') newDoc();
@@ -1077,11 +1486,15 @@
     });
     commandChoices();
     selectDoc(model.active, false);
+    setLayout(model.layout, false);
     if (model.restored) {
       statusText.textContent = t.restored;
       model.restored = false;
     }
-    return () => area.focus({ preventScroll: true });
+    return () => {
+      if (scriptPane.hidden) consoleView.focus();
+      else area.focus({ preventScroll: true });
+    };
   }
 
   function mount(id, body, api) {
@@ -1099,6 +1512,7 @@
     const appearance = areISE ? 'ise' : id === 'winget' ? 'winget' : 'terminal';
     body.replaceChildren();
     const host = element(body, 'div', 'svdc-surface svdc-' + appearance);
+    host.dataset.svdcApp = id;
     const hadFocus = model.restoreFocus;
     let focus;
     let head;
@@ -1109,6 +1523,9 @@
     } else if (id === 'winget') {
       frame?.classList.add('svdc-winget-window');
       focus = plainConsole(id, host, api, t, model);
+      if (api.root) Promise.resolve().then(() => {
+        if (!signal.aborted && api.open('wtappx', { wingetHelp: true })) api.close();
+      });
     } else {
       ({ head, focus } = tabbedConsole(id, host, frame, api, t, model, signal));
     }

@@ -53,6 +53,7 @@
     captured: '스크린샷', captureError: '웹 데스크톱을 그릴 수 없습니다.', savePng: 'PNG 저장'
   };
   const copy = { en: EN, zh: ZH, ko: KO };
+  const language = (api) => (zh, en, ko) => (api.lang === 'zh' ? zh : api.lang === 'ko' ? ko : en);
   const sessions = new WeakMap();
   const aliases = Object.freeze({
     notepad: 'notepad', notepad3: 'notepad', powershell: 'powershell', pwsh: 'powershell', cmd: 'cmd',
@@ -60,7 +61,7 @@
     run: 'run', explorer: 'arke', arke: 'arke', taskmgr: 'argus', argus: 'argus',
     'ms-settings': 'settings', settings: 'settings', mspaint: 'paint', paint: 'paint',
     wt: 'terminal', terminal: 'terminal', control: 'control', optionalfeatures: 'features',
-    devmgmt: 'devmgr', regedit: 'registry'
+    devmgmt: 'devmgr', regedit: 'registry', 'shell:contacts': 'wab', wab: 'wab', wabmig: 'wabmig'
   });
   const examples = 'calc · notepad3 · charmap · pwsh · wt · msinfo32 · services.msc · mstsc · mspaint';
 
@@ -94,9 +95,10 @@
   const findFile = (fs, id) => locateFile(fs, id)?.entry;
 
   function noteFilename(value) {
-    const name = value.trim().replace(/\.txt$/i, '');
-    return name && name.length <= 120 && !/[<>:"/\\|?*\u0000-\u001f]/.test(name) && !/[. ]$/.test(name)
-      ? name + '.txt' : '';
+    const name = value.trim();
+    if (!name || name.length > 120 || /[<>:"/\\|?*\u0000-\u001f]/.test(name) || /[. ]$/.test(name)
+      || /^(?:CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])(?:\.|$)/i.test(name)) return '';
+    return /.+\.[^.]+$/.test(name) ? name : name + '.txt';
   }
 
   function saveNote(session, fs, note, value, keepName, writable) {
@@ -122,6 +124,7 @@
   }
 
   function notepad(host, api, session, t) {
+    const L = language(api);
     const fs = api.state.arke.fs;
     const notes = session.notes ??= new Map();
     const editor = session.editor ??= { id: null, name: '', text: '', savedText: '', wrap: true };
@@ -159,12 +162,12 @@
       restore.hidden = note.id === null || !notes.has(null);
       area.setAttribute('aria-label', note.name || t.untitled);
       foot.textContent = Array.from(note.text).length + ' ' + t.characters + '  |  UTF-8';
+      refreshDetails();
     }
     function fill() {
       area.value = note.text;
       area.wrap = note.wrap ? 'soft' : 'off';
       repaint();
-      refreshDetails();
     }
     area.addEventListener('input', () => {
       note.text = area.value;
@@ -193,7 +196,6 @@
       notes.delete(oldId);
       hidePrompt();
       repaint();
-      if (typeof host.insertBefore==='function')status();
       api.refresh();
       api.notify(t.saved + ' · ' + result.entry.name);
       area.focus();
@@ -202,6 +204,8 @@
       prompt.replaceChildren();
       prompt.hidden = false;
       const form = element(prompt, 'form', 'sv-note-card');
+      form.setAttribute('role', 'dialog');
+      form.setAttribute('aria-label', t.saveAs);
       const label = element(form, 'label', '', t.filename);
       const input = element(label, 'input');
       input.value = note.name || (t.untitled + '.txt');
@@ -246,6 +250,8 @@
       prompt.replaceChildren();
       prompt.hidden = false;
       const card = element(prompt, 'div', 'sv-note-card', t.newNote);
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-label', t.newNote);
       const actions = element(card, 'div', 'sv-tool-actions');
       button(actions, t.discard, resetNote);
       button(actions, t.cancel, () => { hidePrompt(); area.focus(); }).focus();
@@ -261,11 +267,13 @@
     wrap.setAttribute('aria-pressed', String(note.wrap));
     host.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !prompt.hidden) {
+        event.preventDefault();
         event.stopPropagation();
         hidePrompt();
         area.focus();
+        return;
       }
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') return;
+      if (!prompt.hidden || event.isComposing || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') return;
       event.preventDefault();
       event.stopPropagation();
       if (event.shiftKey) saveAs(Boolean(note.id));
@@ -274,7 +282,6 @@
     fill();
     if (typeof host.insertBefore!=='function')return;
     // Notepad3 shares the virtual file service with Arke. No browser file handles.
-    const L=(zh,en,ko)=>api.lang==='ko'?ko:api.lang==='en'?en:zh;
     const frame=element(host,'div','np3-page');
     host.insertBefore(frame,area);
     const gutter=element(frame,'pre','np3-gutter');
@@ -282,19 +289,23 @@
     frame.append(area);
     const status=()=>{
       const source=area.value, pos=area.selectionStart;
-      const lines=source.split('\n');
-      if (gutter.dataset.rows!==String(lines.length)) {
-        gutter.textContent=lines.map((_,index)=>index+1).join('\n');
-        gutter.dataset.rows=String(lines.length);
+      const lineCount = source.split('\n').length;
+      if (gutter.dataset.rows !== String(lineCount)) {
+        gutter.textContent = Array.from({length:lineCount}, (_, index) => index + 1).join('\n');
+        gutter.dataset.rows = String(lineCount);
       }
-      const prefix=source.slice(0,pos), line=prefix.split('\n').length, col=pos-prefix.lastIndexOf('\n');
-      foot.textContent=L('行','Ln','줄')+' '+line+' / '+lines.length+'     '+L('列','Col','열')+' '+col+'     '+L('选区','Sel','선택')+' '+(area.selectionEnd-pos)+'     '+source.length+' '+t.characters+'     Unicode (UTF-8)     CR+LF     INS';
-      frame.style.setProperty('--np-line', ((line-1)*((note.size||14)+7)+7-area.scrollTop)+'px');
+      const prefix=source.slice(0,pos), line=prefix.split('\n').length, col=Array.from(prefix.slice(prefix.lastIndexOf('\n')+1)).length+1;
+      const lineHeight = (note.size || 14) + 7;
+      const wrapIsVisible = note.wrap && area.scrollHeight > area.clientHeight && area.scrollHeight > lineCount * lineHeight;
+      const selectionLength = Array.from(source.slice(pos, area.selectionEnd)).length;
+      foot.textContent=L('行','Ln','줄')+' '+line+' / '+lineCount+'     '+L('列','Col','열')+' '+col+'     '+L('选区','Sel','선택')+' '+selectionLength+'     '+Array.from(source).length+' '+t.characters+'     UTF-8';
+      frame.classList.toggle('np3-wrapped', wrapIsVisible);
+      frame.style.setProperty('--np-line', ((line - 1) * lineHeight - area.scrollTop) + 'px');
       gutter.style.transform='translateY('+(-area.scrollTop)+'px)';
       api.setTitle?.((note.text!==note.savedText?'* ':'')+(note.name||L('未命名','Untitled','제목 없음'))+' - Notepad3');
     };
     refreshDetails=status;
-    for(const type of ['input','select','scroll','keyup','click','focus'])area.addEventListener(type,status);
+    for(const type of ['select','scroll','keyup','click','focus'])area.addEventListener(type,status);
     const findText=L('查找','Find','찾기');
     const findBar=element(host,'div','np3-search');
     host.insertBefore(findBar,frame);
@@ -302,50 +313,70 @@
     needle.placeholder=findText;needle.setAttribute('aria-label',findText);
     const answer=element(findBar,'span');
     function nextHit(){
-      const s=area.value.toLowerCase(),q=needle.value.toLowerCase();
-      if(!q)return;
-      let from=s.indexOf(q,area.selectionEnd);
-      if(from===-1)from=s.indexOf(q);
-      if(from===-1){answer.textContent=L('没有匹配项','No matches','일치 없음');return;}
-      answer.textContent=String(s.split(q).length-1)+' '+L('处','matches','개');
-      area.focus();area.setSelectionRange(from,from+q.length);
-      area.scrollTop=Math.max(0,(s.slice(0,from).split('\n').length-2)*((note.size||14)+7));
+      const text=area.value, query=needle.value;
+      if(!query)return;
+      const pattern=new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'giu');
+      const hits=[...text.matchAll(pattern)];
+      if(!hits.length){answer.textContent=L('没有匹配项','No matches','일치 없음');return;}
+      const hit=hits.find(match=>match.index>=area.selectionEnd)||hits[0];
+      answer.textContent=hits.length+' '+L('处','matches','개');
+      area.focus();area.setSelectionRange(hit.index,hit.index+hit[0].length);
+      area.scrollTop=Math.max(0,(text.slice(0,hit.index).split('\n').length-2)*((note.size||14)+7));
       status();
     }
     const toggleSearch=(show)=>{findBar.hidden=!show;if(show){needle.focus();needle.select();}else area.focus();};
     button(findBar,L('查找下一个','Find next','다음 찾기'),nextHit);
-    button(findBar,'×',()=>toggleSearch(false));
+    const closeFind = button(findBar,'×',()=>toggleSearch(false));
+    closeFind.setAttribute('aria-label', L('关闭查找','Close search','검색 닫기'));
+    answer.setAttribute('role','status');
     needle.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();nextHit();}};
     findBar.hidden=true;
     function openFile(){
       prompt.replaceChildren();prompt.hidden=false;
       const card=element(prompt,'div','sv-note-card');
-      element(card,'b','',L('打开文本文件','Open text file','텍스트 파일 열기'));
+      const title = L('打开文本文件','Open text file','텍스트 파일 열기');
+      card.setAttribute('role','dialog');
+      card.setAttribute('aria-label',title);
+      element(card,'b','',title);
       const list=element(card,'div','np3-list');
-      let any=false;
-      for(const [path,rows] of Object.entries(fs)){
-        if (!api.files?.writable(path) || !Array.isArray(rows)) continue;
-        for (const file of rows.filter(item=>item.typeKey==='text'&&!item.fixed)) {
-          any=true;
-          button(list,api.files.name(path)+'  /  '+file.name,()=>{
-            hidePrompt();api.open('notepad3',{fileId:file.id});
-          });
+      const fileFilter = element(card, 'input', 'np3-file-filter');
+      fileFilter.type = 'search';
+      fileFilter.placeholder = L('筛选文本文件','Filter text files','텍스트 파일 필터링');
+      fileFilter.setAttribute('aria-label', fileFilter.placeholder);
+      card.insertBefore(fileFilter,list);
+      function showFiles() {
+        list.replaceChildren();
+        const search = fileFilter.value.trim().toLocaleLowerCase();
+        for(const [path,rows] of Object.entries(fs)){
+          if (!api.files?.writable(path) || !Array.isArray(rows)) continue;
+          for (const file of rows.filter(item=>item.typeKey==='text'&&!item.fixed)) {
+            const label = api.files.name(path)+'  /  '+file.name;
+            if (!label.toLocaleLowerCase().includes(search)) continue;
+            button(list,label,()=>{
+              hidePrompt();api.open('notepad3',{fileId:file.id});
+            });
+          }
         }
+        if(!list.children.length) element(list,'p','',L('没有匹配的文本文件','No matching text files','일치하는 텍스트 파일 없음'));
       }
-      if(!any) element(list,'p','',L('尚无文本文件','No text files','텍스트 파일 없음'));
+      fileFilter.addEventListener('input',showFiles);
+      showFiles();
       button(card,t.cancel,()=>{hidePrompt();area.focus();});
+      fileFilter.focus();
     }
     const pick=button(bar,L('打开','Open','열기'),openFile);
     bar.insertBefore(pick,bar.children[1]);
     button(bar,findText,()=>toggleSearch(findBar.hidden));
     button(bar,L('全选','Select all','모두 선택'),()=>{area.focus();area.select();});
     const showLines=button(bar,L('行号','Lines','줄 번호'),()=>{
-      frame.classList.toggle('np3-hide');
-      showLines.setAttribute('aria-pressed',String(!frame.classList.contains('np3-hide')));
+      note.hideLines = !note.hideLines;
+      frame.classList.toggle('np3-hide', Boolean(note.hideLines));
+      showLines.setAttribute('aria-pressed',String(!note.hideLines));
     });
-    showLines.setAttribute('aria-pressed','true');
+    frame.classList.toggle('np3-hide', Boolean(note.hideLines));
+    showLines.setAttribute('aria-pressed',String(!note.hideLines));
     host.addEventListener('keydown',e=>{
-      if(!prompt.hidden||e.isComposing)return;
+      if(!prompt.hidden||e.isComposing||e.defaultPrevented)return;
       const k=e.key.toLowerCase();
       if(k==='escape'&&!findBar.hidden) {e.preventDefault();e.stopPropagation();toggleSearch(false);return;}
       if(!(e.ctrlKey||e.metaKey)||!['f','o'].includes(k))return;
@@ -366,8 +397,9 @@
       lines:click(lines), select:click(selectAll,'Ctrl+A'),
       undo:[L('撤销','Undo','실행 취소'),()=>edit('undo'),'Ctrl+Z'],
       redo:[L('重做','Redo','다시 실행'),()=>edit('redo'),'Ctrl+Y'],
-      copy:[L('复制','Copy','복사'),()=>edit('copy'),'Ctrl+C'],
-      cut:[L('剪切','Cut','잘라내기'),()=>edit('cut'),'Ctrl+X'],
+      copy:[L('复制到会话剪贴板','Copy to session clipboard','세션 클립보드에 복사'),()=>edit('copy')],
+      cut:[L('剪切到会话剪贴板','Cut to session clipboard','세션 클립보드로 잘라내기'),()=>edit('cut')],
+      paste:[L('从会话剪贴板粘贴','Paste from session clipboard','세션 클립보드에서 붙여넣기'),()=>edit('paste')],
       grow:[L('放大','Zoom in','확대'),()=>zoom(1)],
       shrink:[L('缩小','Zoom out','축소'),()=>zoom(-1)],
       reset:[L('重置字号','Reset zoom','확대/축소 원래대로'),()=>zoom(0)],
@@ -375,19 +407,38 @@
       end:[L('文档末尾','Go to end','문서 끝'),()=>jump(area.value.length),'Ctrl+End'],
       status:[L('状态栏','Status bar','상태 표시줄'),()=>{foot.hidden=!foot.hidden;}],
       strip:[L('工具栏','Toolbar','도구 모음'),()=>{bar.hidden=!bar.hidden;}],
-      tint:[L('突出显示当前行','Highlight current line','현재 줄 강조'),()=>frame.classList.toggle('np3-plain')],
-      light:[L('浅色编辑区','Light editor','밝은 편집기'),()=>frame.classList.add('np3-light')],
-      dark:[L('深色编辑区','Dark editor','어두운 편집기'),()=>frame.classList.remove('np3-light')],
+      tint:[L('突出显示当前行','Highlight current line','현재 줄 강조'),()=>{note.noHighlight=!note.noHighlight;applyTheme();}],
+      light:[L('浅色编辑区','Light editor','밝은 편집기'),()=>{note.light=true;applyTheme();}],
+      dark:[L('深色编辑区','Dark editor','어두운 편집기'),()=>{note.light=false;applyTheme();}],
       exit:[L('关闭','Close','닫기'),api.close],
       help:[L('键盘快捷键','Keyboard shortcuts','바로 가기 키'),help]
     };
+    function applyTheme(){
+      frame.classList.toggle('np3-light',Boolean(note.light));
+      frame.classList.toggle('np3-plain',Boolean(note.noHighlight));
+    }
+    applyTheme();
     function edit(cmd){
       area.focus();
-      if(['copy','cut'].includes(cmd)&&area.selectionStart===area.selectionEnd)
-        return api.notify(L('请先选择文本','Select some text first','먼저 텍스트를 선택하세요'));
-      const ok=area.ownerDocument.execCommand(cmd);
-      if(!ok&&['copy','cut'].includes(cmd))api.notify(cmd==='cut'?'Ctrl+X':'Ctrl+C');
-      status();
+      if (cmd === 'undo' || cmd === 'redo') {
+        area.ownerDocument.execCommand?.(cmd);
+        note.text = area.value;
+        repaint();
+        return;
+      }
+      if (cmd !== 'paste') {
+        const selected = area.value.slice(area.selectionStart, area.selectionEnd);
+        if (!selected) return api.notify(L('请先选择文本','Select some text first','먼저 텍스트를 선택하세요'));
+        session.noteClipboard = selected;
+        if (cmd === 'copy') return api.notify(L('已复制到会话剪贴板','Copied to session clipboard','세션 클립보드에 복사했습니다'));
+      }
+      if (cmd === 'paste' && !session.noteClipboard) return api.notify(L('会话剪贴板为空','Session clipboard is empty','세션 클립보드가 비어 있습니다'));
+      const replacement = cmd === 'cut' ? '' : session.noteClipboard;
+      if (!area.ownerDocument.execCommand?.(cmd === 'cut' ? 'delete' : 'insertText', false, replacement)) {
+        area.setRangeText(replacement, area.selectionStart, area.selectionEnd, 'end');
+      }
+      note.text = area.value;
+      repaint();
     }
     function zoom(step){
       note.size=step?Math.min(26,Math.max(10,(note.size||14)+step)):14;
@@ -411,7 +462,7 @@
     }
     const groups=[
       [L('文件(F)','File','파일(F)'),['create','load','save','saveAs','exit']],
-      [L('编辑(E)','Edit','편집(E)'),['undo','redo','cut','copy','select']],
+      [L('编辑(E)','Edit','편집(E)'),['undo','redo','cut','copy','paste','select']],
       [L('查找(R)','Search','검색(R)'),['find','top','end']],
       [L('查看(V)','View','보기(V)'),['lines','grow','shrink','reset','status','strip']],
       [L('外观(P)','Appearance','모양(P)'),['dark','light','tint']],
@@ -469,6 +520,7 @@
       undo:'<path d="M1 7 6 2v3q9 0 9 9-3-6-9-6v4Z" fill="#bec7d3"/>',
       redo:'<path d="M15 7 10 2v3q-9 0-9 9 3-6 9-6v4Z" fill="#bec7d3"/>',
       copy:'<path d="M1 1h8v11H1Z" fill="#9099a8"/><path d="M6 4h8v11H6Z" stroke="#323b43" fill="#e1e7f0"/>',
+      paste:'<path d="M3 3h10v12H3Z" fill="#bb9b66"/><path d="M5 1h6v4H5Z" fill="#e9eaf2"/><path d="M5 7h6v6H5Z" fill="#f5e9c9"/>',
       cut:'<g fill="none" stroke="#d1d7dd" stroke-width="1.3"><circle cx="4" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><path d="M5 10 13 1M11 10 3 1"/></g>',
       select:'<path fill="none" stroke="#c5daff" stroke-dasharray="2 1" d="M1.5 2.5h13v10h-13Z"/><path fill="#8dbefa" d="M4 5h8v5H4Z"/>',
       find:'<circle cx="6" cy="6" r="4.5" fill="#152836" stroke="#d6e4ee" stroke-width="2"/><path d="m9 9 6 6" stroke="#9fc6f1" stroke-width="2.5"/>',
@@ -584,12 +636,18 @@
   }
 
   function run(host, api, session, t) {
-    const state = session.run ??= { value: '' };
-    element(host, 'p', 'sv-run-intro', t.runIntro);
+    const L = language(api);
+    const state = session.run ??= { value: '', history: [] };
+    const intro = element(host, 'div', 'sv-run-head');
+    const icon = element(intro, 'span', 'sv-run-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = api.icon?.('run') || '›';
+    element(intro, 'p', 'sv-run-intro', t.runIntro);
     const form = element(host, 'form', 'sv-run-form');
     const label = element(form, 'label', 'sv-run-label', t.runLabel);
     const input = element(label, 'input', 'sv-run-input');
     input.setAttribute('autocomplete', 'off');
+    input.spellcheck = false;
     input.value = state.value;
     const feedback = element(form, 'div', 'sv-tool-feedback');
     feedback.setAttribute('role', 'status');
@@ -599,78 +657,380 @@
     ok.type = 'submit';
     ok.disabled = !input.value.trim();
     button(actions, t.cancel, api.close);
-    input.addEventListener('input', () => {
+    const picker = element(host, 'section', 'sv-run-picker');
+    picker.hidden = true;
+    picker.setAttribute('role', 'dialog');
+    picker.setAttribute('aria-label', L('选择网页应用', 'Choose a web app', '웹 앱 선택'));
+    const browse = button(actions, L('浏览…', 'Browse…', '찾아보기…'), showPicker);
+    browse.setAttribute('aria-haspopup', 'dialog');
+    let historyIndex = state.history.length;
+
+    function updateInput() {
       state.value = input.value;
       feedback.textContent = '';
       ok.disabled = !input.value.trim();
+    }
+    function closePicker() {
+      picker.hidden = true;
+      form.hidden = false;
+    }
+    function showPicker() {
+      picker.replaceChildren();
+      picker.hidden = false;
+      form.hidden = true;
+      button(picker, L('返回', 'Back', '뒤로'), () => { closePicker(); browse.focus(); });
+      const filter = element(picker, 'input', 'sv-run-filter');
+      filter.type = 'search';
+      filter.placeholder = L('按名称筛选应用', 'Filter apps by name', '이름으로 앱 필터링');
+      filter.setAttribute('aria-label', filter.placeholder);
+      const list = element(picker, 'div', 'sv-run-apps');
+      function renderApps() {
+        list.replaceChildren();
+        const query = filter.value.trim().toLocaleLowerCase();
+        const apps = api.catalog || [...new Set(Object.values(aliases))];
+        for (const id of apps) {
+          if (id === 'run') continue;
+          const name = api.name?.(id) || id;
+          const command = window.SV09Catalog?.programs?.[id]?.[3] || id;
+          if (!(name + ' ' + command).toLocaleLowerCase().includes(query)) continue;
+          button(list, name + ' · ' + command, () => {
+            input.value = appId(command) === id ? command : id;
+            updateInput();
+            historyIndex = state.history.length;
+            closePicker();
+            input.focus();
+          }).dataset.runApp = id;
+        }
+        if (!list.children.length) element(list, 'p', 'sv-run-examples', L('没有匹配的应用', 'No apps match', '일치하는 앱이 없습니다'));
+      }
+      filter.addEventListener('input', renderApps);
+      renderApps();
+      filter.focus();
+    }
+    input.addEventListener('input', () => { updateInput(); historyIndex = state.history.length; });
+    input.addEventListener('keydown', (event) => {
+      if (!['ArrowUp', 'ArrowDown'].includes(event.key) || !state.history.length) return;
+      event.preventDefault();
+      historyIndex = Math.max(0, Math.min(state.history.length, historyIndex + (event.key === 'ArrowUp' ? -1 : 1)));
+      input.value = state.history[historyIndex] ?? '';
+      updateInput();
     });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      if (event.isComposing) return;
       const target = appId(input.value);
       if (!target || target === 'run') {
         feedback.textContent = t.runError;
         input.focus();
         return;
       }
+      const command = input.value.trim();
+      state.history = [...state.history.filter((previous) => previous !== command), command].slice(-12);
       state.value = '';
       api.close();
       api.open(target);
     });
     host.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
+      event.preventDefault();
       event.stopPropagation();
-      api.close();
+      if (picker.hidden) api.close();
+      else { closePicker(); browse.focus(); }
     });
   }
 
   function events(host, api, session, t) {
-    const state = session.events ??= { filter: '', selected: null };
-    const tools = element(host, 'div', 'sv-tool-bar');
+    const L = language(api);
+    const state = session.events ??= { filter: '', selected: null, category: 'overview', trail: ['overview'], position: 0, recent: [], showActions: true };
+    const categories = {
+      overview: L('概述与摘要','Overview & summary','개요 및 요약'),
+      all: L('全部事件','All events','모든 이벤트'),
+      launch: L('应用启动','App launches','앱 실행'),
+      other: L('桌面活动','Desktop activity','바탕 화면 활동')
+    };
+    const menu = element(host, 'nav', 'sv-events-menu');
+    menu.setAttribute('aria-label', L('事件查看器菜单','Event Viewer menus','이벤트 뷰어 메뉴'));
+    const tools = element(host, 'div', 'sv-tool-bar sv-events-tools');
+    const back = eventButton(tools, 'back', L('后退','Back','뒤로'), () => move(-1), '‹');
+    const forward = eventButton(tools, 'forward', L('前进','Forward','앞으로'), () => move(1), '›');
+    const home = eventButton(tools, 'overview', categories.overview, () => navigate('overview'), '⌂');
+    eventButton(tools, 'refresh', t.refresh, () => render(), '⟳');
     const input = element(tools, 'input', 'sv-events-filter');
     input.type = 'search';
     input.placeholder = t.search;
     input.setAttribute('aria-label', t.search);
     input.value = state.filter;
-    button(tools, t.refresh, () => render());
-    const list = element(host, 'div', 'sv-events-list');
+    const clear = button(tools, L('清除筛选', 'Clear filter', '필터 지우기'), () => {
+      input.value = state.filter = '';
+      render();
+      input.focus();
+    });
+    const workspace = element(host, 'div', 'sv-events-workspace');
+    const scopes = element(workspace, 'nav', 'sv-events-scopes');
+    scopes.setAttribute('aria-label', L('事件导航','Event navigation','이벤트 탐색'));
+    const tree = element(scopes, 'div', 'sv-events-tree');
+    const root = button(tree, L('事件查看器（网页会话）','Event Viewer (web session)','이벤트 뷰어(웹 세션)'), () => navigate('overview'));
+    root.dataset.eventCategory = 'overview';
+    const logTree = element(tree, 'details', 'sv-events-log-tree');
+    logTree.open = true;
+    element(logTree, 'summary', '', L('会话日志','Session logs','세션 로그'));
+    const scopeButtons = [['overview', root], ...Object.entries(categories).filter(([key]) => key !== 'overview').map(([key, label]) => {
+      const control = button(logTree,label,() => navigate(key));
+      control.dataset.eventCategory = key;
+      return [key, control];
+    })];
+    const main = element(workspace, 'div', 'sv-events-main');
+    const summary = element(main, 'div', 'sv-events-summary');
+    summary.setAttribute('role', 'status');
+    const overview = element(main, 'section', 'sv-events-overview');
+    const overviewHeader = element(overview, 'header', 'sv-events-overview-header');
+    element(overviewHeader, 'h2', '', categories.overview);
+    element(overviewHeader, 'p', '', L('此网页桌面在本次会话中记录的活动。','Activity recorded by this web desktop during the session.','이 웹 데스크톱이 현재 세션에서 기록한 활동입니다.'));
+    const meters = element(overview, 'div', 'sv-events-meters');
+    const totals = Object.entries(categories).filter(([key]) => key !== 'overview').map(([key, label]) => {
+      const meter = button(meters, '', () => { input.value = state.filter = ''; navigate(key); }, 'sv-events-meter');
+      meter.dataset.eventOverview = key;
+      element(meter, 'span', '', label);
+      return [key, element(meter, 'strong', '', '0')];
+    });
+    const recent = element(overview, 'section', 'sv-events-recent');
+    element(recent, 'h3', '', L('最新记录','Latest activity','최근 활동'));
+    const latestEvent = element(recent, 'p', 'sv-events-latest');
+    const recentViews = element(overview, 'section', 'sv-events-recent');
+    element(recentViews, 'h3', '', L('最近查看','Recently viewed','최근에 본 항목'));
+    const reviewed = element(recentViews, 'div', 'sv-events-reviewed');
+    const log = element(main, 'div', 'sv-events-log');
+    const list = element(log, 'div', 'sv-events-list');
     const table = element(list, 'table');
     const head = element(element(table, 'thead'), 'tr');
     element(head, 'th', '', t.time).scope = 'col';
     element(head, 'th', '', t.event).scope = 'col';
     const rows = element(table, 'tbody');
     const blank = element(list, 'p', 'sv-events-empty', t.noEvents);
-    const detail = element(host, 'section', 'sv-events-detail');
+    const detail = element(log, 'section', 'sv-events-detail');
     element(detail, 'strong', '', t.details);
     const date = element(detail, 'p');
     const message = element(detail, 'p');
+    const actions = element(workspace, 'aside', 'sv-events-actions');
+    element(actions, 'strong', '', L('操作','Actions','작업'));
+    eventButton(actions, 'refresh-log', t.refresh, () => render());
+    const propertyLabel = L('属性…','Properties…','속성…');
+    const more = eventButton(actions, 'inspect', propertyLabel, openProperties);
+    eventButton(actions, 'all', categories.all, () => navigate('all'));
+    const dialog = element(host, 'div', 'sv-note-prompt sv-events-dialog');
+    dialog.hidden = true;
     const time = (record) => new Date(record.time).toLocaleString(api.lang);
+    const category = (record) => /^(?:打开|Opened|열기)\s+·\s+/u.test(record.text) ? 'launch' : 'other';
     let lastEvents = [];
+    let selectedControl;
+    let activeMenu;
+    let returnFocus;
+    let reviewKey;
+
+    function eventButton(parent, name, label, action, glyph = '') {
+      const control = button(parent, glyph || label, action);
+      control.dataset.eventAction = name;
+      if (glyph) {
+        control.title = label;
+        control.setAttribute('aria-label',label);
+      }
+      return control;
+    }
+
+    function navigate(key) {
+      if (state.category !== key) {
+        state.trail = [...state.trail.slice(0, state.position + 1), key].slice(-24);
+        state.position = state.trail.length - 1;
+        state.category = key;
+      }
+      recordVisit(key);
+      render();
+    }
+
+    function move(offset) {
+      const next = state.position + offset;
+      if (next < 0 || next >= state.trail.length) return;
+      state.position = next;
+      state.category = state.trail[next];
+      recordVisit(state.category);
+      render();
+    }
+
+    function recordVisit(key) {
+      if (key !== 'overview') state.recent = [key, ...state.recent.filter(page => page !== key)];
+    }
+
+    function hideMenu(restore = false) {
+      if (!activeMenu) return;
+      const { trigger, popup } = activeMenu;
+      popup.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      activeMenu = null;
+      if (restore) trigger.focus();
+    }
+
+    function selectFilter() {
+      if (state.category === 'overview') navigate('all');
+      input.focus();
+    }
+
+    function showActions() {
+      state.showActions = !state.showActions;
+      render();
+    }
+
+    const fileMenu = [ ['overview', categories.overview, () => navigate('overview')], ['close', L('关闭','Close','닫기'), api.close] ];
+    const actionMenu = [ ['refresh', t.refresh, () => render()], ['filter', t.search, selectFilter], ['inspect', propertyLabel, openProperties, () => !state.selected || state.category === 'overview'] ];
+    const viewMenu = [
+      ...Object.entries(categories).map(([key,label]) => [key, label, () => navigate(key)]),
+      ['actions', () => state.showActions ? L('隐藏操作窗格','Hide Actions pane','작업 창 숨기기') : L('显示操作窗格','Show Actions pane','작업 창 표시'), showActions]
+    ];
+    const helpMenu = [ ['help', L('会话日志帮助','Session log help','세션 로그 도움말'), openHelp] ];
+    for (const [key, label, items] of [
+      ['file', L('文件','File','파일'), fileMenu], ['action', L('操作','Action','작업'), actionMenu],
+      ['view', L('查看','View','보기'), viewMenu], ['help', L('帮助','Help','도움말'), helpMenu]
+    ]) {
+      const group = element(menu, 'div', 'sv-events-menu-group');
+      const trigger = button(group, label, () => {
+        if (activeMenu?.trigger === trigger) { hideMenu(true); return; }
+        hideMenu();
+        popup.replaceChildren();
+        const choices = items.map(([name, text, run, disabled]) => {
+          const item = button(popup, typeof text === 'function' ? text() : text, () => { hideMenu(true); run(); });
+          item.dataset.eventMenuAction = name;
+          item.setAttribute('role', 'menuitem');
+          item.disabled = Boolean(disabled?.());
+          return item;
+        });
+        popup.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        activeMenu = { trigger, popup, choices };
+        choices.find(item => !item.disabled)?.focus();
+      });
+      trigger.dataset.eventMenu = key;
+      trigger.setAttribute('aria-haspopup', 'menu');
+      trigger.setAttribute('aria-expanded', 'false');
+      const popup = element(group, 'div', 'sv-events-menu-popup');
+      popup.setAttribute('role', 'menu');
+      popup.hidden = true;
+    }
+
+    function updateDetail() {
+      date.textContent = state.selected ? time(state.selected) : '';
+      message.textContent = state.selected?.text ?? t.selectEvent;
+      more.disabled = !state.selected;
+    }
+
+    function closeDialog() {
+      dialog.hidden = true;
+      (returnFocus?.isConnected ? returnFocus : scopeButtons.find(([key]) => key === state.category)?.[1])?.focus();
+    }
+    function showDialog(label, paragraphs) {
+      returnFocus = host.ownerDocument.activeElement;
+      dialog.replaceChildren();
+      dialog.hidden = false;
+      const card = element(dialog, 'section', 'sv-note-card');
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-modal', 'true');
+      card.setAttribute('aria-label', label);
+      element(card, 'strong', '', label);
+      for (const [message, className] of paragraphs) element(card, 'p', className, message);
+      button(element(card,'div','sv-tool-actions'), t.ok, closeDialog).focus();
+    }
+    function openProperties() {
+      const record = state.selected;
+      if (!record) return;
+      showDialog(t.details, [
+        [categories[category(record)] + ' · ' + time(record), 'sv-events-type'], [record.text, 'sv-events-message']
+      ]);
+    }
+    function openHelp() {
+      showDialog(L('会话日志帮助','Session log help','세션 로그 도움말'), [
+        [L('在导航中选择日志，或用搜索栏查找日期与事件文字。','Choose a log in the navigation or use search to match dates and event text.','탐색에서 로그를 선택하거나 날짜와 이벤트 텍스트를 검색하세요.'), ''],
+        [L('选择一条事件后，可从操作窗格打开属性。','Select an event and open its properties from the Actions pane.','이벤트를 선택한 다음 작업 창에서 속성을 여세요.'), '']
+      ]);
+    }
+
+    function renderOverview() {
+      const launches = lastEvents.filter(record => category(record) === 'launch').length;
+      const counts = { all: lastEvents.length, launch: launches, other: lastEvents.length - launches };
+      for (const [key, meter] of totals) meter.textContent = String(counts[key]);
+      const last = lastEvents.at(-1);
+      latestEvent.textContent = last ? time(last) + ' · ' + last.text : t.noEvents;
+      const history = state.recent;
+      const key = history.join(' ');
+      if (key === reviewKey) return;
+      reviewKey = key;
+      reviewed.replaceChildren();
+      for (const page of history) button(reviewed, categories[page], () => navigate(page));
+      if (!history.length) element(reviewed, 'p', '', L('尚未查看日志。','No logs viewed yet.','아직 본 로그가 없습니다.'));
+    }
 
     function render() {
       const timestamp = list.scrollTop;
       const focused = rows.ownerDocument.activeElement?.dataset.eventIndex;
       const query = state.filter.trim().toLocaleLowerCase();
       lastEvents = [...api.events];
-      const filtered = lastEvents.filter((record) => (time(record) + ' ' + record.text).toLocaleLowerCase().includes(query)).reverse();
+      const isOverview = state.category === 'overview';
+      const filtered = isOverview ? [] : lastEvents.filter((record) => (state.category === 'all' || category(record) === state.category) &&
+        (time(record) + ' ' + record.text).toLocaleLowerCase().includes(query)).reverse();
       if (!filtered.includes(state.selected)) state.selected = null;
+      for (const [key, control] of scopeButtons) control.setAttribute('aria-pressed', String(state.category === key));
+      summary.textContent = isOverview ? L('事件查看器（网页会话）','Event Viewer (web session)','이벤트 뷰어(웹 세션)') : categories[state.category] + ' · ' + filtered.length;
+      back.disabled = state.position === 0;
+      forward.disabled = state.position === state.trail.length - 1;
+      home.disabled = isOverview;
+      overview.hidden = !isOverview;
+      log.hidden = isOverview;
+      actions.hidden = !state.showActions;
+      workspace.dataset.eventActions = state.showActions ? 'shown' : 'hidden';
+      clear.disabled = !state.filter;
       rows.replaceChildren();
+      selectedControl = null;
       blank.hidden = Boolean(filtered.length);
       for (const record of filtered) {
         const row = element(rows, 'tr');
         element(row, 'td', '', time(record));
         const control = button(element(row, 'td'), record.text, () => {
           state.selected = record;
-          render();
+          selectedControl?.setAttribute('aria-pressed', 'false');
+          selectedControl = control;
+          control.setAttribute('aria-pressed', 'true');
+          updateDetail();
         });
         control.dataset.eventIndex = String(lastEvents.indexOf(record));
         control.setAttribute('aria-pressed', String(state.selected === record));
+        if (state.selected === record) selectedControl = control;
+        control.addEventListener('dblclick', openProperties);
       }
-      date.textContent = state.selected ? time(state.selected) : '';
-      message.textContent = state.selected?.text ?? t.selectEvent;
+      updateDetail();
+      if (isOverview) renderOverview();
       list.scrollTop = timestamp;
       if (focused !== undefined) rows.querySelector('[data-event-index="' + focused + '"]')?.focus();
     }
-    input.addEventListener('input', () => { state.filter = input.value; render(); });
+    input.addEventListener('input', () => { state.filter = input.value; if (state.category === 'overview') navigate('all'); else render(); });
+    host.addEventListener('pointerdown', event => { if (activeMenu && !menu.contains(event.target)) hideMenu(); });
+    menu.addEventListener('focusout', event => { if (activeMenu && event.relatedTarget && !menu.contains(event.relatedTarget)) hideMenu(); });
+    menu.addEventListener('keydown', event => {
+      if (!activeMenu) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        hideMenu(true);
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const available = activeMenu.choices.filter(item => !item.disabled);
+        const index = available.indexOf(event.target);
+        const offset = event.key === 'ArrowDown' ? 1 : -1;
+        available[(index + offset + available.length) % available.length]?.focus();
+      }
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (!['Escape','Tab'].includes(event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === 'Escape') closeDialog();
+    });
     render();
     const interval = setInterval(() => {
       if (lastEvents.length !== api.events.length || lastEvents.some((record, i) => record !== api.events[i])) render();
@@ -922,19 +1282,64 @@
   }
 
   function snip(host, api, session, t) {
-    const state = session.snip ??= { result: '', width: 0, height: 0 };
+    const L = language(api);
+    const state = session.snip ??= { result: '', width: 0, height: 0, mode: 'region', delay: '0' };
     const bar = element(host, 'div', 'sv-tool-bar');
     const preview = element(host, 'div', 'sv-snip-preview');
     const status = element(host, 'div', 'sv-tool-status');
     status.setAttribute('role', 'status');
     let overlay;
+    let timer;
     function stopSelection() {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
       overlay?.remove();
       overlay = null;
     }
-    const start = button(bar, t.new, beginSelection, 'sv-tool-primary');
+    const start = button(bar, t.new, schedule, 'sv-tool-primary');
+    start.dataset.snipStart = '';
+    const modeLabel = L('截图模式','Capture mode','캡처 모드');
+    const delayLabel = L('延迟','Delay','지연');
+    const region = L('矩形区域', 'Rectangle', '사각형');
+    const windowMode = L('窗口可见区域', 'Visible window area', '표시된 창 영역');
+    function choice(key, title, options) {
+      const field = element(bar, 'label', 'sv-snip-field');
+      field.dataset.snipField = key;
+      const control = element(field, 'select', 'sv-snip-choice');
+      control.dataset.snipChoice = key;
+      control.setAttribute('aria-label',title);
+      control.title = title;
+      for (const [value, label] of options) element(control, 'option', '', label).value = value;
+      control.value = state[key];
+      control.addEventListener('change', () => { state[key] = control.value; });
+      return control;
+    }
+    const mode = choice('mode', modeLabel, [['region',region], ['window',windowMode], ['full',t.full]]);
+    const delay = choice('delay', delayLabel, [
+      ['0', L('无延迟', 'No delay', '지연 없음')],
+      ['3', L('延迟 3 秒', 'Delay 3 s', '3초 지연')],
+      ['5', L('延迟 5 秒', 'Delay 5 s', '5초 지연')]
+    ]);
+    const cancelWait = button(bar, t.cancel, () => { stopSelection(); setWaiting(false); renderPreview(); start.focus(); });
+    cancelWait.hidden = true;
     const save = element(bar, 'a', 'sv-tool-link', t.savePng);
     save.download = 'SV09-screenshot.png';
+
+    function setWaiting(waiting) {
+      start.disabled = mode.disabled = delay.disabled = waiting;
+      cancelWait.hidden = !waiting;
+    }
+    function schedule() {
+      if (!Number(state.delay)) { beginSelection(); return; }
+      stopSelection();
+      setWaiting(true);
+      status.textContent = L('等待截图…','Waiting to capture…','캡처 대기 중…');
+      timer = setTimeout(() => {
+        timer = undefined;
+        setWaiting(false);
+        beginSelection();
+      }, Number(state.delay) * 1000);
+    }
 
     function renderPreview() {
       preview.replaceChildren();
@@ -945,7 +1350,10 @@
         picture.alt = t.captured;
         save.href = state.result;
         status.textContent = state.width + ' × ' + state.height;
-      } else element(preview, 'p', '', t.snipHint);
+      } else {
+        element(preview, 'p', '', t.snipHint);
+        status.textContent = '';
+      }
     }
 
     function beginSelection() {
@@ -963,6 +1371,30 @@
         status.textContent = t.captureError;
         return;
       }
+      function crop(rect) {
+        const x = Math.floor(rect.x * frame.width), y = Math.floor(rect.y * frame.height);
+        const width = Math.min(frame.width, Math.ceil(rect.right * frame.width)) - x;
+        const height = Math.min(frame.height, Math.ceil(rect.bottom * frame.height)) - y;
+        if (width < 2 || height < 2) return;
+        const output = host.ownerDocument.createElement('canvas');
+        output.width = width;
+        output.height = height;
+        try {
+          output.getContext('2d').drawImage(frame, x, y, width, height, 0, 0, width, height);
+          state.result = output.toDataURL('image/png');
+          state.width = width;
+          state.height = height;
+          renderPreview();
+        } catch { status.textContent = t.captureError; }
+        stopSelection();
+        start.focus();
+      }
+      const full = () => crop({ x: 0, y: 0, right: 1, bottom: 1 });
+      if (state.mode === 'full') { full(); return; }
+      if (state.mode === 'window') {
+        pickWindow(surface, crop);
+        return;
+      }
       overlay = element(surface, 'div', 'sv-snip-overlay');
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
@@ -970,7 +1402,7 @@
       overlay.tabIndex = -1;
       const controls = element(overlay, 'div', 'sv-snip-controls');
       element(controls, 'span', '', t.selectArea);
-      const selectAll = button(controls, t.full, () => crop({ x: 0, y: 0, w: 1, h: 1 }));
+      const selectAll = button(controls, t.full, full);
       function cancel() {
         stopSelection();
         start.focus();
@@ -988,24 +1420,7 @@
       }
       function area(event) {
         const end = point(event);
-        return { x: Math.min(origin.x, end.x), y: Math.min(origin.y, end.y), w: Math.abs(origin.x - end.x), h: Math.abs(origin.y - end.y) };
-      }
-      function crop(rect) {
-        const x = Math.floor(rect.x * frame.width), y = Math.floor(rect.y * frame.height);
-        const width = Math.min(frame.width - x, Math.ceil(rect.w * frame.width));
-        const height = Math.min(frame.height - y, Math.ceil(rect.h * frame.height));
-        if (width < 2 || height < 2) return;
-        const output = host.ownerDocument.createElement('canvas');
-        output.width = width;
-        output.height = height;
-        try {
-          output.getContext('2d').drawImage(frame, x, y, width, height, 0, 0, width, height);
-          state.result = output.toDataURL('image/png');
-          state.width = width;
-          state.height = height;
-          renderPreview();
-        } catch { status.textContent = t.captureError; }
-        cancel();
+        return { x: Math.min(origin.x, end.x), y: Math.min(origin.y, end.y), right: Math.max(origin.x, end.x), bottom: Math.max(origin.y, end.y) };
       }
       overlay.addEventListener('keydown', (event) => {
         event.stopPropagation();
@@ -1029,7 +1444,7 @@
         if (event.pointerId !== pointerId) return;
         const rect = area(event);
         const percent = (n) => n * 100 + '%';
-        Object.assign(box.style, { left: percent(rect.x), top: percent(rect.y), width: percent(rect.w), height: percent(rect.h) });
+        Object.assign(box.style, { left: percent(rect.x), top: percent(rect.y), width: percent(rect.right - rect.x), height: percent(rect.bottom - rect.y) });
         box.hidden = false;
       });
       overlay.addEventListener('pointerup', (event) => {
@@ -1042,6 +1457,62 @@
       overlay.addEventListener('contextmenu', (event) => { event.preventDefault(); event.stopPropagation(); });
       selectAll.focus();
     }
+    function pickWindow(surface, crop) {
+      const bounds = surface.getBoundingClientRect();
+      const skip = host.closest('.rw-win');
+      const visibleWindows = [...surface.querySelectorAll('.rw-windows-layer > .rw-win:not(.is-minimized)')]
+        .filter(win => win !== skip)
+        .map(win => ({ win, rect: win.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.width > 1 && rect.height > 1 && rect.right > bounds.left && rect.bottom > bounds.top
+          && rect.left < bounds.right && rect.top < bounds.bottom);
+      if (!visibleWindows.length) {
+        status.textContent = L('没有其他可见窗口。','There are no other visible windows.','다른 표시된 창이 없습니다.');
+        start.focus();
+        return;
+      }
+      const title = L('选择要截图的窗口','Choose a window to capture','캡처할 창 선택');
+      overlay = element(surface, 'div', 'sv-snip-overlay sv-snip-window-picker');
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', title);
+      const controls = element(overlay,'div','sv-snip-controls');
+      const select = element(controls, 'select', 'sv-snip-choice');
+      select.setAttribute('aria-label', title);
+      visibleWindows.forEach(({win}, index) => {
+        const name = win.getAttribute('aria-label') || win.dataset.appId || windowMode;
+        element(select, 'option', '', name).value = index;
+      });
+      const clamp = value => Math.min(1, Math.max(0, value));
+      const capture = button(controls, L('截图','Capture','캡처'), () => {
+        const item = visibleWindows[Number(select.value)];
+        if (!item) return;
+        const {rect} = item;
+        crop({ x: clamp((rect.left - bounds.left) / bounds.width), y: clamp((rect.top - bounds.top) / bounds.height),
+          right: clamp((rect.right - bounds.left) / bounds.width), bottom: clamp((rect.bottom - bounds.top) / bounds.height) });
+      });
+      const cancel = button(controls, t.cancel, () => { stopSelection(); start.focus(); });
+      overlay.addEventListener('keydown', event => {
+        event.stopPropagation();
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          cancel.click();
+        } else if (event.key === 'Tab') {
+          event.preventDefault();
+          const choices = [select, capture, cancel];
+          const next = (choices.indexOf(overlay.ownerDocument.activeElement) + (event.shiftKey ? -1 : 1) + choices.length) % choices.length;
+          choices[next].focus();
+        }
+      });
+      select.value = '0';
+      select.focus();
+    }
+    host.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && timer !== undefined) {
+        event.preventDefault();
+        event.stopPropagation();
+        cancelWait.click();
+      }
+    });
     renderPreview();
     return stopSelection;
   }

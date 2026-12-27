@@ -1,10 +1,55 @@
-.rw-win-body .sv-wab{height:100%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:16px 14px 10px;background:#f0f0f0;color:#111;color-scheme:light;font:13px/1.48 "Segoe UI","Microsoft YaHei UI",sans-serif;text-align:left;overflow-wrap:anywhere}
-.sv-wab p{margin:0}
-.sv-wab :is(select,textarea){padding:4px;border:1px solid #888;background:white;color:#111;min-height:106px;flex:1;min-width:0;max-width:100%;font:inherit}
-.sv-wab textarea{resize:none;font-family:Consolas,monospace}
-.sv-wab .wab-message{color:#8d2e19;font-size:12px}
-.sv-wab footer{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:auto}
-.sv-wab footer button{background:white;color:#131416;border:1px solid #aaa;border-radius:4px;padding:6px 13px;font-size:12px;min-width:72px}
-.sv-wab footer button:first-child{background:transparent;color:#005dbb;text-decoration:underline;border:0;padding-left:0;margin-right:auto}
-.sv-wab footer button:is(:hover,:focus-visible):enabled{background:#deeeff;border-color:#0067c0}
-.sv-wab footer button:disabled{opacity:.56}
+.rw-win-body .sv-wab {
+  height: 100%;
+  min-width: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: #edf2f9;
+  color: #202c40;
+  color-scheme: light;
+  font: 13px/1.45 "Segoe UI", "Microsoft YaHei UI", "Malgun Gothic", sans-serif;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.sv-wab p, .sv-wab h2 { margin: 0; color: inherit; }
+.sv-wab h2 { font: 650 16px/1.25 "Segoe UI", "Microsoft YaHei UI", "Malgun Gothic", sans-serif; }
+.wab-header { display: flex; flex: none; gap: 10px; align-items: flex-start; }
+.wab-header p { margin-top: 3px; color: #45556d; }
+.wab-icon { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border-radius: 9px; color: #24476f; background: #d9e7fa; }
+.wab-icon svg, .wab-icon img { width: 21px; height: 21px; }
+.wab-content { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 105px; gap: 5px; }
+.sv-wab :is(select,textarea) {
+  padding: 6px;
+  border: 1px solid #9aadc6;
+  border-radius: 6px;
+  background: #fff;
+  color: #17263d;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 96px;
+  font: inherit;
+}
+.sv-wab option { padding: 2px 4px; }
+.sv-wab textarea { resize: none; font-family: Consolas, monospace; }
+.sv-wab .wab-message { color: #8d2e19; font-size: 12px; }
+.sv-wab .wab-message:empty { display: none; }
+.sv-wab footer { display: flex; flex: none; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.sv-wab footer button { background: white; color: #202c40; border: 1px solid #9aadc6; border-radius: 6px; padding: 5px 10px; font: inherit; min-height: 30px; cursor: pointer; }
+.sv-wab button.wab-link { margin-inline-end: auto; padding-inline-start: 0; background: transparent; border-color: transparent; color: #234f86; text-decoration: underline; }
+.sv-wab button.wab-primary { background: #285d9c; color: white; border-color: #285d9c; }
+.sv-wab footer button:hover:enabled { background: #deeeff; color: #192b48; border-color: #285d9c; }
+.sv-wab :is(button,select,textarea):focus-visible { outline: 2px solid #285d9c; outline-offset: 2px; }
+.sv-wab footer button:disabled { opacity: .55; cursor: default; }
+.wab-preview { min-height: 100px; overflow: auto; border: 1px solid #9aadc6; border-radius: 6px; background: #fff; }
+.wab-preview table { width: 100%; table-layout: fixed; border-spacing: 0; text-align: start; }
+.wab-preview :is(th,td) { padding: 4px 6px; overflow-wrap: anywhere; text-align: start; }
+.wab-preview th { position: sticky; top: 0; background: #dae7fa; }
+.wab-preview tr + tr td { border-top: 1px solid #e1e8f2; }
+.wab-preview th:nth-child(2) { width: 40%; }
+.wab-details { display: grid; grid-template-columns: minmax(70px,.3fr) minmax(0,1fr); gap: 8px; margin: 0; padding: 10px; border-radius: 6px; background: #fff; }
+.wab-details dd { margin: 0; user-select: text; }
+@media (pointer: coarse) { .sv-wab footer button { min-height: 38px; } }

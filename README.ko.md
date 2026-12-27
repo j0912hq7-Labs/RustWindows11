@@ -2,9 +2,9 @@
 
 RustWindows11은 Windows Server 미리 보기 빌드를 데스크톱 시스템으로 바꾼 프로젝트입니다. Rust로 다시 만든 Arke는 바탕 화면, 작업 표시줄, 시작 메뉴와 파일 관리자를 맡고, Argus는 작업 관리자를 맡습니다. 커널, 드라이버, Win32와 시스템 설정은 Windows 구성 요소를 사용합니다.
 
-**[웹 데스크톱 체험](https://j0912hq7-labs.github.io/RustWindows11/?lang=ko)** · [SV09 ISO 다운로드](#install) · [소스 코드](#build)　|　[中文](README.md) · [English](README.en.md) · **한국어**
+**[웹 데스크톱 체험](https://j0912hq7-labs.github.io/RustWindows11/ko.html#desktop)** · [SV09 ISO 다운로드](#install) · [소스 코드](#build)　|　[中文](README.md) · [English](README.en.md) · **한국어**
 
-[![두 열로 된 시작 메뉴가 열린 SV09 웹 데스크톱](docs/readme/sv09-desk.webp)](https://j0912hq7-labs.github.io/RustWindows11/?lang=ko)
+[![두 열로 된 시작 메뉴가 열린 SV09 웹 데스크톱](docs/readme/sv09-desk.webp)](https://j0912hq7-labs.github.io/RustWindows11/ko.html#desktop)
 
 [데스크톱 조작법](#web) · [시스템 구성](#architecture) · [실제 화면](#footage) · [변경 내용](CHANGES.ko.md) · [프로젝트 홈페이지](https://j0912hq7-labs.github.io/RustWindows11/ko.html) · [제작자의 다른 프로젝트](https://j0912hq7-labs.github.io/j0912hq7-Labs/ko.html)
 
@@ -20,7 +20,7 @@ RustWindows11은 Windows Server 미리 보기 빌드를 데스크톱 시스템�
 
 **모든 프로그램**에는 SV09 가상 머신에서 하나씩 확인한 **57개 항목**이 있습니다. Notepad3를 마우스 오른쪽 버튼으로 눌러 바탕 화면에 바로 가기를 만들고 메모를 저장한 다음 Arke에서 다시 열어 보세요.
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/?lang=ko"><img src="docs/readme/sv09-motion.webp" width="846" alt="열린 창과 액체 금속 배경 위에 창 전환 화면이 떠 있는 SV09 웹 데스크톱"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/?lang=ko">SV09 웹 데스크톱 캡처 · 클릭하여 열기</a></sub></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#desktop"><img src="docs/readme/sv09-motion.webp" width="846" alt="열린 창과 액체 금속 배경 위에 창 전환 화면이 떠 있는 SV09 웹 데스크톱"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#desktop">SV09 웹 데스크톱 캡처 · 클릭하여 열기</a></sub></p>
 
 1. **시작 메뉴와 작업 표시줄.** 시작 화면에는 자주 쓰는 앱 8개가 보입니다. **모든 프로그램**에서 <kbd>Page Down</kbd>으로 넘기거나 `calc.exe`, `pwsh`, `mstsc`를 검색하세요. 앱을 마우스 오른쪽 버튼으로 누르면 작업 표시줄에 고정할 수 있습니다.
 2. **창 전환.** <kbd>Alt</kbd>를 누른 채 <kbd>Q</kbd>를 눌러 창을 고른 다음 <kbd>Alt</kbd>에서 손을 떼면 그 창으로 전환됩니다.
@@ -78,7 +78,7 @@ SV09에서 시작 메뉴, 창 전환, 파일 관리자, 작업 관리자, 셸 �
 
 [기존 액체 금속 커버](docs/readme/alloy.webp) · [정지 이미지](docs/readme/alloy.png)
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#gallery"><b>전체 데모 보기</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/?lang=ko"><b>웹 데스크톱 바로 체험</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#gallery"><b>전체 데모 보기</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html#desktop"><b>웹 데스크톱 바로 체험</b></a></p>
 
 <a id="changes"></a>
 

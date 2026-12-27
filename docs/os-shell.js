@@ -276,6 +276,36 @@
         for(const update of this.listeners)update();
       }
     };
+    // Native reference bounds at 1600×900. Coordinates are relative to the
+    // work area so a change of viewport never strands the title bar.
+    const terminalFrame=[104,102,1112,651], mediaFrame=[168,90,1264,718];
+    const referenceFrames={
+      iscsi:[559,326,483,209],store:[127,32,1026,802],notepad3:[800,0,800,856],
+      odbc32:[457,172,686,526],odbc64:[457,172,686,526],pwsh:terminalFrame,
+      powershell7:terminalFrame,tabtip:[348,505,903,351],wabmig:[566,240,468,357],
+      wmp:mediaFrame,wmplegacy:mediaFrame,powershell:terminalFrame,psx86:terminalFrame,
+      ise:[80,38,1426,742],ise86:[80,38,1426,742],memdiag:[602,262,397,281],
+      xbox:[87,0,1026,802],xboxce:[46,32,1026,802],xps:[188,182,1178,618],
+      events:[386,298,790,550],argus:[300,84,1000,680],taskschd:[350,286,788,548],
+      cmd:terminalFrame,charmap:[24,65,470,442],captions:[40,8,1520,90],osk:[107,100,1266,359],
+      perfmon:[24,18,985,712],snip:[657,191,474,133],printmgmt:[170,129,948,686],
+      control:[234,138,1142,610],arke:[200,44,1200,760],
+      services:[90,60,804,596],secpol:[10,0,782,570],registry:[140,130,1175,615],
+      arch:[168,89,1264,718],defrag:[450,162,700,558],cleanmgr:[110,104,454,574],
+      admin:[234,138,1142,610],systeminfo:[61,50,1476,750],msconfig:[471,180,658,489],
+      com:[192,71,840,602],wt32:terminalFrame,wtappx:terminalFrame,
+      calculator:[214,208,256,388],compmgmt:[24,18,985,712],narrator:[46,12,1508,832],
+      settings:[288,21,1026,802],voiceaccess:[61,52,1182,612],resmon:[86,78,790,606],
+      run:[12,610,434,237],remote:[562,132,475,284],firewall:[52,19,1042,775],
+      info:[278,99,470,651]
+    };
+    const captionStyle = id => {
+      if(['arke','argus','settings','store','xbox','xboxce','terminal','captions','tabtip','magnifier','footage'].includes(id))return 'dark';
+      if(['wtappx','wt32','powershell','powershell7','pwsh','psx86','cmd'].includes(id))return 'terminal';
+      if(id==='osk')return 'light';
+      return 'classic';
+    };
+    let fileWindowMode = 'auto';
     let svSeq=0;
     function svRefresh(){
       const arke=windows.find(w=>w.appId==='arke');
@@ -288,7 +318,7 @@
       if (/\.ps1$/i.test(item.name) && item.typeKey==='text'){openApp('ise',{fileId:item.id});return true;}
       if (item.svContact){openApp('wabmig',{contactId:item.id});return true;}
       if(item.svAppId){
-        if(['network','thispc'].includes(item.svAppId))openApp('arke',{path:item.svAppId});
+        if(['network','thispc'].includes(item.svAppId))launchStartApp(item.svAppId);
         else launchFromBar(item.svAppId);
         return true;
       }
@@ -298,7 +328,41 @@
       }
       return false;
     }
+    // Only catalog paths are materialised. No OS file, directory or handle
+    // is accessed by these entries.
+    function showVirtualLocation(id) {
+      const target=window.SV09Properties.target(id);
+      if(!target){
+        const path='Programs';
+        const rows=state.arke.fs[path] ||= [];
+        for(const key of new Set([...START_APPS,id]))if(!rows.some(i=>i.svAppId===key)){
+          rows.push({id:'sv_program_'+key,name:svName(key),typeKey:'lnk',fixed:true,svAppId:key,icon:'app',size:'1 KB',meta:svPrograms[key]?.[3]||svName(key)});
+        }
+        return openApp('arke',{path,fileId:'sv_program_'+id});
+      }
+      const parts=target.split('\\').slice(2);
+      const file=parts.pop();
+      let path='windows';
+      for(const folder of parts){
+        const next=path+'_'+folder;
+        state.arke.fs[next] ||= [];
+        if(!files.list(path).some(x=>x.path===next)){
+          files.list(path).unshift({id:'sv_dir_'+next,name:folder,path:next,svSystem:true,icon:'folder',fixed:true,typeKey:'folder',size:'—'});
+        }
+        path=next;
+      }
+      let entry=files.list(path).find(i=>i.name.toLowerCase()===file.toLowerCase());
+      if(!entry){
+        entry={id:'sv_bin_'+id,name:file,typeKey:'exe',size:'—',icon:'app'};
+        files.list(path).push(entry);
+      }
+      Object.assign(entry,{svAppId:id,fixed:true,meta:target});
+      return openApp('arke',{path,fileId:entry.id});
+    }
     function svAction(id,action){
+      if(id==='thispc'&&action==='properties')return openApp('settings',{section:'system'});
+      if(id==='profile'&&action==='location')return openApp('arke',{path:id});
+      if(id==='profile')return openApp('info',{id,tab:action});
       if(!Object.hasOwn(svPrograms,id))return;
       const name=svName(id),exe=svPrograms[id][3];
       if(action==='shortcut'){
@@ -310,90 +374,59 @@
         svRefresh();
         showToast(svText('已发送到桌面','Added to desktop','바탕 화면에 추가됨'),title);
       }else if(action==='location'){
-        const path='Programs';
-        const apps=state.arke.fs[path] || (state.arke.fs[path]=[]);
-        for(const key of new Set([...START_APPS,id]))if(!apps.some(i=>i.svAppId===key)){
-          apps.push({id:'sv_program_'+key,name:svName(key),typeKey:'lnk',fixed:true,svAppId:key,icon:'app',size:'1 KB',meta:svPrograms[key]?.[3]||svName(key)});
-        }
-        openApp('arke',{path,fileId:'sv_program_'+id});
+        showVirtualLocation(id);
       }else openApp('info',{id,tab:action});
     }
-    function svSettings(container){
+    function svSettings(container) {
       const w=windows.find(v=>v.appId==='settings');
-      if(!w)return;
-      const L=svText;
-      const sections={
-        system:L('系统','System','시스템'),display:L('显示','Display','디스플레이'),
-        personalize:L('个性化','Personalization','개인 설정'),taskbar:L('任务栏','Taskbar','작업 표시줄'),
-        network:L('网络','Network','네트워크'),sound:L('声音','Sound','소리'),power:L('电源','Power','전원')
-      };
-      sections.disks=L('磁盘管理','Disk Management','디스크 관리');
-      const page=Object.hasOwn(sections,w.svOptions?.section)?w.svOptions.section:'system';
-      const area=container.querySelector('.rw-settings');
-      const [security,material]=area.querySelectorAll('.rw-card');
-      const btn=(key,label,active=false)=>'<button data-pref="'+key+'" aria-pressed="'+!!active+'">'+esc(label)+'</button>';
-      const opts=(map,selected)=>Object.entries(map).map(([key,v])=>btn(key,v,key===selected)).join('');
-      const desk=currentDesktop;
-      const group=document.createElement('div');
-      group.className='sv-prefs';
-      const compact=root.classList.contains('sv-small-tasks');
-      const live=desk.wallpaper==='venom';
-      const level=state.quick.volume;
-      const info={
-        disks:'<p>Disk 0　·　NTFS　·　120 GB</p><meter min="0" max="120" value="'+drive.used+'" style="width:100%;height:32px;filter:grayscale(1)"></meter><p>C:　'+drive.used+' GB / 120 GB</p>'+btn('drive',L('打开 C 盘','Open C drive','C 드라이브 열기'))+btn('storage',svName('devmgr')),
-        system:'SV09 · 29716.1001 &nbsp; / &nbsp; Arke + Argus',
-        display:stageEl.clientWidth+' × '+stageEl.clientHeight+' px <br>'+L('桌面图标','Desktop icons','바탕 화면 아이콘')+' '+opts({small:desktopCopy().small,medium:desktopCopy().medium,large:desktopCopy().large},desk.iconSize),
-        personalize:opts({venom:t().desktop.wallpaperVenom,classic:t().desktop.wallpaperClassic},desk.wallpaper),
-        taskbar:opts({normal:L('显示标题','Show labels','레이블 표시'),compact:L('仅图标','Icons only','아이콘만')},compact?'compact':'normal'),
-        network:btn('wifi','Wi-Fi · '+(state.quick.wifi?L('已连接','Connected','연결됨'):L('已断开','Offline','연결 안 됨')),state.quick.wifi)+btn('adapters',svName('devmgr')),
-        sound:'<label>'+sections.sound+' <input type="range" min="0" max="100" value="'+level+'" data-output><output>'+level+'%</output></label>',
-        power:opts({sleep:L('睡眠','Sleep','절전'),restart:L('重新启动','Restart','다시 시작'),shutdown:L('关机','Shut down','종료')},'')
-      };
-      group.innerHTML='<nav>'+opts(sections,page)+'</nav><section><small>SV09 · '+L('仅影响网页桌面','Web desktop only','웹 데스크톱에만 적용')+'</small><h3>'+sections[page]+'</h3>'+info[page]+'</section>';
-      security.hidden=page!=='system';material.hidden=page!=='personalize'||!live;
-      area.replaceChildren(group,security,material);container.scrollTop=0;
-      group.onclick=e=>{
-        const key=e.target.closest('button[data-pref]')?.dataset.pref;
-        if(!key)return;
-        if(Object.hasOwn(sections,key))w.svOptions.section=key;
-        if(['small','medium','large'].includes(key)){desk.iconSize=key;layoutDesktopIcons();}
-        if(['classic','venom'].includes(key)){desk.wallpaper=key;stageEl.dataset.wallpaper=key;drawWallpaper();}
-        if(['normal','compact'].includes(key)){root.classList.toggle('sv-small-tasks',key==='compact');renderTaskbar();}
-        if(key==='drive')return openApp('arke',{path:'windows'});
-        if(key==='storage')return openApp('devmgr',{deviceId:'disk'});
-        if(key==='adapters')return openApp('devmgr',{deviceId:'network'});
-        if(key==='wifi'){state.quick.wifi=!state.quick.wifi;renderTaskbar();window.SV09Panel?.sync(state);}
-        if(['sleep','restart','shutdown'].includes(key))return svPower(key);
-        appsMod.renderApp('settings',container,appApi);
-      };
-      group.oninput=e=>{if(e.target.hasAttribute('data-output')){
-        state.quick.volume=Number(e.target.value);
-        group.querySelector('output').value=e.target.value+'%';renderTaskbar();
-      }};
+      if (!w) return;
+      window.SV09Preferences.render(container,{
+        w, L:svText, root, stageEl, drive, state, desk:currentDesktop, t, esc,
+        svName, svIcon, catalog, desktopCopy, layoutDesktopIcons, drawWallpaper,
+        renderTaskbar, openApp, svPower, showToast,
+        refresh:()=>appsMod.renderApp('settings',container,appApi)
+      });
     }
-    function svInfo(body,win){
-      const {id='thispc',tab}=win.svOptions||{};
-      const name=svName(id),perm=tab==='permissions';
-      const about=svName('info'),security=svText('NTFS 权限','NTFS permissions','NTFS 권한');
-      const caption=svText('网页示例 · 不会修改电脑权限','Web preview · PC permissions are unchanged','웹 예시 · PC 권한은 변경되지 않습니다');
-      body.innerHTML='<div class="sv-info"><header>'+svIcon(id)+'<strong>'+esc(name)+'</strong></header>'+
-        '<nav><button data-view="properties" aria-pressed="'+!perm+'">'+about+'</button><button data-view="permissions" aria-pressed="'+perm+'">'+security+'</button></nav>'+
-        (perm?'<p>Administrator</p><dl>'+[svText('读取','Read','읽기'),svText('执行','Execute','실행'),svText('写入','Write','쓰기')].map((s,i)=>'<dt>'+s+'</dt><dd>'+(i===2?'—':'✓')+'</dd>').join('')+'</dl><small>'+caption+'</small>':
-        '<p>'+esc(svPrograms[id]?.[3] || name)+'</p><dl><dt>SV09</dt><dd>29716.1001</dd><dt>'+svText('位置','Location','위치')+'</dt><dd>'+svText('开始菜单','Start menu','시작 메뉴')+'</dd></dl><button data-view="location">'+svText('打开文件位置','Open file location','파일 위치 열기')+'</button>')+'</div>';
-      body.onclick=e=>{
-        const next=e.target.closest('[data-view]')?.dataset.view;
-        if(next)svAction(id,next);
-      };
+    function svInfo(body,win,api){
+      const {id='thispc',tab='properties'}=win.svOptions||{};
+      const name=id==='profile'?files.name('profile'):svName(id);
+      window.SV09Properties.render(body,{
+        id,tab,lang:locale.slice(0,2),name,exe:svPrograms[id]?.[3]||'',icon:svIcon(id),
+        openLocation:()=>svAction(id,'location'),close:api.close,setTitle:api.setTitle,
+        setSize:(w,h)=>{
+          body.closest('.rw-win').dataset.propertyPage=w>550?'permissions':'properties';
+          api.resize(w,h);
+        }
+      });
     }
     function mountSVApp(win,body){
       win.svDispose?.();win.svDispose=null;
       const id=win.appId;
       const api={lang:locale.slice(0,2),state,root,files,drive,events:svEvents,options:win.svOptions||{},
-        open:openApp,close:()=>closeWindow(win.id),refresh:svRefresh,notify:showToast,
+        open:openApp,close:()=>closeWindow(win.id,true),refresh:svRefresh,notify:showToast,
         icon:svIcon,name:svName,captureFrame:()=>drawWallpaper(),catalog:catalog.ids,setFirewall};
+      // A few native tools change their outer frame when a wizard gives way
+      // to the main dialog. Snapped and maximized windows keep their layout.
+      api.resize = (width, height) => {
+        const el=body.closest('.rw-win');
+        if(!el || !windowIsVisible(win) || win.maximized || win.snapped ||
+          isMobileWidth(root) || !Number.isFinite(width) || !Number.isFinite(height)) return;
+        const frame = floatingBounds(win);
+        const targetW = clamp(Math.round(width), 205, stageEl.clientWidth || 1000);
+        const targetH = clamp(Math.round(height), 108, stageEl.clientHeight || 580);
+        if(frame.w === targetW && frame.h === targetH) return;
+        win.x = Math.round(frame.x + (frame.w - targetW) / 2);
+        win.y = Math.round(frame.y + (frame.h - targetH) / 2);
+        win.w = targetW;
+        win.h = targetH;
+        const next = floatingBounds(win);
+        Object.assign(win, next);
+        applyBounds(el, next);
+      };
       api.setTitle = value => {
         if(win.svTitle===value)return;
         win.svTitle=value;
+        notifyTasks();
         const title=getAppTitle(win);
         const el=body.closest('.rw-win');
         if(el){
@@ -415,7 +448,7 @@
       }
       if(toolIds.includes(id))win.svDispose=window.SV09Tools.mount(id,body,api);
       else if(panelIds.includes(id))win.svDispose=window.SV09Panel.mount(id,body,api);
-      else if(id==='info')svInfo(body,win);
+      else if(id==='info')svInfo(body,win,api);
       else appsMod.renderApp(id,body,appApi);
     }
     function svPower(action){
@@ -474,7 +507,7 @@
     const workspaceCopy = () => WORKSPACE_COPY[locale];
     const desktopCopy = () => DESKTOP_MENU_COPY[locale];
     const desktopName = (desk) => workspaceCopy().desktop.replace('{n}', desk.number);
-    const windowIcon = win => svIcon(({info:'text',control:'panel'})[win.appId]||appTaskbarId(win));
+    const windowIcon = win => svIcon(win.appId==='info' ? win.svOptions?.id || 'text' : appTaskbarId(win));
 
     // Default staggered bounds cleanly separated from the left icon column (Column 1 <= 136px)
     const DEFAULT_GEOM = {
@@ -498,6 +531,7 @@
     root.addEventListener('rw-arke-location', e => {
       const win=e.target.closest('.rw-win');
       if (!win) return;
+      notifyTasks();
       const title=e.detail.name + ' - Arke';
       win.querySelector('.rw-win-name').textContent=title;
       win.setAttribute('aria-label',title);
@@ -511,6 +545,7 @@
     root.addEventListener('rw-paint-document',e=>{
       const win=e.target.closest('.rw-win');
       if(!win)return;
+      notifyTasks();
       const title=e.detail.title;
       win.setAttribute('aria-label',title);
       win.querySelector('.rw-win-name').textContent=title;
@@ -527,6 +562,7 @@
       return win.svOptions?.elevated ? svText('管理员','Administrator','관리자')+' · '+title : title;
     }
     function appTitle(win) {
+      if (win.svTitle) return win.svTitle;
       if (win.appId === 'argus') return 'Argus';
       if (win.appId === 'wabmig') return svText('导入 Windows 联系人','Import Windows Contacts','Windows 연락처 가져오기');
       if (win.appId === 'notepad3') return win.svTitle || svText('未命名','Untitled','제목 없음')+' - Notepad3';
@@ -711,7 +747,43 @@
       syncDesktopSelection();
     }
 
+    const taskObservers = new Set();
+    let queuedTasks=false, taskStamp='';
+    function listTasks() {
+      return windows.map(win=>{
+        const appId=appTaskbarId(win);
+        return {id:win.id,appId,title:getAppTitle(win),
+          exe:svPrograms[appId]?.[3] || svName(appId),minimized:!!win.minimized};
+      });
+    }
+    function notifyTasks() {
+      if (!taskObservers.size || queuedTasks) return;
+      queuedTasks=true;
+      queueMicrotask(()=>{
+        queuedTasks=false;
+        const tasks=listTasks(), next=JSON.stringify(tasks);
+        if (next===taskStamp) return;
+        taskStamp=next;
+        for (const observer of [...taskObservers]) observer(tasks);
+      });
+    }
     const appApi = {
+      listTasks,
+      onTasksChanged(fn) {
+        taskObservers.add(fn);
+        return ()=>taskObservers.delete(fn);
+      },
+      closeTask: id => {
+        if (!windows.some(w=>w.id===id))return false;
+        closeWindow(id,true);
+        return true;
+      },
+      activateTask: id => {
+        if (!windows.some(w=>w.id===id))return false;
+        focusWindowContent(id);
+        return true;
+      },
+      open: openApp,
       atDesktopPoint,
       openVirtualItem,
       renderPreferences: svSettings,
@@ -739,16 +811,21 @@
       let win = windows.find((w) => w.appId === appId);
       if (win) return win;
       const { clientWidth: stageW, clientHeight: stageH } = stageEl;
-      const base = DEFAULT_GEOM[appId];
-      const w = Math.min(base.w, Math.max(360, (stageW || 1000) - base.x - 16));
-      const h = Math.min(base.h, Math.max(260, (stageH || 580) - 28));
-      const x = Math.min(base.x, Math.max(140, (stageW || 1000) - w - 12));
-      const y = Math.max(10, Math.min(base.y, (stageH || 580) - h - 10));
-      win = { id: 'win-' + appId, appId, x, y, w, h, desktop: currentDesktop, minimized: false, maximized: false, snapped: null, z: 0 };
-      if(appId==='tabtip'||appId==='osk'){
-        win.x=Math.round((stageW-w)/2);
-        win.y=Math.max(0,stageH-h-8);
+      const fallback=DEFAULT_GEOM[appId], ref=referenceFrames[appId];
+      const [left,top,width,height]=ref || [fallback.x,fallback.y,fallback.w,fallback.h];
+      const sw=stageW||1000, sh=stageH||580;
+      // Preserve tool/dialog sizes. Large editors initially leave a rim
+      // of desktop visible and can still be maximized or snapped.
+      const w=Math.min(width, Math.max(360, sw - (width>=960 ? Math.round(sw*.074) : 16)));
+      const h=Math.min(height, Math.max(192, sh - 16));
+      const x=clamp(Math.round(left*(sw-w)/Math.max(1,1600-width)),0,Math.max(0,sw-w));
+      const y=appId==='run' ? Math.max(0,sh-h-9) : clamp(Math.round(top*(sh-h)/Math.max(1,856-height)),0,Math.max(0,sh-h));
+      win = { id:'win-'+appId, appId, x, y, w, h, desktop:currentDesktop, minimized:false, maximized:false, snapped:null, z:0 };
+      if(appId==='tabtip'){
+        win.x=Math.round((sw-w)/2);
+        win.y=Math.max(0,sh-h);
       }
+      if(appId==='arke')win.fileMode=fileWindowMode;
       windows.push(win);
       return win;
     }
@@ -821,6 +898,14 @@
       hideOverview();
       hideTaskPreview();
 
+      const launchFeedback = window.SV09Media?.startupFeedback?.(appId,locale.slice(0,2));
+      if (launchFeedback) {
+        svLog(svName(appId)+' · '+launchFeedback);
+        renderWorkspace();
+        focusFrontSurface();
+        showToast(svName(appId), launchFeedback);
+        return null;
+      }
       let needsRerender = false;
       if(appId==='argus' && ['processes','startup','performance','services'].includes(opts.tab)){
         state.argus.activeTab=opts.tab;needsRerender=true;
@@ -928,9 +1013,18 @@
       renderWorkspace();
     }
 
-    function closeWindow(winId) {
+    function closeWindow(winId, endTask = false) {
       const idx = windows.findIndex((w) => w.id === winId);
       if (idx === -1) return;
+      // Only an explicit End task bypasses the app's normal close prompt.
+      if (!endTask && windows[idx].appId === 'voiceaccess') {
+        const view = root.querySelector('.rw-win[data-app-id="voiceaccess"]');
+        if(view?.querySelector('[data-voice-welcome]:not([hidden]),[data-voice-confirm]:not([hidden])')) {
+          focusWindowContent(winId);
+          const cancel=view.querySelector('[data-action="voice-cancel"]');
+          if(cancel) { cancel.click();return; }
+        }
+      }
       cancelGesture?.();
       hideTaskPreview();
       const hadFocus = document.activeElement?.closest('.rw-win')?.dataset.winId === winId;
@@ -1039,7 +1133,9 @@
       root.classList.toggle('os-fullscreen', cssFullscreen);
       positionSnapDivider();
 
-      root.querySelector('.rw-bezel-title').textContent = tt.brand;
+      if (!document.body.classList.contains('sv-standalone') || !root.querySelector('.sv-return')) {
+        root.querySelector('.rw-bezel-title').textContent = tt.brand;
+      }
       root.querySelector('[data-role="bezel-sim"]').textContent = tt.simBadge;
       const switchButton=root.querySelector('[data-bezel="switcher"]');
       switchButton.querySelector('span').textContent=LAYOUT_COPY[locale].switcher;
@@ -1660,6 +1756,7 @@
     }
 
     function renderWindows() {
+      notifyTasks();
       const layer = root.querySelector('.rw-windows-layer');
       const wc = t().winControls;
       const existingEls = new Map();
@@ -1682,6 +1779,8 @@
           el.tabIndex = -1;
           el.dataset.winId = win.id;
           el.dataset.appId = win.appId;
+          el.dataset.frame = captionStyle(win.appId);
+          if(win.fileMode)el.dataset.fileMode=win.fileMode;
           el.setAttribute('role', 'dialog');
           el.innerHTML = `
             <div class="rw-win-bar">
@@ -2028,6 +2127,31 @@
       });
 
       const bar = el.querySelector('.rw-win-bar');
+      const showSystemMenu = event => {
+        if(event.target.closest('button, input, [data-svdc-action], [data-svdc-tab]'))return;
+        event.preventDefault();event.stopPropagation();
+        const wc=t().winControls;
+        const opener=el.querySelector('.rw-win-glyph');
+        const items=[
+          {label:wc.restore,disabled:!win.maximized&&!win.snapped,run:()=>setWindowLayout(win,null)},
+          {label:workspaceCopy().move,run:()=>showOverview(el,win)},
+          {label:wc.minimize,run:()=>minimizeWindow(win.id)},
+          {label:wc.maximize,disabled:win.maximized,run:()=>setWindowLayout(win,'max')},
+          null,{label:wc.close,run:()=>closeWindow(win.id)}
+        ];
+        showBarMenu('caption:'+win.id,getAppTitle(win),opener,items,event);
+        const panel=barPopup?.panel;
+        if(!panel)return;
+        const box=bar.getBoundingClientRect();
+        const pos=stagePoint(event.type==='contextmenu' && (event.clientX || event.clientY) ? event : {clientX:box.left+2,clientY:box.bottom});
+        panel.style.left=clamp(pos.x,3,Math.max(3,pos.w-panel.offsetWidth-3))+'px';
+        panel.style.top=clamp(pos.y,3,Math.max(3,pos.h-panel.offsetHeight-3))+'px';
+      };
+      bar.oncontextmenu=showSystemMenu;
+      bar.querySelector('.rw-win-glyph').onclick=showSystemMenu;
+      el.addEventListener('keydown',event=>{
+        if(event.altKey && event.key===' ' && !event.repeat)showSystemMenu(event);
+      });
       let lastDragEnd = -Infinity;
       bar.ondblclick = (e) => {
         if (e.target.closest('button') || isMobileWidth(root) || performance.now() - lastDragEnd < 280) return;
@@ -2386,6 +2510,9 @@
       const panel = createBarPopup(kind, label, anchor, event, keepStart);
       if (!panel) return;
       const opener = barPopup.anchor;
+      if (['start-tools','taskbar-tools','arke-places'].includes(kind) || kind.startsWith('app:') || kind.startsWith('caption:')) {
+        panel.classList.add('sv-native-menu');
+      }
       panel.setAttribute('role', 'menu');
       panel.innerHTML = items.map((item, index) => {
         if (!item) return '<hr role="separator">';
@@ -2477,46 +2604,44 @@
       const win = appId && taskbarWindow(appId);
       const row = (label, run) => ({ label, run });
       const launch = (id, name = svName(id), opts) => row(name, () => openApp(id, opts));
-      const desktop = row(LAYOUT_COPY[locale].desktop, toggleDesktop);
-      const activeTab = () => state.arke.tabs.find((tab) => tab.id === state.arke.activeTabId);
-      const setFileView = (view) => {
-        const tab = activeTab();
-        if (tab) tab.view = view;
-        const opened = openApp('arke');
-        if (opened) {
-          opened.needsRender = true;
-          renderWindows();
-          focusWindowContent(opened.id);
-        }
+      const desktop = row(locale==='zh-CN'?'显示桌面(S)':LAYOUT_COPY[locale].desktop, toggleDesktop);
+      const setFileView = (mode) => {
+        fileWindowMode=mode;
+        showToast(svName('arke'),svText('已保存。关闭文件窗口后重新打开以应用。','Saved. Close and reopen the file window to apply.','저장되었습니다. 파일 창을 닫고 다시 열면 적용됩니다.'));
       };
       const fileViews = () => [
-        { ...row(copy.details, () => setFileView('details')), current: activeTab()?.view !== 'grid' },
-        { ...row(copy.grid, () => setFileView('grid')), current: activeTab()?.view === 'grid' }
+        { ...row(svText('文件窗口 · 自动检测','File windows · Automatic','파일 창 · 자동 감지'), () => setFileView('auto')), current:fileWindowMode==='auto' },
+        { ...row(svText('文件窗口 · 兼容模式','File windows · Compatibility mode','파일 창 · 호환 모드'), () => setFileView('compat')), current:fileWindowMode==='compat' }
       ];
       if (control === 'start') {
         showBarMenu('start-tools', t().taskbar.start, anchor, [
           launch('arke', copy.explorer, { path: 'home' }),
           launch('argus', copy.taskManager),
           launch('settings', words.settings), null,
-          launch('powershell', copy.terminal),
-          launch('cmd', copy.commandPrompt), null,
+          launch('powershell', copy.terminal+' (PowerShell)'),
+          launch('cmd', copy.commandPrompt+svText(' (管理员)',' (Admin)',' (관리자)'), {elevated:true}), null,
           launch('settings', copy.powerOptions, { section: 'power' }),
           launch('settings', copy.system, { section: 'system' }),
           launch('devmgr'),
-          launch('settings', copy.disks, { section:'disks' }),
-          launch('devmgr', copy.adapters, { deviceId: 'network' }),
+          launch('compmgmt', copy.disks, {section:'diskManagement'}),
+          launch('settings', svText('网络连接','Network connections','네트워크 연결'), {section:'network'}),
           launch('control'),
           launch('features'), null,
-          launch('run'),
-          row(copy.lock, () => svPower('lock')),
-          row(copy.restart, () => svPower('restart')),
+          launch('run',words.run),
+          row(copy.lock+' (Win+L)', () => svPower('lock')),
+          row(svText('重新启动',copy.restart,copy.restart), () => svPower('restart')),
           row(copy.shutdown, () => svPower('shutdown'))
         ], event);
       } else if (control === 'files') {
-        const places = ['home', 'thispc', 'profile', 'recycle'].map((path) => launch('arke', files.name(path), { path }));
+        const places = [
+          launch('arke',svText('打开主页 / 此电脑','Open Home / This PC','홈 / 내 PC 열기'),{path:'home'}),
+          launch('arke',svText('打开本地磁盘 (C:)','Open Local Disk (C:)','로컬 디스크 (C:) 열기'),{path:'windows'}),
+          launch('arke',svText('打开用户文件夹','Open user folder','사용자 폴더 열기'),{path:'profile'}),
+          launch('arke',svText('打开回收站','Open Recycle Bin','휴지통 열기'),{path:'recycle'})
+        ];
         showBarMenu('arke-places', svName('arke'), anchor, [
           ...places, null,
-          row(copy.folderOptions, () => {
+          row(svText('文件资源管理器选项','File Explorer Options','파일 탐색기 옵션'), () => {
             state.arke.arkeSettingsOpen = true;
             state.arke.showPlaces = false;
             const opened = openApp('arke');
@@ -2531,6 +2656,7 @@
         const id = win ? appTaskbarId(win) : appId === 'arch' ? preferredArchApp : appId;
         const name = win ? getAppTitle(win) : svName(id);
         const items = [row(svName(id), () => launchFromBar(id))];
+        if (START_EXECUTABLES.has(id))items.push(launch(id,words.admin,{elevated:true}));
         if (!win) items.push(null);
         items.push(row(appPinned(id) ? words.unpin : words.pin, () => {
           toggleAppPin(id);
@@ -2540,24 +2666,23 @@
           const wc = t().winControls;
           const matching = windows.filter((item) => item.appId === appId);
           const close = (ids) => {
-            ids.forEach(closeWindow);
+            ids.forEach(id=>closeWindow(id));
             (root.querySelector('.rw-taskbar .rw-tb-app.is-active, [data-tb="files"]') || root)
               .focus({ preventScroll: true });
           };
           items.push(null,
-            row(wc.restore, () => {
+            row(svText('还原(R)',wc.restore,wc.restore), () => {
               setWindowLayout(win, null);
               focusWindowContent(win.id);
             }),
-            row(wc.minimize, () => minimizeWindow(win.id)),
-            row(wc.maximize, () => {
+            row(svText('最小化(N)',wc.minimize,wc.minimize), () => minimizeWindow(win.id)),
+            row(svText('最大化(X)',wc.maximize,wc.maximize), () => {
               setWindowLayout(win, 'max');
               focusWindowContent(win.id);
             }), null,
             row(copy.closeWindow, () => close([win.id])),
             ...(matching.length > 1 ? [row(copy.closeAll, () => close(matching.map((item) => item.id)))] : []),
-            row(copy.endTask, () => close([win.id])), null,
-            row(workspaceCopy().move, (opener) => showOverview(opener, win))
+            row(copy.endTask, () => closeWindow(win.id,true))
           );
         } else {
           items.push(null,
@@ -2582,16 +2707,15 @@
         ], event);
       } else {
         showBarMenu('taskbar-tools', copy.taskbar, anchor, [
-          launch('argus', copy.taskManager), null,
+          launch('argus', svText('任务管理器(K)',copy.taskManager,copy.taskManager)), null,
           desktop,
-          row(copy.refresh, () => {
+          row(svText('刷新桌面与任务栏','Refresh desktop and taskbar','바탕 화면 및 작업 표시줄 새로 고침'), () => {
             renderDesktopIcons();
             drawWallpaper();
             renderTaskbar();
           }), null,
           launch('settings', copy.taskbarSettings, { section: 'taskbar' }),
-          launch('control'), null, ...fileViews(), null,
-          row(workspaceCopy().title, (opener) => showOverview(opener))
+          launch('control'), null, ...fileViews()
         ], event);
       }
     }
@@ -3420,7 +3544,9 @@
 
     function launchStartApp(id, options = {}) {
       startQuery = '';
-      if (['thispc', 'profile', 'network'].includes(id)) return openApp('arke', { path: id });
+      if(id==='network')return openApp('settings',{section:'network',...options});
+      if(id==='thispc')return openApp('arke',{path:'home',...options});
+      if(id==='profile')return openApp('arke',{path:id,...options});
       if (id === 'arke') return openApp('arke', { path: 'home', ...options });
       return openApp(id, id === 'arch' ? { subtab: 'arch', ...options } : options);
     }
@@ -3439,6 +3565,10 @@
       const panel = barPopup?.panel;
       if (!panel) return;
       panel.classList.add('rw-sv-start-popup');
+      if(kind!=='start:power' && (button.dataset.startPlace || (!startAllApps&&!startQuery&&kind==='start:arke'))){
+        const count=commands.filter(Boolean).length;
+        panel.style.minWidth=Math.min(count<=2?122:count<=5?194:206,stageEl.clientWidth-12)+'px';
+      }
       // The popup lives beside Start in the desktop stage.
       panel.addEventListener('pointerdown', (pointer) => pointer.stopPropagation());
       if (kind !== 'start:power') {
@@ -3467,20 +3597,24 @@
       if (!id || !button) return;
       const copy = START_COPY[locale];
       const title = id === 'profile' ? files.name(id) : svName(id);
+      const place = button.dataset.startPlace;
+      const bare = (place && ['run','settings','devices'].includes(id))
+        || (id==='arke' && !startAllApps && !startQuery);
+      const manageable = !bare && (START_EXECUTABLES.has(id) || place==='network');
       const commands = [{ label: BAR_COPY[locale].open, glyph: startArtwork(id), run: () => launchStartApp(id) }];
       const action = (key, glyph) => ({ label: copy[key], glyph, run: () => {
-        closeStartMenu();
+        if(key!=='shortcut')closeStartMenu();
         svAction(id, key);
       } });
-      if (START_EXECUTABLES.has(id)) {
+      if (manageable) {
         commands.push({ label: copy.admin, glyph: startLineIcon('M12 3 5 6v5c0 5 3.5 8 7 10 3.5-2 7-5 7-10V6z'),
           run: () => launchStartApp(id, { elevated: true }) });
       }
-      if (pinnableIds.has(id)) {
+      if (!bare && pinnableIds.has(id) && place!=='devmgr') {
         commands.push(null, { label: appPinned(id) ? copy.unpin : copy.pin, glyph: START_ICONS.pin, run: () => toggleAppPin(id) },
           action('shortcut', startLineIcon('M4 5h16v11H4zM8 20h8m-4-4v4m-3-10 4-3v5')));
       }
-      if (START_EXECUTABLES.has(id)) {
+      if (manageable || place==='profile') {
         commands.push(null, action('location', DESKTOP_ART.folder),
           action('permissions', startLineIcon('M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3m-3 4v2')),
           action('properties', startLineIcon('M12 8h.01M12 11v5m9-4a9 9 0 1 1-18 0 9 9 0 1 1 18 0z')));
@@ -4922,6 +5056,7 @@
     }
     document.addEventListener('metal-pause', onMotionChange);
     const alloy = window.SV09Alloy(wpCanvas);
+    stageEl.addEventListener('pointerleave',()=>alloy.leave());
     let lastWpFrameTs = 0;
     function updatePointerWake(nx, ny) {
       if (!reducedMotion) alloy.point(nx, ny);
@@ -5075,6 +5210,7 @@
     syncWorkspaceSize();
 
     function destroy() {
+      taskObservers.clear();
       windows.forEach(w=>w.svDispose?.());
       cancelGesture?.();
       cancelArkeDrag();
@@ -5116,6 +5252,7 @@
     }
 
     const instance = {
+      wallpaperState:()=>alloy.motion(),
       setLocale,
       openApp,
       triggerRecovery,
