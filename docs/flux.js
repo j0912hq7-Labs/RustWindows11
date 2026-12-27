@@ -153,7 +153,7 @@ window.IridiumSurface = function ({ canvas:surface, physics, stateInfo, notifySu
   const drawBody=compact?mesh(280,80,false):mesh(416,120,false),drawThread=mesh(384,20,false),drawBead=mesh(40,22,true);
   const beads=[[-3.1,1.35,.2,.17],[-3.33,.92,-1,.053],[.95,3.42,.5,.102],[3.51,.71,.3,.21],[3.77,.17,.2,.045],[-3.57,-1.67,.3,.078],[-.84,-3.46,-.1,.14],[-1.29,-3.74,.3,.058],[2.87,-1.79,.2,.09]];
   let x=0,y=0,tx=0,ty=0,force=0,impact=0,angle=0,tilt=0,yaw=0,pitch=0,last=null,dx=0,dy=0;
-  let t=.4,previous=0,frame=0,visible=false,paused=false,scale=1,slow=0,drag=null;
+  let t=.4,previous=0,frame=0,visible=false,paused=false,scale=1,slow=0,stable=0,drag=null;
   let alloy=[1,0,0,0];
   const {VenomEngine:api}=window;
   const wave=()=>{force=impact=1.12;wake();};
@@ -185,7 +185,9 @@ window.IridiumSurface = function ({ canvas:surface, physics, stateInfo, notifySu
   surface.addEventListener('lostpointercapture',release);
   surface.addEventListener('pointerleave',()=>{if(drag===null)last=null;});
   function resize(){
-    const side=Math.min(1700,Math.round(surface.clientWidth*Math.min(devicePixelRatio*1.23,2.3)*scale));
+    // Preserve thin specular edges even on a 1x display under transient load.
+    const density=Math.max(1.4,Math.min(1.75*devicePixelRatio,2.3)*scale);
+    const side=Math.min(1700,Math.round(surface.clientWidth*density));
     if(surface.width!==side||surface.height!==side)surface.width=surface.height=side;
     gl.viewport(0,0,side,side);
   }
@@ -214,8 +216,14 @@ window.IridiumSurface = function ({ canvas:surface, physics, stateInfo, notifySu
     const elapsed=previous?now-previous:34;
     if(elapsed<(force>.08||drag!==null?15:31))return;
     const dt=Math.min(.066,elapsed*.001);
-    if(elapsed>52 && ++slow>=13 && scale>.68) {scale*=.83;resize();slow=0;}
-    if(elapsed<42)slow=Math.max(0,slow-1);
+    // Ignore background gaps. Restore sampling density after a sustained smooth run.
+    if (elapsed>58 && elapsed<240) {
+      stable=0;
+      if (++slow>=16) {scale=Math.max(.64,scale-.12);resize();slow=0;}
+    } else if (elapsed<45) {
+      slow=Math.max(0,slow-1);
+      if (scale<1 && ++stable>=90) {scale=Math.min(1,scale+.12);resize();stable=0;}
+    } else {stable=0;}
     stateInfo.frameTimeMs=.15*elapsed+.85*stateInfo.frameTimeMs;
     previous=now;t+=dt*(.86-.65*physics.viscosity);
     const damp=1.-Math.exp(-dt*(13.-7.*physics.viscosity));
