@@ -1,46 +1,46 @@
 /* Smoke glass for the Web OS. Window geometry comes from os.css and os-shell.js. */
 #os-mount {
-  background: #10151a;
-  border-color: #b8cbd526;
+  background: #0e1016;
+  border-color: #cdd1e226;
   box-shadow: 0 22px 58px #0008, 0 2px 8px #0008;
 }
 
 .rw-os-root {
-  --os-bg: #10171c;
-  --os-panel: #12191f99;
-  --os-panel-solid: #20292f;
-  --os-surface: #c0d7e514;
-  --os-border: #d0e2eb25;
-  --os-border-lit: #d6e8f46b;
-  --os-ink: #f2f5f6;
-  --os-soft: #c7d0d5;
-  --os-mute: #a6b5bd;
-  --os-hot: #d3e4ec;
-  --glass-accent: #ceff44;
-  --glass-selection: #ceff4420;
-  --glass-selection-edge: #ceff4470;
+  --os-bg: #0d0f15;
+  --os-panel: #14151fba;
+  --os-panel-solid: #20212c;
+  --os-surface: #c8c9e114;
+  --os-border: #d9dbee25;
+  --os-border-lit: #c9c1f56b;
+  --os-ink: #f3f3f7;
+  --os-soft: #cbccd6;
+  --os-mute: #a5a9bb;
+  --os-hot: var(--accent);
+  --glass-accent: var(--accent);
+  --glass-selection: rgb(var(--accent-rgb) / .13);
+  --glass-selection-edge: rgb(var(--accent-rgb) / .48);
   --glass-brass: #e5c995;
   --glass-hover: #daeaf51a;
   --glass-bevel: inset 0 1px 0 #f1f9ff30, inset 0 -1px 0 #050a0d70;
-  --glass-menu: linear-gradient(155deg, #313d46e8, #141d24ef 72%);
+  --glass-menu: linear-gradient(155deg, #282a38ed, #12131bef 72%);
   color-scheme: dark;
 }
 
 .rw-os-root ::selection {
-  color: #182007;
+  color: #141122;
   background: var(--glass-accent);
 }
 
 .rw-os-root .rw-bezel {
   border-color: #d4e5ee34 #d4e5ee18 #090d11;
-  background: #192128;
+  background: #191a22;
   box-shadow: var(--glass-bevel);
 }
 
 .rw-os-root .rw-bezel-bar {
   background:
     linear-gradient(105deg, #7c8a941a, transparent 52%, #c8ac7e12),
-    linear-gradient(180deg, #303a41, #1b252d);
+    linear-gradient(180deg, #282a34, #181922);
   border-bottom-color: #cde1ea33;
   box-shadow: inset 0 1px 0 #e2effa20;
 }
@@ -81,11 +81,11 @@
 }
 
 .rw-os-root .rw-bezel-btn[data-bezel="fullscreen"]:hover {
-  background: linear-gradient(180deg, #f6ffd7, #c4e17c);
+  background: linear-gradient(180deg, #f6f1ff, #c2b7ff);
 }
 
 .rw-os-root .rw-bezel-foot {
-  background: linear-gradient(180deg, #1d292e, #181f25);
+  background: linear-gradient(180deg, #1e2029, #151720);
   border-top-color: #d9e8ed22;
 }
 
@@ -103,9 +103,9 @@
     radial-gradient(ellipse at 82% 25%, #485862, #121a22 64%);
 }
 
-#os-mount[data-tone="1"] { --wall-tone: grayscale(.94) brightness(1.2); }
-#os-mount[data-tone="2"] { --wall-tone: sepia(.78) saturate(1.55) brightness(1.1); }
-#os-mount[data-tone="3"] { --wall-tone: hue-rotate(48deg) saturate(1.9) brightness(.86); }
+#os-mount[data-tone="1"] { --wall-tone: grayscale(1) brightness(1.2); }
+#os-mount[data-tone="2"] { --wall-tone: grayscale(1) sepia(.78) saturate(1.55) brightness(1.1); }
+#os-mount[data-tone="3"] { --wall-tone: grayscale(1) sepia(.24) hue-rotate(208deg) saturate(1.65) brightness(.9); }
 
 /* The wallpaper canvas paints a solid base as well as the animated highlights. */
 .rw-os-root .rw-desktop-stage[data-wallpaper="venom"] .rw-wallpaper-canvas {
@@ -118,14 +118,14 @@
 }
 
 .rw-os-root .rw-desk-icon:hover {
-  background: #d3e4ec23;
-  border-color: #d3e4ec40;
+  background: #e2e3ef23;
+  border-color: #dedcf540;
 }
 
 .rw-os-root .rw-desk-icon.is-selected {
-  background: linear-gradient(180deg, #76994755, #1c2a1edb);
+  background: linear-gradient(180deg, #8576c255, #222039db);
   border-color: var(--glass-selection-edge);
-  box-shadow: inset 0 1px 0 #e7ffa13d, 0 3px 15px #10180d65;
+  box-shadow: inset 0 1px 0 #e2d8ff3d, 0 3px 15px #08081065;
 }
 
 .rw-os-root :is(.rw-desk-glyph, .rw-start-glyph) {
@@ -163,11 +163,11 @@
   transition: transform .2s ease;
 }
 .rw-os-root .rw-desk-glyph svg, .rw-os-root .rw-start-glyph svg { width: 20px; height: 20px; }
-.rw-os-root :is([data-app-id="argus"],[data-start-launch="argus"]) :is(.rw-desk-glyph,.rw-start-glyph) { --enamel: #ccff62; }
-.rw-os-root :is([data-app-id="settings"],[data-start-launch="settings"]) :is(.rw-desk-glyph,.rw-start-glyph) { --enamel: #ffce88; }
-.rw-os-root :is([data-app-id="terminal"],[data-start-launch="terminal"]) :is(.rw-desk-glyph,.rw-start-glyph) { --enamel: #a0e6fa; }
-.rw-os-root :is([data-app-id="arch"],[data-start-launch="arch"]) :is(.rw-desk-glyph,.rw-start-glyph) { --enamel: #cab5ff; }
-.rw-os-root :is([data-app-id="footage"],[data-start-launch="footage"]) :is(.rw-desk-glyph,.rw-start-glyph) { --enamel: #ffb8a2; }
+.rw-os-root :is([data-app-id="argus"],[data-start-launch="argus"]) :is(.rw-desk-glyph,.rw-start-glyph) { --enamel: var(--accent); }
+.rw-os-root :is([data-app-id="settings"],[data-start-launch="settings"]) :is(.rw-desk-glyph,.rw-start-glyph) { --enamel: #e5c995; }
+.rw-os-root :is([data-app-id="terminal"],[data-start-launch="terminal"]) :is(.rw-desk-glyph,.rw-start-glyph) { --enamel: #b9d7f6; }
+.rw-os-root :is([data-app-id="arch"],[data-start-launch="arch"]) :is(.rw-desk-glyph,.rw-start-glyph) { --enamel: #d0d6e8; }
+.rw-os-root :is([data-app-id="footage"],[data-start-launch="footage"]) :is(.rw-desk-glyph,.rw-start-glyph) { --enamel: #c6c2d7; }
 .rw-os-root :is(.rw-desk-icon:hover,.rw-start-item:hover) :is(.rw-desk-glyph,.rw-start-glyph) { transform: translateY(-1px) scale(1.06); }
 .rw-os-root .rw-tb-start svg { color: var(--glass-accent); }
 .rw-os-root .rw-desk-label {
@@ -178,26 +178,26 @@
 
 .rw-os-root .rw-win {
   border-color: #d6e9f34d #b0c9d330 #c1d8e12b;
-  background: linear-gradient(140deg, #39465098, var(--os-panel) 62%);
+  background: linear-gradient(140deg, #37394798, var(--os-panel) 62%);
   -webkit-backdrop-filter: blur(22px) saturate(118%);
   backdrop-filter: blur(22px) saturate(118%);
   box-shadow: 0 5px 12px #080b1080, 0 23px 46px #04070b82;
 }
 
 .rw-os-root .rw-win.is-active {
-  border-color: #d8eaf3a6 #c5dce357 #b4cbd250;
+  border-color: #ded6ffa6 #c9c0ee57 #b6b9ce50;
   box-shadow: 0 7px 18px #060a0e85, 0 23px 55px #03070ba3;
 }
 
 .rw-os-root .rw-win.is-active::after {
   background:
-    radial-gradient(180px circle at var(--mx, 35%) var(--my, 0%), #effaff9c, #cdeaf42e 48%, transparent 78%),
+    radial-gradient(180px circle at var(--mx, 35%) var(--my, 0%), #ede8ff9c, #c9baff2e 48%, transparent 78%),
     linear-gradient(145deg, #e8f5fa39, transparent 35%, transparent 76%, #dcc79d2c);
 }
 
 .rw-os-root .rw-win-bar {
   color: #edf3f5;
-  background: linear-gradient(180deg, #70889136, #18242b4d);
+  background: linear-gradient(180deg, #81839936, #1a1b2a4d);
   border-bottom-color: #dceaf360;
   box-shadow: inset 0 1px 0 #f0f7fa40;
 }
@@ -207,7 +207,7 @@
 }
 
 .rw-os-root .rw-win-body {
-  background: linear-gradient(150deg, #16202730, #0d141b65);
+  background: linear-gradient(150deg, #16182330, #0e101865);
   scrollbar-color: #80949d #152028;
 }
 
@@ -222,8 +222,8 @@
 
 .rw-os-root .rw-taskbar {
   background:
-    radial-gradient(ellipse at 50% 0%, #748e9c49, transparent 78%),
-    linear-gradient(180deg, #29363fa6, #12191fe0);
+    radial-gradient(ellipse at 50% 0%, #77758b49, transparent 78%),
+    linear-gradient(180deg, #262835a6, #13141de0);
   backdrop-filter: blur(22px);
   border-top-color: #dbebf268;
   box-shadow: var(--glass-bevel);
@@ -258,7 +258,7 @@
 }
 
 .rw-os-root :is(.rw-tb-start.is-open, .rw-tb-app.is-active, .rw-tray-btn.is-open):not(.rw-fw-badge) {
-  color: #f5ffe0;
+  color: #f2edff;
   background: var(--glass-selection);
   border-color: var(--glass-selection-edge);
 }
@@ -269,7 +269,7 @@
 
 .rw-os-root .rw-tb-app.is-active .rw-tb-pill {
   background: var(--glass-accent);
-  box-shadow: 0 0 7px #ceff4459;
+  box-shadow: 0 0 7px rgb(var(--accent-rgb) / .35);
 }
 
 .rw-os-root .rw-tray-clock {
@@ -386,7 +386,7 @@
 }
 
 .rw-os-root .rw-arke-inspector {
-  background: linear-gradient(150deg, #303e46, #19252d);
+  background: linear-gradient(150deg, #292b37, #191a24);
 }
 
 .rw-os-root .rw-arke-list-wrap {
@@ -395,7 +395,7 @@
 
 .rw-os-root .rw-table th {
   color: #d4e0e5;
-  background: linear-gradient(180deg, #3a4a54, #304049);
+  background: linear-gradient(180deg, #343645, #272a37);
 }
 
 .rw-os-root .rw-table tbody tr:nth-child(even) {
@@ -456,7 +456,7 @@
 }
 
 .rw-os-root .rw-term {
-  background: #0d161db5;
+  background: #10111bb5;
 }
 
 .rw-os-root :is(.rw-desk-icon, .rw-start-item, .rw-wc-btn, .rw-arke-place):focus-visible {
@@ -474,13 +474,13 @@
   }
 
   .rw-os-root .rw-mobile-dock {
-    background: linear-gradient(180deg, #2b3b45, #19272f);
+    background: linear-gradient(180deg, #262836, #181923);
     border-top-color: #e1f2fa42;
     box-shadow: var(--glass-bevel);
   }
 
   .rw-os-root .rw-dock-btn.is-active {
-    color: #f3ffce;
+    color: #eee9ff;
     background: var(--glass-selection);
     box-shadow: inset 0 0 0 1px var(--glass-selection-edge);
   }

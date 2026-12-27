@@ -469,9 +469,9 @@
     }
 
     if (st.activeTab === 'performance') {
-      drawSparkline(container.querySelector('[data-spark="cpu"]'), st.history.cpu, '#afc7ef', 'rgba(175,199,239,0.16)');
-      drawSparkline(container.querySelector('[data-spark="mem"]'), st.history.mem, '#6ed3a4', 'rgba(110,211,164,0.14)');
-      drawSparkline(container.querySelector('[data-spark="gpu"]'), st.history.gpu, '#ff7a33', 'rgba(255,122,51,0.15)');
+      drawSparkline(container.querySelector('[data-spark="cpu"]'), st.history.cpu, '#b1a4ff', 'rgba(177,164,255,0.16)');
+      drawSparkline(container.querySelector('[data-spark="mem"]'), st.history.mem, '#9fc6e9', 'rgba(159,198,233,0.14)');
+      drawSparkline(container.querySelector('[data-spark="gpu"]'), st.history.gpu, '#d6b279', 'rgba(214,178,121,0.15)');
     }
 
     const searchInput = container.querySelector('[data-role="proc-search"]');
@@ -543,9 +543,9 @@
       if (cpuLbl) cpuLbl.textContent = `${nextCpu}%`;
       if (memLbl) memLbl.textContent = `${(nextMem * 0.16).toFixed(1)} GB`;
       if (gpuLbl) gpuLbl.textContent = `${nextGpu.toFixed(1)} ms`;
-      drawSparkline(container.querySelector('[data-spark="cpu"]'), st.history.cpu, '#afc7ef', 'rgba(175,199,239,0.16)');
-      drawSparkline(container.querySelector('[data-spark="mem"]'), st.history.mem, '#6ed3a4', 'rgba(110,211,164,0.14)');
-      drawSparkline(container.querySelector('[data-spark="gpu"]'), st.history.gpu, '#ff7a33', 'rgba(255,122,51,0.15)');
+      drawSparkline(container.querySelector('[data-spark="cpu"]'), st.history.cpu, '#b1a4ff', 'rgba(177,164,255,0.16)');
+      drawSparkline(container.querySelector('[data-spark="mem"]'), st.history.mem, '#9fc6e9', 'rgba(159,198,233,0.14)');
+      drawSparkline(container.querySelector('[data-spark="gpu"]'), st.history.gpu, '#d6b279', 'rgba(214,178,121,0.15)');
     }
   }
 
@@ -980,9 +980,9 @@
   }
 
   function paintStyleForBrush(brush) {
-    if (brush === 'venom') return { color: '#080b10', shadow: '#8fa8cc', blur: 8 };
-    if (brush === 'ember') return { color: '#ff5a1f', shadow: '#ff8a47', blur: 10 };
-    return { color: '#dce6f7', shadow: '#afc7ef', blur: 6 };
+    if (brush === 'venom') return { color: '#080b10', shadow: '#b1a4ff', blur: 8 };
+    if (brush === 'ember') return { color: '#d6b279', shadow: '#edc48f', blur: 10 };
+    return { color: '#e1e5ef', shadow: '#b1a4ff', blur: 6 };
   }
 
   function repaintCanvas(canvas, paintState) {

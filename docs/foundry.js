@@ -43,6 +43,11 @@
   for (const event of ['lostpointercapture','pointerup','pointercancel','pointerleave']) {
     canvas.addEventListener(event, unwind);
   }
+  const demonstration = document.querySelector('.show-split');
+  if (demonstration && engine.demonstrate) {
+    demonstration.hidden = false;
+    demonstration.addEventListener('click', () => engine.demonstrate());
+  }
   function reflect(state) {
     const i = presets.indexOf(state.preset);
     machine.dataset.tone = String(i);

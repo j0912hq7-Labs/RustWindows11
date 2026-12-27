@@ -5,15 +5,16 @@
   --os-panel-solid: #0e1118;
   --os-surface: rgba(18, 22, 31, 0.84);
   --os-border: rgba(255, 255, 255, 0.14);
-  --os-border-lit: rgba(175, 199, 239, 0.42);
+  --os-border-lit: rgb(var(--accent-rgb) / 0.42);
   --os-ink: #f3f5fa;
   --os-soft: #b4bac5;
   --os-mute: #8e97a6;
-  --os-hot: #afc7ef;
-  --os-ember: #ff5a1f;
-  --os-ember-soft: #ff7a33;
-  --os-safe: #4ad991;
-  --os-risk: #ff5768;
+  --os-hot: var(--accent);
+  --os-ember: var(--brass);
+  --os-ember-soft: #e5c995;
+  --os-safe: #a7c8ff;
+  --os-safe-rgb: 167 200 255;
+  --os-risk: #ff8798;
   --os-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
   position: relative;
   width: 100%;
@@ -84,11 +85,11 @@
   flex-direction: column;
   border-radius: 18px;
   background: linear-gradient(160deg, rgba(22, 27, 37, 0.94), rgba(6, 7, 10, 0.98));
-  border: 1px solid rgba(175, 199, 239, 0.24);
+  border: 1px solid rgb(var(--accent-rgb) / 0.24);
   box-shadow:
     0 28px 80px rgba(0, 0, 0, 0.72),
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 0 1px rgba(255, 90, 31, 0.08);
+    inset 0 0 0 1px rgb(var(--accent-rgb) / .08);
   overflow: hidden;
 }
 
@@ -130,8 +131,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ff9a62, var(--os-ember));
-  box-shadow: 0 0 12px rgba(255, 90, 31, 0.75);
+  background: radial-gradient(circle at 35% 35%, #f2d9ad, var(--os-ember));
+  box-shadow: 0 0 12px rgba(214, 178, 121, .55);
   flex: none;
 }
 
@@ -151,8 +152,8 @@
   padding: 2px 8px;
   border-radius: 999px;
   color: var(--os-hot);
-  background: rgba(175, 199, 239, 0.08);
-  border: 1px solid rgba(175, 199, 239, 0.22);
+  background: rgb(var(--accent-rgb) / 0.08);
+  border: 1px solid rgb(var(--accent-rgb) / 0.22);
   white-space: nowrap;
   flex: none;
 }
@@ -182,17 +183,17 @@
 .rw-bezel-btn:hover {
   color: #fff;
   border-color: var(--os-border-lit);
-  background: rgba(175, 199, 239, 0.12);
+  background: rgb(var(--accent-rgb) / 0.12);
 }
 
 .rw-bezel-btn.is-ember {
-  color: #ffb899;
-  border-color: rgba(255, 90, 31, 0.38);
-  background: rgba(255, 90, 31, 0.12);
+  color: #eed7b1;
+  border-color: rgba(214, 178, 121, .38);
+  background: rgba(214, 178, 121, .12);
 }
 
 .rw-bezel-btn.is-ember:hover {
-  background: rgba(255, 90, 31, 0.24);
+  background: rgba(214, 178, 121, .24);
   color: #fff;
 }
 
@@ -245,7 +246,7 @@
   overflow: hidden;
   background:
     radial-gradient(ellipse 68% 64% at 72% 38%, rgba(36, 48, 68, 0.45), transparent 74%),
-    radial-gradient(ellipse 52% 48% at 24% 82%, rgba(255, 90, 31, 0.1), transparent 72%),
+    radial-gradient(ellipse 52% 48% at 24% 82%, rgba(214, 178, 121, .065), transparent 72%),
     linear-gradient(145deg, #040507 0%, #090c13 55%, #050608 100%);
 }
 
@@ -315,8 +316,8 @@
 }
 
 .rw-desk-icon.is-selected {
-  background: rgba(175, 199, 239, 0.18);
-  border-color: rgba(175, 199, 239, 0.55);
+  background: rgb(var(--accent-rgb) / 0.18);
+  border-color: rgb(var(--accent-rgb) / 0.55);
 }
 
 .rw-desk-glyph {
@@ -326,7 +327,7 @@
   height: 32px;
   border-radius: 8px;
   background: linear-gradient(155deg, rgba(29, 36, 50, 0.94), rgba(10, 13, 19, 0.96));
-  border: 1px solid rgba(175, 199, 239, 0.28);
+  border: 1px solid rgb(var(--accent-rgb) / 0.28);
   color: var(--os-hot);
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
 }
@@ -373,7 +374,7 @@
   border-color: var(--os-border-lit);
   box-shadow:
     0 24px 62px rgba(0, 0, 0, 0.78),
-    0 0 0 1px rgba(175, 199, 239, 0.2);
+    0 0 0 1px rgb(var(--accent-rgb) / 0.2);
 }
 
 .rw-win.is-active::after {
@@ -385,7 +386,7 @@
   background: radial-gradient(
     220px circle at var(--mx, 50%) var(--my, 0%),
     rgba(226, 238, 255, 0.72),
-    rgba(175, 199, 239, 0.22) 45%,
+    rgb(var(--accent-rgb) / 0.22) 45%,
     transparent 76%
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -555,8 +556,8 @@
   border-radius: 8px;
   font-weight: 600;
   color: var(--os-ink);
-  background: rgba(175, 199, 239, 0.1);
-  border: 1px solid rgba(175, 199, 239, 0.24);
+  background: rgb(var(--accent-rgb) / 0.1);
+  border: 1px solid rgb(var(--accent-rgb) / 0.24);
   flex: none;
   white-space: nowrap;
 }
@@ -569,7 +570,7 @@
 
 .rw-tb-start:hover,
 .rw-tb-start.is-open {
-  background: rgba(175, 199, 239, 0.22);
+  background: rgb(var(--accent-rgb) / 0.22);
 }
 
 .rw-tb-search {
@@ -624,8 +625,8 @@
 }
 
 .rw-tb-app.is-active {
-  background: rgba(175, 199, 239, 0.16);
-  border-color: rgba(175, 199, 239, 0.34);
+  background: rgb(var(--accent-rgb) / 0.16);
+  border-color: rgb(var(--accent-rgb) / 0.34);
   color: #fff;
 }
 
@@ -671,8 +672,8 @@
 
 .rw-fw-badge.is-safe {
   color: var(--os-safe);
-  background: rgba(74, 217, 145, 0.14);
-  border-color: rgba(74, 217, 145, 0.35);
+  background: rgb(var(--os-safe-rgb) / 0.14);
+  border-color: rgb(var(--os-safe-rgb) / 0.35);
 }
 
 .rw-fw-badge.is-risk {
@@ -716,7 +717,7 @@
   background: rgba(13, 16, 23, 0.96);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(175, 199, 239, 0.28);
+  border: 1px solid rgb(var(--accent-rgb) / 0.28);
   border-radius: 14px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
 }
@@ -805,7 +806,7 @@
 
 .rw-start-item:hover,
 .rw-start-item.is-top-hit {
-  background: rgba(175, 199, 239, 0.14);
+  background: rgb(var(--accent-rgb) / 0.14);
   border-color: var(--os-border-lit);
 }
 
@@ -898,14 +899,14 @@
 }
 
 .rw-qtile.is-on {
-  background: rgba(175, 199, 239, 0.16);
+  background: rgb(var(--accent-rgb) / 0.16);
   border-color: var(--os-border-lit);
 }
 
 .rw-qtile.is-safe {
-  background: rgba(74, 217, 145, 0.14);
-  border-color: rgba(74, 217, 145, 0.45);
-  color: #dcffed;
+  background: rgb(var(--os-safe-rgb) / 0.14);
+  border-color: rgb(var(--os-safe-rgb) / 0.45);
+  color: #e4eeff;
 }
 
 .rw-qtile.is-risk {
@@ -988,7 +989,7 @@
 
 .rw-switcher-item.is-active,
 .rw-switcher-item:hover {
-  background: rgba(175, 199, 239, 0.16);
+  background: rgb(var(--accent-rgb) / 0.16);
   border-color: var(--os-hot);
 }
 
@@ -1019,11 +1020,11 @@
 }
 
 .rw-context-menu button:hover {
-  background: rgba(175, 199, 239, 0.16);
+  background: rgb(var(--accent-rgb) / 0.16);
 }
 
 .rw-context-menu button.is-danger {
-  color: #ff9c80;
+  color: #ff9eae;
 }
 
 .rw-recovery-banner {
@@ -1038,8 +1039,8 @@
   width: min(520px, calc(100% - 24px));
   padding: 12px 16px;
   border-radius: 12px;
-  background: rgba(18, 12, 11, 0.96);
-  border: 1px solid rgba(255, 90, 31, 0.6);
+  background: rgba(21, 12, 17, 0.96);
+  border: 1px solid rgba(255, 87, 104, .60);
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85);
 }
 
@@ -1064,7 +1065,7 @@
 .rw-recovery-banner b {
   display: block;
   font-size: 12.5px;
-  color: #ffb89c;
+  color: #ffbac5;
 }
 
 .rw-recovery-banner span {
@@ -1143,7 +1144,7 @@
 .rw-btn-sm:hover:not(:disabled),
 .rw-btn-xs:hover:not(:disabled),
 .rw-chip:hover {
-  background: rgba(175, 199, 239, 0.16);
+  background: rgb(var(--accent-rgb) / 0.16);
   border-color: var(--os-border-lit);
 }
 
@@ -1154,16 +1155,16 @@
 }
 
 .rw-btn-sm.is-accent {
-  background: rgba(175, 199, 239, 0.18);
-  border-color: rgba(175, 199, 239, 0.45);
+  background: rgb(var(--accent-rgb) / 0.18);
+  border-color: rgb(var(--accent-rgb) / 0.45);
   color: #fff;
 }
 
 .rw-btn-sm.is-danger,
 .rw-btn-xs.is-danger {
-  background: rgba(255, 90, 31, 0.18);
-  border-color: rgba(255, 90, 31, 0.5);
-  color: #ffd0be;
+  background: rgba(255, 87, 104, .18);
+  border-color: rgba(255, 87, 104, .50);
+  color: #ffd0d9;
 }
 
 .rw-table {
@@ -1200,7 +1201,7 @@
 }
 
 .rw-table tbody tr.is-selected {
-  background: rgba(175, 199, 239, 0.14);
+  background: rgb(var(--accent-rgb) / 0.14);
 }
 
 /* 1. Arke Files */
@@ -1330,7 +1331,7 @@
 
 .rw-arke-place:hover,
 .rw-arke-place.is-active {
-  background: rgba(175, 199, 239, 0.14);
+  background: rgb(var(--accent-rgb) / 0.14);
   color: #fff;
 }
 
@@ -1376,15 +1377,15 @@
 
 .rw-type-badge[data-type="rust_pe"],
 .rw-type-badge[data-type="rs"] {
-  color: #ffd0be;
-  background: rgba(255, 90, 31, 0.14);
-  border-color: rgba(255, 90, 31, 0.36);
+  color: #eed7b1;
+  background: rgba(214, 178, 121, .14);
+  border-color: rgba(214, 178, 121, .36);
 }
 
 .rw-type-badge[data-type="exe"] {
   color: var(--os-hot);
-  background: rgba(175, 199, 239, 0.1);
-  border-color: rgba(175, 199, 239, 0.28);
+  background: rgb(var(--accent-rgb) / 0.1);
+  border-color: rgb(var(--accent-rgb) / 0.28);
 }
 
 .rw-file-badge {
@@ -1608,9 +1609,9 @@
 }
 
 .rw-switch.is-on {
-  background: rgba(74, 217, 145, 0.16);
-  border-color: rgba(74, 217, 145, 0.45);
-  color: #cffbe3;
+  background: rgb(var(--os-safe-rgb) / 0.16);
+  border-color: rgb(var(--os-safe-rgb) / 0.45);
+  color: #d8e8ff;
 }
 
 /* 3. PowerShell 7 Terminal */
@@ -1658,8 +1659,8 @@
 
 .rw-term-line.is-info { color: var(--os-hot); }
 .rw-term-line.is-cmd { color: #ffffff; font-weight: 600; }
-.rw-term-line.is-ok { color: #82e6b5; }
-.rw-term-line.is-warn { color: #ffb98a; }
+.rw-term-line.is-ok { color: var(--os-safe); }
+.rw-term-line.is-warn { color: #e9c894; }
 .rw-term-line.is-err { color: #ff8291; }
 .rw-term-line.is-out { color: var(--os-soft); }
 
@@ -1737,8 +1738,8 @@
 }
 
 .rw-check-item.is-ok {
-  border-color: rgba(74, 217, 145, 0.42);
-  background: rgba(74, 217, 145, 0.09);
+  border-color: rgb(var(--os-safe-rgb) / 0.42);
+  background: rgb(var(--os-safe-rgb) / 0.09);
 }
 
 .rw-check-item.is-warn {
@@ -1756,7 +1757,7 @@
 
 .rw-check-item.is-ok .rw-shield-dot {
   background: var(--os-safe);
-  box-shadow: 0 0 10px rgba(74, 217, 145, 0.65);
+  box-shadow: 0 0 10px rgb(var(--os-safe-rgb) / 0.65);
 }
 
 .rw-check-item b {
@@ -1781,7 +1782,7 @@
 
 .rw-pill-status.is-ok {
   color: var(--os-safe);
-  border-color: rgba(74, 217, 145, 0.4);
+  border-color: rgb(var(--os-safe-rgb) / 0.4);
 }
 
 .rw-preset-row {
@@ -1805,7 +1806,7 @@
 
 .rw-preset-btn.is-active {
   border-color: var(--os-hot);
-  background: rgba(175, 199, 239, 0.16);
+  background: rgb(var(--accent-rgb) / 0.16);
   color: #fff;
 }
 
@@ -1818,7 +1819,7 @@
 }
 .rw-swatch[data-swatch="obsidian-symbiote"] { background: radial-gradient(circle at 35% 35%, #cfdcf2, #050608 65%); }
 .rw-swatch[data-swatch="liquid-titanium"] { background: radial-gradient(circle at 35% 35%, #ffffff, #63738f 75%); }
-.rw-swatch[data-swatch="palladium-ember"] { background: radial-gradient(circle at 35% 35%, #ff9966, #1a1f28 72%); }
+.rw-swatch[data-swatch="palladium-ember"] { background: radial-gradient(circle at 35% 35%, #d6b279, #1a1f28 72%); }
 .rw-swatch[data-swatch="iridium-obsidian"] { background: radial-gradient(circle at 35% 35%, #9bb7e6, #10141d 70%); }
 
 .rw-slider-grid {
@@ -1877,7 +1878,7 @@
 
 .rw-stack-layer.is-active {
   border-color: var(--os-hot);
-  background: rgba(175, 199, 239, 0.14);
+  background: rgb(var(--accent-rgb) / 0.14);
 }
 
 .rw-stack-idx {
@@ -1886,7 +1887,7 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: rgba(175, 199, 239, 0.14);
+  background: rgb(var(--accent-rgb) / 0.14);
   color: var(--os-hot);
   font-weight: 700;
   flex: none;
@@ -1949,7 +1950,7 @@
 
 .rw-brush-btn.is-active {
   border-color: var(--os-hot);
-  background: rgba(175, 199, 239, 0.16);
+  background: rgb(var(--accent-rgb) / 0.16);
 }
 
 .rw-brush-dot {
@@ -1957,9 +1958,9 @@
   height: 10px;
   border-radius: 50%;
 }
-.rw-brush-dot.is-venom { background: #080b10; border: 1px solid #8fa8cc; }
-.rw-brush-dot.is-titanium { background: #dce6f7; }
-.rw-brush-dot.is-ember { background: #ff5a1f; }
+.rw-brush-dot.is-venom { background: #080b10; border: 1px solid #b1a4ff; }
+.rw-brush-dot.is-titanium { background: #e1e5ef; }
+.rw-brush-dot.is-ember { background: var(--brass); }
 
 .rw-paint-size {
   display: inline-flex;
@@ -2032,9 +2033,9 @@
   font-size: 10.5px;
   padding: 2px 8px;
   border-radius: 999px;
-  color: #cffbe3;
-  background: rgba(74, 217, 145, 0.14);
-  border: 1px solid rgba(74, 217, 145, 0.36);
+  color: #d8e8ff;
+  background: rgb(var(--os-safe-rgb) / 0.14);
+  border: 1px solid rgb(var(--os-safe-rgb) / 0.36);
   white-space: nowrap;
   flex: none;
 }
@@ -2076,7 +2077,7 @@
 }
 
 .rw-footage-item.is-active {
-  background: rgba(175, 199, 239, 0.16);
+  background: rgb(var(--accent-rgb) / 0.16);
   border-color: var(--os-border-lit);
   color: #fff;
 }
@@ -2402,7 +2403,7 @@
   }
 
   .rw-dock-btn.is-active {
-    background: rgba(175, 199, 239, 0.16);
+    background: rgb(var(--accent-rgb) / 0.16);
     color: #fff;
   }
 
