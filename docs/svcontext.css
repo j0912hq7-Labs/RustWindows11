@@ -1,0 +1,153 @@
+.rw-os-root .rw-context-menu.sv-context {
+  inset: 0;
+  z-index: 49;
+  display: block;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.rw-os-root .sv-context[hidden],
+.rw-os-root .sv-context-popup[hidden] {
+  display: none;
+}
+
+.rw-os-root .sv-context-popup {
+  position: absolute;
+  display: grid;
+  gap: 0;
+  min-width: min(154px, calc(100% - 8px));
+  max-width: calc(100% - 8px);
+  max-height: calc(100% - 8px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  padding: 2px;
+  color: #f4f4f4;
+  background: #292929;
+  border: 1px solid #525252;
+  border-radius: 0;
+  box-shadow: 4px 6px 13px #0008;
+  outline: none;
+  font: 12px/1.23 "Segoe UI", "Microsoft YaHei UI", "Malgun Gothic", sans-serif;
+}
+
+.rw-os-root .sv-context-sub {
+  z-index: 1;
+}
+
+.rw-os-root .sv-context .sv-context-popup button {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 23px;
+  padding: 1px 9px 1px 2px;
+  border: none;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+}
+
+.rw-os-root .sv-context .sv-context-popup button:not(:disabled):is(:hover, :focus, [aria-expanded="true"]) {
+  color: #fff;
+  background: #414141;
+  outline: none;
+}
+
+.rw-os-root .sv-context .sv-context-popup button:disabled {
+  color: #858585;
+}
+
+.rw-os-root .sv-context .rw-context-check,
+.rw-os-root .sv-context small {
+  color: inherit;
+}
+
+.rw-os-root .sv-context small {
+  padding-inline-start: 10px;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.rw-os-root .sv-context-arrow {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.rw-os-root .sv-context .rw-context-separator {
+  height: 1px;
+  margin: 3px 0 3px 23px;
+  background: #505050;
+}
+
+.rw-os-root .rw-icons-grid .rw-desk-icon {
+  translate: var(--sv-icon-x, 0px) var(--sv-icon-y, 0px);
+}
+
+.rw-os-root .sv-context-dialog h3,
+.rw-os-root .sv-context-dialog p,
+.rw-os-root .sv-context-dialog dl {
+  margin: 0;
+}
+
+.rw-os-root .sv-context-dialog dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px 12px;
+}
+
+.rw-os-root .sv-context-dialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rw-os-root .sv-context-dialog textarea {
+  min-height: 62px;
+  padding: 7px;
+  color: inherit;
+  background: #151924;
+  border: 1px solid #949bab;
+  resize: vertical;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .rw-os-root .sv-context .sv-context-popup button {
+    min-height: 38px;
+    padding-block: 4px;
+    font-size: 13px;
+  }
+}
+
+@media (forced-colors: active) {
+  .rw-os-root .sv-context-popup {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .rw-os-root .sv-context .sv-context-popup button:not(:disabled):is(:hover, :focus, [aria-expanded="true"]) {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

@@ -1,15 +1,14 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-zh-dark.svg"><img src="docs/readme/intro-zh-light.svg" width="740" alt="用 Rust 重写 Windows 桌面"></picture></p>
+# RustWindows11 / SV09
 
-<p align="center">RustWindows11 从 Windows Server 预览版转制而来。Arke 重写桌面、任务栏、开始菜单和文件管理器，Argus 重写任务管理器。内核、驱动、Win32 和系统设置沿用 Windows。</p>
+RustWindows11 将 Windows Server 预览版转为桌面系统。Arke 用 Rust 重写桌面、任务栏、开始菜单和文件管理器，Argus 重写任务管理器。内核、驱动、Win32 和系统设置沿用 Windows。
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-launch-zh-dark.svg"><img src="docs/readme/intro-launch-zh-light.svg" width="146" alt="打开网页桌面"></picture></a> &nbsp; <a href="#install"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-secondary-zh-dark.svg"><img src="docs/readme/intro-secondary-zh-light.svg" width="146" alt="下载 SV09 ISO"></picture></a></p>
+**[体验网页桌面](https://j0912hq7-labs.github.io/RustWindows11/a/)** · [下载 SV09 ISO](#install) · [获取源码](#build)　|　**中文** · [English](README.en.md) · [한국어](README.ko.md)
 
-<p align="center"><b>中文</b> &nbsp;·&nbsp; <a href="README.en.md">English</a> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a></p>
+[![SV09 网页桌面和展开的双栏开始菜单](docs/readme/sv09-desk.webp)](https://j0912hq7-labs.github.io/RustWindows11/a/)
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><img src="docs/readme/sv09-ripple.webp" width="740" alt="RustWindows11 SV09 的银色液态金属主视觉"></a></p>
+[桌面操作](#web) · [系统分层](#architecture) · [实拍](#footage) · [更新记录](CHANGES.md) · [项目官网](https://j0912hq7-labs.github.io/RustWindows11/) · [作者项目](https://j0912hq7-labs.github.io/j0912hq7-Labs/)
 
-<p align="center"><a href="#build"><b>获取源码</b></a> &nbsp;·&nbsp; <a href="#web">桌面操作</a> &nbsp;·&nbsp; <a href="#architecture">系统分层</a> &nbsp;·&nbsp; <a href="#footage">实拍</a> &nbsp;·&nbsp; <a href="CHANGES.md">更新记录</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/">项目官网</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/">作者项目</a></p>
-<p align="center"><a href="#safe">联网前四步</a> &nbsp;·&nbsp; <a href="#getlogs">诊断</a> &nbsp;·&nbsp; <a href="#report">反馈与联络</a> &nbsp;·&nbsp; <a href="#license">版权与许可</a></p>
+[联网前四步](#safe) · [诊断](#getlogs) · [反馈与联络](#report) · [版权与许可](#license)
 
 <a id="testing"></a>
 
@@ -23,7 +22,7 @@
 
 <p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><img src="docs/readme/sv09-motion.webp" width="846" alt="SV09 网页桌面中打开了任务切换界面，叠在窗口和液态金属壁纸上"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/a/">SV09 网页桌面实录 · 点击进入体验</a></sub></p>
 
-1. **开始菜单和任务栏。** 从任务栏打开双栏开始菜单，再点任务栏图标切回应用。
+1. **开始菜单和任务栏。** 点任务栏上的开始按钮，在双栏菜单里试用八个常用程序（Arke 文件资源管理器、Argus 任务管理器、记事本、Windows PowerShell、命令提示符、事件查看器、画图和截图工具）。点任务栏图标可切回应用，右键点击应用图标可以固定或取消固定。
 2. **切换窗口。** 按住 <kbd>Alt</kbd>，按 <kbd>Q</kbd> 切换选择，松开 <kbd>Alt</kbd> 进入选中的窗口。
 3. **贴边分屏。** 抓住标题栏，把窗口拖到屏幕左侧或右侧边缘，出现预览后松手。
 4. **拖动液态金属。** 移动窗口时，金属会沿窗口边缘拉丝。试试快拉、慢拉和转向，观察松手后金属怎样回流。
@@ -33,7 +32,7 @@
 
 Arke 的收藏区与纵向标签、Argus 的进程与性能视图也参照 SV09 重做。
 
-1. **右键桌面。** 右键单击空白处，试试刷新、排列图标或新建文件夹。
+1. **右键桌面。** 右键单击空白处，试试刷新、排列图标或新建文件夹。也可以右键点击开始菜单里的应用，试试固定到任务栏。
 2. **框选和多选。** 从桌面空白处拖出选框。按住 <kbd>Ctrl</kbd> 点选或取消单项。在 Arke 里按住 <kbd>Shift</kbd> 点选连续范围。
 3. **移动文件。** 打开 Arke，把选中的演示文件拖到桌面、文件夹或回收站。
 

@@ -1,0 +1,30 @@
+.rw-os-root .rw-bezel{position:relative}
+#os-mount .rw-desk-glyph .sv09-icon,#os-mount .rw-win-glyph .sv09-icon{width:100%;height:100%}
+#os-mount .rw-desk-label{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif;font-size:13px;line-height:18px;text-shadow:0 1px 3px #000,0 0 5px #000}
+#os-mount .rw-win:not(.is-maximized){border-radius:2px}
+#os-mount .rw-win.is-active{border-color:#2988bc}
+#os-mount .rw-win.is-active:after{opacity:0}
+#os-mount .rw-win-glyph{display:inline-flex;align-items:center}
+#os-mount .rw-os-root.sv-small-tasks .rw-tb-apps .rw-tb-app{width:42px;padding:0;justify-content:center}
+#os-mount .sv-small-tasks .rw-tb-apps .rw-tb-app-txt{display:none}
+#os-mount :is(.sv-info,.sv-prefs,.sv-power-cover){color:#ececf0;font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}
+#os-mount .sv-info{padding:22px;height:100%;background:#212124}
+#os-mount .sv-info header{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+#os-mount .sv-info header .sv09-icon{font-size:37px}
+#os-mount .sv-info dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-block:16px}
+#os-mount .sv-info p{margin:16px 0}
+#os-mount .sv-info small,#os-mount .sv-prefs small{color:#b4b5bd}
+#os-mount .sv-power-cover{position:absolute;inset:0;z-index:999999;display:flex;flex-direction:column;justify-content:center;gap:24px;align-items:center;background:radial-gradient(ellipse at 45% 30%,#22283a,#07080d 85%)}
+#os-mount .sv-power-cover strong{font-size:24px;font-weight:500}
+#os-mount :is(.sv-info,.sv-prefs,.sv-power-cover) button{padding:7px 13px;background:#343539;border:1px solid #ffffff13;border-radius:4px;margin:2px;color:#f1f3f7;font:inherit;cursor:pointer}
+#os-mount :is(.sv-info,.sv-prefs,.sv-power-cover) button:hover{background:#43444b}
+#os-mount :is(.sv-info,.sv-prefs) button[aria-pressed=true]{background:#364a5d;box-shadow:inset 0 -2px #85ccfe}
+#os-mount .sv-prefs{padding:12px;grid-column:1/-1}
+#os-mount .sv-prefs section{margin:16px 2px}
+#os-mount .sv-prefs h3{font-size:21px;margin:6px 0 11px}
+#os-mount .sv-prefs input{vertical-align:middle;accent-color:#8abdec;margin:0 14px}
+#os-mount .rw-settings .rw-card[hidden]{display:none!important}
+#os-mount .rw-settings{display:block;overflow:auto}
+#os-mount .sv-prefs nav{border-bottom:1px solid #ffffff20;padding-bottom:9px}
+#os-mount .sv-prefs nav button{font-size:13px}
+#os-mount .sv-power-cover button{min-width:124px}

@@ -73,41 +73,56 @@
       vec2 tug=px-snap;
       float wt=fluid.y*exp(-dot(tug,tug)*10.);
       p+=wt*(.28*tug-.098*pointer.zw-.034*wake.xy);
-      p*=mat2(.916,-.401,.401,.916);
-      p.x-=.068*sin(.52*t);
-      p.y+=.089*sin(.67*t+3.5*p.x)-.078*p.x;
-      p.x*=mix(.94,.69,smoothstep(1.,1.85,frame.x));
-      vec2 twist=sin(4.7*p.yx+vec2(.58*t,-.68*t)+vec2(.8,2.2));
-      p+=.043*twist+.017*sin(p*9.4+twist*2.41+vec2(t,-t));
-      float r=length(p), a=atan(p.y,p.x);
-      float plume=.305+.055*sin(2.*a+.53*t)+.023*cos(3.*a-.67*t)+.012*sin(5.*a+.48*t);
-      float w=.119+.062*sin(3.*a-.76*t+.4)+.054*sin(a+t*.6)+.019*cos(5.*a-.52*t);
-      float calm=smoothstep(.028,.148,r);
-      plume=mix(.275,plume,calm);w=mix(.086,w,calm);
-      float ridge=r-plume;
-      float d=sqrt(ridge*ridge+.00045)-w;
-      float hgt=1.43*w*w-ridge*ridge;
-      float ripple=.007*sin(3.*a+t+28.*r)+.006*cos(4.*a-1.26*t+13.*r)
-        +.003*sin(33.*p.y+4.*sin(6.*p.x+t));
-      for(int i=1;i<3;i++){
+      // Broad, counter-rotating streams. Their necks thin as the two fronts
+      // diverge. Distance fields merge again on contact, including loose beads.
+      float life=t*.94;
+      p.x*=mix(1.07,.81,smoothstep(1.,1.92,frame.x));
+      p.y*=mix(.99,1.,smoothstep(1.,1.94,frame.y))+.25*smoothstep(.93,1.15,frame.x);
+      p-=vec2(.054*cos(life*.91),.049*sin(life*.73));
+      float twist=.42*sin(life*.62)+.17*cos(life*1.37)+.78*p.x-.38*p.y;
+      p=mat2(cos(twist),sin(twist),-sin(twist),cos(twist))*p;
+      vec2 flow=sin(4.5*p.yx+vec2(-.74,1.16)*life+vec2(.75,2.2));
+      p+=.061*flow+.012*sin(10.2*p+flow*1.77+vec2(life,-life));
+      float d=1.,hgt=-1.;
+      // Nodes trace separate paths and feed one another. There is no
+      // permanent central hole, base ellipse or rotational symmetry.
+      for(int i=0;i<10;++i){
+        float j=float(i),a=j*2.39996;
+        float drift=life*(.47+.072*sin(j*4.2));
+        float angle=a+drift+.89*sin(a+life*.76);
+        float reach=.248+.114*sin(1.32*a+life*.85)+.074*cos(a*3.7-drift);
+        vec2 center=reach*vec2(cos(angle),sin(angle));
+        center+=vec2(.098*sin(life*1.36+a),.078*cos(life*.93-2.*a));
+        vec2 q=p-center;
+        float spin=a+life*.66+.35*sin(life+2.*a);
+        vec2 axis=vec2(cos(spin),sin(spin));
+        q-=axis*dot(axis,q)*.315;
+        float radius=.108+.038*sin(a+life*1.28)+.037*cos(2.3*a-life*.73);
+        float head=length(q)-radius;
+        d=meld(d,head,.102);
+        hgt=-meld(-hgt,dot(q,q)-radius*radius,.02);
+      }
+      float swirl=.093*sin(7.*p.x-1.5*life)+.041*cos(13.*p.x+life);
+      for(int i=0;i<3;++i){
         float j=float(i);
-        float arc=a*2.+.44*t+.72*j;
-        float away=r-plume-calm*(.126*sin(arc)+.054*j*cos(a+.75*t+j));
-        float width=.013+.009*cos(5.*a-j*t)+.015*cos(arc*2.+t);
-        if(i==1)width+=.021;
-        float secondary=sqrt(away*away+.000047)-width;
-        d=meld(d,secondary,.046);
-        hgt=-meld(-hgt,away*away-width*width,.003);
+        vec2 q=p;
+        q.y+=swirl*(1.1-.31*j)+.21*sin(q.x*4.1+life*.72+2.8*j)+.12*(j-1.);
+        float x=q.x-.065*cos(1.6*life+3.*j);
+        float neck=.019+.024*cos(13.*x-1.35*life+j)+.01*cos(.76*life-2.4*j);
+        float strand=length(vec2(max(0.,abs(x)-.424),q.y))-neck;
+        d=meld(d,strand,.041);
+        hgt=-meld(-hgt,dot(q.yy,q.yy)*.25-neck*neck+pow(max(0.,abs(x)-.424),2.),.001);
       }
-      for(int i=0;i<7;i++){
-        float fi=float(i);
-        float ang=fi*2.41+t*(.12+.01*fi);
-        float rad=.42+.127*sin(fi*7.+t*.58);
-        float s=.015+.012*sin(fi*2.7+t)+.003*sin(fi*7.);
-        vec2 k=p-rad*vec2(cos(ang),sin(ang));
-        d=meld(d,length(k)-s,.023);
-        hgt=-meld(-hgt,dot(k,k)-s*s,.0006);
+      for(int i=0;i<9;i++){
+        float j=float(i),a=j*2.331+life*(.29+.062*cos(j));
+        float span=.401+.117*sin(j*4.9+life*1.36);
+        vec2 q=p-span*vec2(cos(a),sin(a));
+        float radius=.021+.013*cos(j+life)+.007*sin(j*3.);
+        d=meld(d,length(q)-radius,.038);
+        hgt=-meld(-hgt,dot(q,q)-radius*radius,.0006);
       }
+      float ripple=.005*sin(23.*p.x+life+7.*flow.x)+.008*cos(19.*p.y-1.2*life+4.*flow.y)
+        +.003*sin(33.*p.y+4.*sin(6.*p.x+life));
       float threads=1.;
       if(fluid.y>.001){
         vec2 m=.5*(pane.xy+pane.zw);
@@ -120,7 +135,7 @@
       }
       float liquid=smoothstep(.005,.041,-d);
       float slope=mix(1.,.57,smoothstep(0.,.036,-d));
-      float height=sqrt(max(.0,-d))*.139*slope+.39*sqrt(.5*(hgt+sqrt(hgt*hgt+.000006))+.00013)+liquid*ripple;
+      float height=sqrt(max(.0,-d))*.139*slope+.52*sqrt(.5*(hgt+sqrt(hgt*hgt+.000006))+.00013)+liquid*ripple;
       height+=.0021*sin(29.*p.y+3.*sin(p.x*17.-t)+t)*liquid;
       float delta=min(size.x,size.y);
       vec3 N=normalize(vec3(-dFdx(height)*delta,-dFdy(height)*delta,.7));
@@ -214,7 +229,7 @@
       if(canvas.width!==width||canvas.height!==height){
         canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);
       }
-      time+=dt*(.68-.29*k);
+      time+=dt*(.89-.28*k);
       const follow=1-exp(-dt*(13-6*k));
       x+=(gx-x)*follow; y+=(gy-y)*follow;
       if(held){

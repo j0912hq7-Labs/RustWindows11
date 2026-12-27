@@ -1,5 +1,5 @@
-// A shallow liquid surface seen from above. A moving contact thins the
-// meniscus between two bodies, followed by capillary rejoining on release.
+// A shallow liquid surface with a circulating capillary wave and a separate
+// meniscus for direct contact.
 window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,still}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'default'});
   if(!gl||!window.SVStudio)return false;
@@ -12,6 +12,7 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
     uniform vec4 alloy;
     uniform vec4 gesture;
     uniform vec4 axis;
+    uniform vec3 tide;
     uniform float ember;
     out vec4 color;
     ${window.SVStudio}
@@ -19,17 +20,34 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
       float d=max(k-abs(a-b),0.);return min(a,b)-.25*d*d/k;
     }
     float folds(vec2 p,float clock){
-      vec2 w=p+vec2(.01*cos(6.*p.y+clock),.017*sin(4.*p.x+.6*clock));
+      vec2 w=p+vec2(.105*sin(3.8*p.y-1.23*clock)+.039*cos(6.*p.x+.92*clock),
+                    .092*cos(3.5*p.x+.94*clock)+.035*sin(5.*p.y-1.36*clock));
       float rad=sqrt(dot(w,w)+.003);
       vec2 k=w*mat2(.996,.089,-.089,.996);
       vec2 tile=sqrt(k*k+.0019)-vec2(.325,.3);
-      float r=pow(pow(tile.x*tile.x,2.)+pow(tile.y*tile.y,2.)+.000018,.25);
+      vec2 square=tile*tile;
+      float r=sqrt(sqrt(dot(square,square)+.000018));
       float panel=.36-sqrt(r*r+.001);
-      float a=cos(19.6*rad-1.9*clock+.55*sin(5.*w.x+3.*w.y));
-      float b=cos(10.*k.x+.19*sin(clock))*cos(10.*k.y+.25*cos(clock));
-      float rip=cos(33.*r-clock*1.24);
-      float veins=sin(34.*rad-clock*1.8+.68*b);
-      return .012*a+.013*b+.010*rip+.009*veins+.059*panel+.017*sin(4.*w.y-.4*clock);
+      float a=cos(14.4*rad-1.9*clock+.55*sin(5.*w.x+3.*w.y));
+      float b=cos(7.8*k.x+.19*sin(clock))*cos(8.2*k.y+.25*cos(clock));
+      float rip=cos(23.*r-clock*1.24);
+      float veins=sin(27.*rad-clock*1.8+.68*b);
+      return .016*a+.015*b+.009*rip+.0038*veins+.059*panel+.017*sin(4.*w.y-.4*clock);
+    }
+    float capillary(vec2 p,float swell){
+      vec2 crossCurrent=vec2(-tide.y,tide.x);
+      float along=dot(p,tide.xy),across=dot(p,crossCurrent);
+      float span=min(.973,.814/max(abs(tide.x),abs(tide.y)));
+      float center=mix(.49,span,swell);
+      float side=.057*sin(t*.87);
+      float lobe=length(vec2((along-center)*.90,(across-side)*1.09))-(.121+.044*swell);
+      float s=clamp((along-.43)/(center-.43),0.,1.);
+      float bend=side*s+(.09+.025*sin(t))*sin(3.14159*s);
+      float ends=2.*s-1.;
+      float neck=mix(.135,.021,swell)+.084*ends*ends;
+      float outside=max(max(.43-along,along-center),0.);
+      float bridge=length(vec2(across-bend,outside))-neck+.157*smoothstep(.72,.99,swell);
+      return meld(lobe,bridge,.042);
     }
     void main(){
       vec2 uv=gl_FragCoord.xy/size;
@@ -44,32 +62,56 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
       float speed=axis.z;
       vec2 delta=p-tip;
       float hand=length(delta);
+      float idle=1.-smoothstep(.015,.72,cut);
+      float swell=tide.z;
       vec2 q=p+cut*.276*a;
       q+=(.13+.14*speed)*force*(1.-cut)*delta*exp(-5.8*hand*hand);
-      q+=.012*vec2(sin(q.y*5.+t),cos(q.x*5.-t*.86));
-      q+=.004*sin(q.yx*8.6+q.xy*3.3+vec2(.76,-.9)*t);
+      q+=idle*(.086*swell*tide.xy+vec2(.026*sin(t*.67),.024*cos(t*.81)));
+      vec2 warp=vec2(sin(3.6*q.y-1.12*t+.61*sin(2.6*q.x+.71*t)),
+                     sin(3.35*q.x+1.04*t+.45*cos(3.*q.y-1.19*t)));
+      q+=(.024+.071*idle)*warp;
       q+=cut*.37*dot(q,a)*a;
-      float rad=length(q*vec2(1.,.989));
-      float mainPool=rad-(.925-.275*cut);
-      float h=folds(q,t);
-      float metric=sqrt(delta.x*delta.x+delta.y*delta.y*.52+.0009);
-      float contact=force*exp(-metric*metric*14.);
-      h+=contact*(.14+.035*cos(27.*metric-t*4.));
-      float foot=dot(tip,a);
-      float radius=mix(.04,.243,smoothstep(.08,.72,cut));
-      float other=length(delta)-radius;
-      float d=meld(mainPool,other,.08+.13*(1.-cut));
-      float s=clamp((along+.16)/max(.1,foot+.16),0.,1.);
-      for(int j=0;j<3;j++){
-        float i=float(j)-1.;
-        float bend=(.06+.06*speed)*sin(3.14159*s)*sin(t*2.+i+.5);
-        float neck=.018+.084*pow(abs(2.*s-1.),2.);
-        float center=mix(i*.23,dot(tip,ortho)+i*radius*.37,s)+bend;
-        float strand=length(vec2(across-center,max(max(-.16-along,along-foot),0.)))-neck*(1.-.43*abs(i));
-        strand+=.6*(1.-smoothstep(.12,.3,cut))+.26*smoothstep(.67,.95,cut);
-        d=meld(d,strand,.054);
-        vec2 bead=p-(a*(.32+.088*i+.02*sin(2.*t+i))+ortho*(i*.146+.038*cos(i+t)));
-        d=meld(d,length(bead)-(.008+.021*abs(i))*cut+.6*(1.-cut),.013);
+      float radius=.878+idle*(.021*cos(t*.82)-.164*swell)-.245*cut;
+      // A skewed four-way fold: currents meet on offset axes and the
+      // four leaves trade volume. Keep direct drags in pointer space.
+      vec2 zeta=q;
+      zeta.y+=idle*(.118*q.x+.078*sin(2.9*q.x-.85*t));
+      zeta.x+=idle*(.089*sin(3.*q.y+.71*t)-.067*q.y);
+      vec2 seams=zeta+idle*vec2(.09*sin(.91*t+3.1*q.y),.12*cos(t*.63+3.3*q.x));
+      vec2 tile=sqrt(seams*seams+.0014);
+      vec2 edge=tile-vec2(.352,.34);
+      vec2 fourth=edge*edge;fourth*=fourth;
+      float rounded=pow(dot(fourth,vec2(1.))+.000035,.25);
+      float corner=rounded-.342+.102*swell-.046*sin(4.*q.x+1.55*t)*cos(4.*q.y+.68*t);
+      float join=length(zeta*vec2(.95,1.27))-.277+.156*cos(1.06*t);
+      float d=mix(length(q*vec2(1.,1.03))-radius,meld(corner,join,.12),idle);
+      if(idle>.001){
+        float lobe=capillary(p,swell)+(1.-idle)*.58;
+        d=meld(d,lobe,.048);
+      }
+      float h=folds(q+.065*warp,t);
+      if(force>.001||cut>.001){
+        float metric=sqrt(delta.x*delta.x+delta.y*delta.y*.52+.0009);
+        float contact=force*exp(-metric*metric*14.);
+        h+=contact*(.14+.035*cos(27.*metric-t*4.));
+        float radius=mix(.04,.243,smoothstep(.08,.72,cut));
+        d=meld(d,hand-radius,.08+.13*(1.-cut));
+        if(cut>.09){
+          float foot=dot(tip,a);
+          float s=clamp((along+.16)/max(.1,foot+.16),0.,1.);
+          for(int j=0;j<3;j++){
+            float i=float(j)-1.;
+            float bend=(.06+.06*speed)*sin(3.14159*s)*sin(t*2.+i+.5);
+            float ends=2.*s-1.;
+            float neck=.018+.084*ends*ends;
+            float center=mix(i*.23,dot(tip,ortho)+i*radius*.37,s)+bend;
+            float strand=length(vec2(across-center,max(max(-.16-along,along-foot),0.)))-neck*(1.-.43*abs(i));
+            strand+=.6*(1.-smoothstep(.12,.3,cut))+.26*smoothstep(.67,.95,cut);
+            d=meld(d,strand,.054);
+            vec2 bead=p-(a*(.32+.088*i+.02*sin(2.*t+i))+ortho*(i*.146+.038*cos(i+t)));
+            d=meld(d,length(bead)-(.008+.021*abs(i))*cut+.6*(1.-cut),.013);
+          }
+        }
       }
       float wet=smoothstep(.0,.14,-d);
       float z=.211*sqrt(max(0.,-d))+.052*(1.-exp(min(0.,d)*47.))+h*wet;
@@ -98,7 +140,7 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))return false;
   gl.useProgram(program);
-  for(const key of ['size','gesture','axis','alloy','t','ember'])loc[key]=gl.getUniformLocation(program,key);
+  for(const key of ['size','gesture','axis','tide','alloy','t','ember'])loc[key]=gl.getUniformLocation(program,key);
   const api=window.VenomEngine;
   const {cos,sin,abs,hypot,min,max,exp}=Math;
   const clamp=(x,a=0,b=1)=>max(a,min(b,x));
@@ -109,12 +151,21 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
   let demoTime=-1,quality=1,stable=0,slow=0;
   const alloy=[1,0,0,0];
   function render(){
+    // The swelling front holds briefly at full stretch before flowing back.
+    const rounds=t/8.3;
+    const cycle=rounds%1;
+    const swell=ramp((cycle-.08)/.42)*(1-ramp((cycle-.58)/.36));
+    const direction=.77+.14*sin(t*.53)+.105*sin(t*.93+.32);
+    const turn=ramp((cycle-.94)/.06);
+    const side=Math.floor(rounds)%2===0?turn:1-turn;
+    const heading=direction+(Math.PI-2*direction)*side;
     gl.uniform1f(loc.t,t);
     gl.uniform2f(loc.size,canvas.width,canvas.height);
     gl.uniform4fv(loc.alloy,alloy);
     gl.uniform1f(loc.ember,physics.emberGlow);
     gl.uniform4f(loc.gesture,x,y,pull,cut);
     gl.uniform4f(loc.axis,nx,ny,heat,physics.tension);
+    gl.uniform3f(loc.tide,cos(heading),sin(heading),swell);
     gl.drawArrays(gl.TRIANGLES,0,3);
     canvas.classList.add('live');canvas.parentElement.classList.add('ready');
     stateInfo.separation=cut;stateInfo.attraction=pull;

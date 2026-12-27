@@ -1,15 +1,14 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-en-dark.svg"><img src="docs/readme/intro-en-light.svg" width="740" alt="The Windows desktop, rewritten in Rust"></picture></p>
+# RustWindows11 / SV09
 
-<p align="center">RustWindows11 turns a Windows Server preview build into a Windows client. Arke provides the desktop, taskbar, Start menu and file manager. Argus provides Task Manager. The kernel, drivers, Win32 and Settings come from Windows.</p>
+RustWindows11 turns a Windows Server preview build into a desktop system. Arke rewrites the desktop, taskbar, Start menu and file manager in Rust. Argus rewrites Task Manager. The kernel, drivers, Win32 and Settings come from Windows.
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-launch-en-dark.svg"><img src="docs/readme/intro-launch-en-light.svg" width="164" alt="Open web desktop"></picture></a> &nbsp; <a href="#install"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-secondary-en-dark.svg"><img src="docs/readme/intro-secondary-en-light.svg" width="164" alt="Download SV09 ISO"></picture></a></p>
+**[Try the web desktop](https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en)** · [Download the SV09 ISO](#install) · [Get the source](#build)　|　[中文](README.md) · **English** · [한국어](README.ko.md)
 
-<p align="center"><a href="README.md">中文</a> &nbsp;·&nbsp; <b>English</b> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a></p>
+[![SV09 web desktop with the two-column Start menu open](docs/readme/sv09-desk.webp)](https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en)
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><img src="docs/readme/sv09-ripple.webp" width="740" alt="Silver liquid-metal artwork for RustWindows11 SV09"></a></p>
+[Desktop controls](#web) · [System layers](#architecture) · [Recordings](#footage) · [Changelog](CHANGES.en.md) · [Project website](https://j0912hq7-labs.github.io/RustWindows11/en.html) · [More by the author](https://j0912hq7-labs.github.io/j0912hq7-Labs/en.html)
 
-<p align="center"><a href="#build"><b>Get the source</b></a> &nbsp;·&nbsp; <a href="#web">Desktop controls</a> &nbsp;·&nbsp; <a href="#architecture">System layers</a> &nbsp;·&nbsp; <a href="#footage">Recordings</a> &nbsp;·&nbsp; <a href="CHANGES.en.md">Changelog</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/en.html">Project website</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/en.html">More projects by the author</a></p>
-<p align="center"><a href="#safe">Before going online</a> &nbsp;·&nbsp; <a href="#getlogs">Diagnostics</a> &nbsp;·&nbsp; <a href="#report">Feedback &amp; contact</a> &nbsp;·&nbsp; <a href="#license">Copyright &amp; licences</a></p>
+[Before going online](#safe) · [Diagnostics](#getlogs) · [Feedback & contact](#report) · [Copyright & licences](#license)
 
 <a id="testing"></a>
 
@@ -23,7 +22,7 @@ The web desktop follows the SV09 source and virtual-machine recordings. Open two
 
 <p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><img src="docs/readme/sv09-motion.webp" width="846" alt="The SV09 web desktop with the task switcher over open windows and liquid-metal wallpaper"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en">Captured in the SV09 web desktop · Click to try it</a></sub></p>
 
-1. **Start and the taskbar.** Open the two-column Start menu from the taskbar. Click a taskbar icon to return to an app.
+1. **Start and the taskbar.** Open the two-column Start menu to find eight frequently used apps (Arke File Explorer, Argus Task Manager, Notepad, Windows PowerShell, Command Prompt, Event Viewer, Paint and Snipping Tool). Click a taskbar icon to return to an app, or right-click it to pin or unpin it.
 2. **Switch windows.** Hold <kbd>Alt</kbd> and press <kbd>Q</kbd> to change the selection. Release <kbd>Alt</kbd> to switch to that window.
 3. **Snap side by side.** Drag a window by its title bar to the left or right edge, then release it when the layout preview appears.
 4. **Drag through liquid metal.** The metal draws into strands along the window edges. Try dragging at different speeds and changing direction to see how the metal flows back after release.
@@ -33,7 +32,7 @@ The web desktop follows the SV09 source and virtual-machine recordings. Open two
 
 Arke’s favourites and vertical tabs and Argus’s process and performance views also follow SV09.
 
-1. **Right-click the desktop.** Open the menu from an empty spot to refresh, arrange icons or create a folder.
+1. **Right-click the desktop.** Open the menu from an empty spot to refresh, arrange icons or create a folder. You can also right-click an app in Start to pin it to the taskbar.
 2. **Select multiple items.** Drag a box across desktop icons. Hold <kbd>Ctrl</kbd> and click to add or remove items. In Arke, hold <kbd>Shift</kbd> and click to select a range.
 3. **Move files.** In Arke, drag selected sample files onto the desktop, into a folder or to the Recycle Bin.
 

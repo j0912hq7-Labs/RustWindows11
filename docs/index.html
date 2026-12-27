@@ -7,7 +7,7 @@
 <meta property="og:title" content="RustWindows11 · 用 Rust 重写 Windows 桌面">
 <meta property="og:description" content="从 Windows Server 转为桌面系统，用 Rust 重写开始菜单、任务栏、文件管理器和任务管理器。 目前只在作者自己的电脑上用过，还需要大量测试。">
 <meta property="og:type" content="website"><meta property="og:url" content="https://j0912hq7-labs.github.io/RustWindows11/">
-<meta property="og:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=ag3"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=ag3">
+<meta property="og:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv4"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv4">
 <meta name="theme-color" content="#050608"><link rel="icon" href="favicon.svg?v=flow27a" type="image/svg+xml"><link rel="icon" href="venom-mark.png?v=flow27a" type="image/png">
 <link rel="preload" href="fonts/geist-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=flow27a"><link rel="stylesheet" href="os.css?v=flow27a">
@@ -20,13 +20,20 @@
 <link rel="stylesheet" href="svargus.css?v=sv09g1">
 <link rel="stylesheet" href="svbar.css?v=ag3">
 <link rel="stylesheet" href="specimen.css?v=ag3">
-<link rel="preload" href="readme/sv09-liquid.webp?v=atelier1" as="image">
+<link rel="preload" href="readme/sv09-liquid.webp?v=sv4" as="image">
 
 <link rel="stylesheet" href="svcycle.css?v=ag3">
 <link rel="stylesheet" href="svsnap.css?v=ag3">
 <link rel="stylesheet" href="svpaint.css?v=ag3">
 <link rel="stylesheet" href="edition.css?v=ag3">
-<link rel="stylesheet" href="atelier.css?v=ag3">
+<link rel="stylesheet" href="atelier.css?v=sv4">
+<link rel="stylesheet" href="svicons.css?v=sv4">
+<link rel="stylesheet" href="svtools.css?v=sv4">
+<link rel="stylesheet" href="svpanel.css?v=sv4">
+<link rel="stylesheet" href="svcontext.css?v=sv4">
+<link rel="stylesheet" href="svtray.css?v=sv4">
+<link rel="stylesheet" href="svstart.css?v=sv4">
+<link rel="stylesheet" href="svshell.css?v=sv4">
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -42,14 +49,15 @@
 <section class="hero">
   <div class="wrap stage">
     <div class="intro">
-      <h1>用 Rust 重写 Windows 桌面</h1>
+      <div class="sv-release">SV09 <i></i> 29716.1001</div>
+      <h1>用 Rust 重写<span>Windows 桌面</span></h1>
       <p>从 Windows Server 转制而来。用 Rust 重写的 Arke 接管桌面、开始菜单和文件管理器，Argus 接管任务管理器。</p>
-      <div class="go"><a class="btn btn-ember" href="#desktop-os"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>启动网页桌面</a><a class="btn hero-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 ISO</a></div>
+      <div class="go"><a class="btn btn-ember" href="a/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>启动网页桌面</a><a class="btn hero-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 ISO</a></div>
     </div>
     <div class="machine">
       <div class="orbital" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="sculpture" aria-hidden="true">
-        <img src="readme/sv09-liquid.webp?v=atelier1" alt="" fetchpriority="high" width="1600" height="850">
+        <img src="readme/sv09-liquid.webp?v=sv4" alt="" fetchpriority="high" width="1052" height="877">
         <canvas id="venom-canvas"></canvas>
       </div>
       <div class="hero-metal-tools">
@@ -107,12 +115,15 @@ sc.exe config luafv start= auto</pre></li></ol><p>重启后，需要管理员权
 </main>
 <script type="application/json" id="clips">{"list": [["start", "开始菜单", "按一下 Win 键，打拼音找到画图，回车就打开。"], ["switch", "切换窗口", "Alt+Tab 和 Win+Tab 都带缩略图，鼠标也能点。"], ["arke", "文件管理器", "开标签页、切标签页，把照片直接拖到桌面。"], ["argus", "任务管理器", "看进程、看性能，开机启动项可以关掉，也可以再打开。"], ["recover", "桌面自己回来", "强行结束桌面程序，约一秒后任务栏和图标自己回来，开着的窗口还在。"], ["firewall", "一条命令开防火墙", "防火墙默认是关的。敲一条命令，约 3 秒后红盾变绿盾。"], ["boot", "开机到桌面", "从开机画面到桌面。"]], "keys": []}</script>
 <script src="silver.js?v=ag3" defer></script>
-<script src="flux.js?v=ag3" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=ag3" defer></script>
+<script src="flux.js?v=sv4" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=ag3" defer></script>
 <script src="files.js?v=sv09g1" defer></script>
-<script src="os-apps.js?v=ag3" defer></script>
+<script src="os-apps.js?v=sv4" defer></script>
 <script src="svargus.js?v=sv09g1" defer></script>
-<script src="metal-wall.js?v=ag3" defer></script>
-<script src="os-shell.js?v=ag3" defer></script>
+<script src="metal-wall.js?v=sv4" defer></script>
+<script src="svicons.js?v=sv4" defer></script>
+<script src="svtools.js?v=sv4" defer></script>
+<script src="svpanel.js?v=sv4" defer></script>
+<script src="os-shell.js?v=sv4" defer></script>
 <script src="page.js?v=sv09g1" defer></script>
 <script src="entry.js?v=ag3" defer></script>
 <script src="demo-data.js?v=20261226v3" defer></script><script src="player.js?v=flow27a" defer></script>

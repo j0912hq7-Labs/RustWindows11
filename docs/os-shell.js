@@ -60,7 +60,7 @@
   const LAYOUT_SHORTCUT = 'Alt+Shift+L';
   const DESKTOP_SHORTCUT = 'Alt+Shift+D';
   const WORKSPACE_SHORTCUT = 'Alt+Shift+W';
-  const DESKTOP_GRID = { width: 104, height: 76, gapX: 6, gapY: 4, insetX: 10, insetY: 9 };
+  const DESKTOP_GRID = { width: 104, height: 86, gapX: 6, gapY: 10, insetX: 8, insetY: 5 };
   const DESKTOP_VIEW_SIZES = {
     small: { width: 90, height: 63 },
     medium: {},
@@ -89,6 +89,45 @@
       cancel: '취소', save: '저장', invalidName: '사용 중이지 않은 올바른 이름을 입력하세요', noPaste: '파일을 잘라내거나 복사하세요', selectAll: '모두 선택'
     }
   };
+
+  const SV_CONTEXT_COPY = {
+    'zh-CN': {
+      auto: '自动排列图标(A)', grid: '将图标与网格对齐(I)', modified: '修改日期', folder: '文件夹(F)',
+      text: '文本文档', newText: '新建文本文档', cmd: '在此处打开命令窗口',
+      adminCmd: '在此处打开命令窗口 (管理员)', adminPs: '在终端中打开 (管理员)', display: '显示设置(D)',
+      reveal: '在文件资源管理器中定位', path: '复制文件地址(A)', shortcut: '创建快捷方式(S)', shortcutSuffix: ' - 快捷方式',
+      properties: '属性(R)', empty: '清空回收站(B)', confirm: '永久删除回收站中的全部项目？',
+      openWith: '打开方式(H)…', edit: '使用 Notepad3 编辑', deleted: '回收站已清空',
+      items: '项目数', location: '位置', name: '名称', kind: '项目类型', size: '大小', copiedPath: '文件地址已复制',
+      target: '目标', missing: '找不到快捷方式的目标', more: '显示更多选项', download: '保存文本副本',
+      close: '关闭', confirmDelete: '删除', view: '查看(V)', sort: '排序方式(O)', refresh: '刷新(E)',
+      new: '新建(W)', large: '大图标(R)', medium: '中等图标(M)', small: '小图标(N)',
+      personalize: '个性化(R)', open: '打开(O)', delete: '删除(D)'
+    },
+    en: {
+      auto: 'Auto arrange icons', grid: 'Align icons to grid', modified: 'Date modified', folder: 'Folder',
+      text: 'Text Document', newText: 'New Text Document', cmd: 'Open command window here',
+      adminCmd: 'Open command window here (Admin)', adminPs: 'Open in Terminal (Admin)', display: 'Display settings',
+      reveal: 'Show in File Explorer', path: 'Copy as path', shortcut: 'Create shortcut', shortcutSuffix: ' - Shortcut',
+      properties: 'Properties', empty: 'Empty Recycle Bin', confirm: 'Permanently delete every item in the Recycle Bin?',
+      openWith: 'Open with…', edit: 'Edit with Notepad3', deleted: 'Recycle Bin emptied',
+      items: 'Items', location: 'Location', name: 'Name', kind: 'Item type', size: 'Size', copiedPath: 'Path copied',
+      target: 'Target', missing: 'The shortcut target could not be found', more: 'Show more options', download: 'Save a text copy',
+      close: 'Close', confirmDelete: 'Delete'
+    },
+    ko: {
+      auto: '아이콘 자동 정렬', grid: '아이콘을 그리드에 맞춤', modified: '수정한 날짜', folder: '폴더',
+      text: '텍스트 문서', newText: '새 텍스트 문서', cmd: '여기서 명령 창 열기',
+      adminCmd: '여기서 명령 창 열기(관리자)', adminPs: '터미널에서 열기(관리자)', display: '디스플레이 설정',
+      reveal: '파일 탐색기에서 표시', path: '경로로 복사', shortcut: '바로 가기 만들기', shortcutSuffix: ' - 바로 가기',
+      properties: '속성', empty: '휴지통 비우기', confirm: '휴지통의 모든 항목을 영구적으로 삭제하시겠습니까?',
+      openWith: '연결 프로그램…', edit: 'Notepad3로 편집', deleted: '휴지통을 비웠습니다',
+      items: '항목', location: '위치', name: '이름', kind: '항목 유형', size: '크기', copiedPath: '경로가 복사되었습니다',
+      target: '대상', missing: '바로 가기 대상을 찾을 수 없습니다', more: '더 많은 옵션 표시', download: '텍스트 사본 저장',
+      close: '닫기', confirmDelete: '삭제', delete: '삭제'
+    }
+  };
+
   const DESKTOP_ART = {
     folder: '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 10a2 2 0 0 1 2-2h9l4 3h13a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#ae7b28" stroke="#f5ce8a"/><path d="M3 15h29l-1 13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#efbd58" stroke="#ffe3a6"/><path d="M5 17h23M6 28h23" fill="none" stroke="#fff0c0" opacity=".65"/></svg>',
     thispc: '<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="6" width="30" height="21" rx="2" fill="#283e53" stroke="#c3d8e3"/><rect x="5.5" y="8.5" width="25" height="15.5" rx=".5" fill="#4eaace"/><path d="M6 23 29 9H6Z" fill="#9ddbf0" opacity=".58"/><path d="M15 27h6v4h5v1H10v-1h5Z" fill="#b8c4d1" stroke="#728397"/></svg>',
@@ -121,7 +160,8 @@
   function createDesktop(number) {
     return {
       number, activeWinId: null, showingDesktop: false, selectedIcons: new Set(),
-      iconAnchor: null, sortIcons: '', iconSize: 'medium', iconSlots: new Map(), wallpaper: 'venom'
+      iconAnchor: null, sortIcons: 'name', iconSize: 'medium', iconSlots: new Map(),
+      autoArrange: false, snapToGrid: true, iconOffsets: new Map(), wallpaper: 'venom'
     };
   }
 
@@ -180,6 +220,194 @@
     let iconGrid = null;
     let dropTargetEl = null;
 
+    const svText=(zh,en,ko)=>locale==='ko'?ko:locale==='en'?en:zh;
+    const svPrograms={
+      arke:['文件资源管理器','File Explorer','파일 탐색기','explorer.exe'],
+      argus:['任务管理器','Task Manager','작업 관리자','Taskmgr.exe'],
+      notepad:['记事本','Notepad','메모장','notepad.exe'],
+      powershell:['Windows PowerShell','Windows PowerShell','Windows PowerShell','powershell.exe'],
+      cmd:['命令提示符','Command Prompt','명령 프롬프트','cmd.exe'],
+      events:['事件查看器','Event Viewer','이벤트 뷰어','eventvwr.msc'],
+      paint:['画图','Paint','그림판','mspaint.exe'],
+      snip:['截图工具','Snipping Tool','캡처 도구','SnippingTool.exe'],
+      thispc:['此电脑','This PC','내 PC'], network:['网络','Network','네트워크'],
+      settings:['设置','Settings','설정','SystemSettings.exe'],
+      control:['控制面板','Control Panel','제어판','control.exe'],
+      features:['Windows 功能','Windows Features','Windows 기능','OptionalFeatures.exe'],
+      devices:['蓝牙和设备','Bluetooth & devices','Bluetooth 및 장치','ms-settings:bluetooth'],
+      devmgr:['设备管理器','Device Manager','장치 관리자','devmgmt.msc'],
+      registry:['注册表编辑器','Registry Editor','레지스트리 편집기','regedit.exe'],
+      run:['运行','Run','실행'],terminal:['PowerShell 7','PowerShell 7','PowerShell 7','pwsh.exe'],
+      arch:['系统架构','Architecture','시스템 구조'],footage:['SV09 实录','SV09 recordings','SV09 녹화'],
+      info:['属性','Properties','속성']
+    };
+    const svName=id=>Object.hasOwn(svPrograms,id)?svText(...svPrograms[id]):t().apps[id]?.title||String(id||'');
+    const svIcon=id=>window.SV09Icon?.(id)||ICONS[id]||ICONS.file;
+    const svEvents=[];
+    function svLog(text){
+      svEvents.push({time:new Date(),text});
+      if(svEvents.length>250)svEvents.shift();
+    }
+    svLog(svText('已启动 Arke 桌面','Arke desktop started','Arke 바탕 화면 시작'));
+    const toolIds=['notepad','powershell','cmd','events','snip','run'];
+    const panelIds=['control','features','devices','devmgr','registry'];
+    const svSizes={
+      notepad:[674,430],powershell:[705,414],cmd:[698,399],events:[834,518],snip:[550,332],run:[434,243],
+      control:[779,499],features:[525,478],devices:[736,483],devmgr:[681,510],registry:[806,495],info:[430,380]
+    };
+    let svSeq=0;
+    function svRefresh(){
+      const arke=windows.find(w=>w.appId==='arke');
+      if(arke)arke.needsRender=true;
+      renderDesktopIcons();renderWindows();renderTaskbar();
+      if(quickOpen)renderQuickSettings();
+    }
+    function openVirtualItem(item){
+      if(!item)return false;
+      if(item.svAppId){
+        if(['network','thispc'].includes(item.svAppId))openApp('arke',{path:item.svAppId});
+        else launchFromBar(item.svAppId);
+        return true;
+      }
+      if(item.svTargetId){openDesktopShortcut(item);return true;}
+      if(item.typeKey==='text'||typeof item.textContent==='string'){
+        openApp('notepad',{fileId:item.id});return true;
+      }
+      return false;
+    }
+    function svAction(id,action){
+      if(!Object.hasOwn(svPrograms,id))return;
+      const name=svName(id),exe=svPrograms[id][3];
+      if(action==='shortcut'){
+        const items=files.list('desktop');
+        let title=name,suffix=1;
+        while(items.some(i=>i.name===title))title=name+' ('+(++suffix)+')';
+        const entry={id:'sv_link_'+(++svSeq),name:title,typeKey:'lnk',icon:'app',size:'1 KB',svAppId:id,meta:exe||name};
+        items.push(entry);currentDesktop.selectedIcons=new Set([entry.id]);currentDesktop.iconAnchor=entry.id;
+        svRefresh();
+        showToast(svText('已发送到桌面','Added to desktop','바탕 화면에 추가됨'),title);
+      }else if(action==='location'){
+        const path='Programs';
+        const apps=state.arke.fs[path] || (state.arke.fs[path]=[]);
+        for(const key of new Set([...START_APPS,id]))if(!apps.some(i=>i.svAppId===key)){
+          apps.push({id:'sv_program_'+key,name:svName(key),typeKey:'lnk',fixed:true,svAppId:key,icon:'app',size:'1 KB',meta:svPrograms[key]?.[3]||svName(key)});
+        }
+        openApp('arke',{path,fileId:'sv_program_'+id});
+      }else openApp('info',{id,tab:action});
+    }
+    function svSettings(container){
+      const w=windows.find(v=>v.appId==='settings');
+      if(!w)return;
+      const L=svText;
+      const sections={
+        system:L('系统','System','시스템'),display:L('显示','Display','디스플레이'),
+        personalize:L('个性化','Personalization','개인 설정'),taskbar:L('任务栏','Taskbar','작업 표시줄'),
+        network:L('网络','Network','네트워크'),sound:L('声音','Sound','소리'),power:L('电源','Power','전원')
+      };
+      sections.disks=L('磁盘管理','Disk Management','디스크 관리');
+      const page=Object.hasOwn(sections,w.svOptions?.section)?w.svOptions.section:'system';
+      const area=container.querySelector('.rw-settings');
+      const [security,material]=area.querySelectorAll('.rw-card');
+      const btn=(key,label,active=false)=>'<button data-pref="'+key+'" aria-pressed="'+!!active+'">'+esc(label)+'</button>';
+      const opts=(map,selected)=>Object.entries(map).map(([key,v])=>btn(key,v,key===selected)).join('');
+      const desk=currentDesktop;
+      const group=document.createElement('div');
+      group.className='sv-prefs';
+      const compact=root.classList.contains('sv-small-tasks');
+      const live=desk.wallpaper==='venom';
+      const level=state.quick.volume;
+      const info={
+        disks:'<p>Disk 0　·　NTFS　·　120 GB</p><meter min="0" max="120" value="48.2" style="width:100%;height:32px;filter:grayscale(1)"></meter><p>C:　48.2 GB / 120 GB</p>'+btn('drive',L('打开 C 盘','Open C drive','C 드라이브 열기'))+btn('storage',svName('devmgr')),
+        system:'SV09 · 29716.1001 &nbsp; / &nbsp; Arke + Argus',
+        display:stageEl.clientWidth+' × '+stageEl.clientHeight+' px <br>'+L('桌面图标','Desktop icons','바탕 화면 아이콘')+' '+opts({small:desktopCopy().small,medium:desktopCopy().medium,large:desktopCopy().large},desk.iconSize),
+        personalize:opts({venom:t().desktop.wallpaperVenom,classic:t().desktop.wallpaperClassic},desk.wallpaper),
+        taskbar:opts({normal:L('显示标题','Show labels','레이블 표시'),compact:L('仅图标','Icons only','아이콘만')},compact?'compact':'normal'),
+        network:btn('wifi','Wi-Fi · '+(state.quick.wifi?L('已连接','Connected','연결됨'):L('已断开','Offline','연결 안 됨')),state.quick.wifi)+btn('adapters',svName('devmgr')),
+        sound:'<label>'+sections.sound+' <input type="range" min="0" max="100" value="'+level+'" data-output><output>'+level+'%</output></label>',
+        power:opts({sleep:L('睡眠','Sleep','절전'),restart:L('重新启动','Restart','다시 시작'),shutdown:L('关机','Shut down','종료')},'')
+      };
+      group.innerHTML='<nav>'+opts(sections,page)+'</nav><section><small>SV09 · '+L('仅影响网页桌面','Web desktop only','웹 데스크톱에만 적용')+'</small><h3>'+sections[page]+'</h3>'+info[page]+'</section>';
+      security.hidden=page!=='system';material.hidden=page!=='personalize'||!live;
+      area.replaceChildren(group,security,material);container.scrollTop=0;
+      group.onclick=e=>{
+        const key=e.target.closest('button[data-pref]')?.dataset.pref;
+        if(!key)return;
+        if(Object.hasOwn(sections,key))w.svOptions.section=key;
+        if(['small','medium','large'].includes(key)){desk.iconSize=key;layoutDesktopIcons();}
+        if(['classic','venom'].includes(key)){desk.wallpaper=key;stageEl.dataset.wallpaper=key;drawWallpaper();}
+        if(['normal','compact'].includes(key)){root.classList.toggle('sv-small-tasks',key==='compact');renderTaskbar();}
+        if(key==='drive')return openApp('arke',{path:'windows'});
+        if(key==='storage')return openApp('devmgr',{deviceId:'disk'});
+        if(key==='adapters')return openApp('devmgr',{deviceId:'network'});
+        if(key==='wifi'){state.quick.wifi=!state.quick.wifi;renderTaskbar();window.SV09Panel?.sync(state);}
+        if(['sleep','restart','shutdown'].includes(key))return svPower(key);
+        appsMod.renderApp('settings',container,appApi);
+      };
+      group.oninput=e=>{if(e.target.hasAttribute('data-output')){
+        state.quick.volume=Number(e.target.value);
+        group.querySelector('output').value=e.target.value+'%';renderTaskbar();
+      }};
+    }
+    function svInfo(body,win){
+      const {id='thispc',tab}=win.svOptions||{};
+      const name=svName(id),perm=tab==='permissions';
+      const about=svName('info'),security=svText('NTFS 权限','NTFS permissions','NTFS 권한');
+      const caption=svText('网页示例 · 不会修改电脑权限','Web preview · PC permissions are unchanged','웹 예시 · PC 권한은 변경되지 않습니다');
+      body.innerHTML='<div class="sv-info"><header>'+svIcon(id)+'<strong>'+esc(name)+'</strong></header>'+
+        '<nav><button data-view="properties" aria-pressed="'+!perm+'">'+about+'</button><button data-view="permissions" aria-pressed="'+perm+'">'+security+'</button></nav>'+
+        (perm?'<p>Administrator</p><dl>'+[svText('读取','Read','읽기'),svText('执行','Execute','실행'),svText('写入','Write','쓰기')].map((s,i)=>'<dt>'+s+'</dt><dd>'+(i===2?'—':'✓')+'</dd>').join('')+'</dl><small>'+caption+'</small>':
+        '<p>'+esc(svPrograms[id]?.[3] || name)+'</p><dl><dt>SV09</dt><dd>29716.1001</dd><dt>'+svText('位置','Location','위치')+'</dt><dd>'+svText('开始菜单','Start menu','시작 메뉴')+'</dd></dl><button data-view="location">'+svText('打开文件位置','Open file location','파일 위치 열기')+'</button>')+'</div>';
+      body.onclick=e=>{
+        const next=e.target.closest('[data-view]')?.dataset.view;
+        if(next)svAction(id,next);
+      };
+    }
+    function mountSVApp(win,body){
+      win.svDispose?.();win.svDispose=null;
+      const id=win.appId;
+      const api={lang:locale.slice(0,2),state,root,files,events:svEvents,options:win.svOptions||{},
+        open:openApp,close:()=>closeWindow(win.id),refresh:svRefresh,notify:showToast,
+        icon:svIcon,name:svName,captureFrame:()=>drawWallpaper()};
+      if(toolIds.includes(id))win.svDispose=window.SV09Tools.mount(id,body,api);
+      else if(panelIds.includes(id))win.svDispose=window.SV09Panel.mount(id,body,api);
+      else if(id==='info')svInfo(body,win);
+      else appsMod.renderApp(id,body,appApi);
+    }
+    function svPower(action){
+      startOpen=quickOpen=false;
+      closeBarPopup();renderPopovers();renderTaskbar();
+      const status={
+        shutdown:['已关闭网页桌面','Web desktop powered off','웹 데스크톱 종료'],
+        restart:['正在重启网页桌面','Restarting the desktop','웹 데스크톱 다시 시작'],
+        lock:['已锁定','Locked','잠금'],signout:['已注销','Signed out','로그아웃'],
+        sleep:['睡眠','Sleeping','절전'],'switch-user':['切换用户','Switch user','사용자 전환']
+      };
+      if(!Object.hasOwn(status,action))return;
+      const viewport=root.querySelector('.rw-os-viewport');
+      if(root.querySelector('.sv-power-cover'))return;
+      const curtain=document.createElement('div');
+      curtain.className='sv-power-cover';curtain.setAttribute('role','dialog');curtain.tabIndex=-1;
+      const title=svText(...status[action]);
+      const enter=action==='shutdown'?svText('开机','Power on','켜기'):action==='sleep'?svText('唤醒','Wake','깨우기'):svText('登录','Sign in','로그인');
+      curtain.innerHTML='<strong>'+title+'</strong>'+(action==='restart'?'':(action==='shutdown'?'':'<span>'+svIcon('user')+' Administrator</span>')+'<button>'+enter+'</button>');
+      viewport.inert=true;
+      root.querySelector('.rw-bezel').appendChild(curtain);
+      svLog(title);
+      const resume=()=>{
+        if(!curtain.isConnected)return;
+        curtain.remove();viewport.inert=false;
+        renderWorkspace();focusFrontSurface();
+      };
+      curtain.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&action!=='restart')resume();};
+      if(action==='restart'){
+        curtain.focus();triggerRecovery();setTimeout(resume,1080);
+      }else{
+        if(['shutdown','signout'].includes(action)){currentDesktop.showingDesktop=true;renderWorkspace();}
+        const b=curtain.querySelector('button');
+        b.onclick=resume;b.focus({preventScroll:true});
+      }
+    }
+
     function systemDesktopIcons() {
       const labels = t().desktop.icons;
       const copy = desktopCopy();
@@ -188,7 +416,7 @@
         { id: 'thispc', appId: 'arke', openPath: 'thispc', icon: 'thispc', label: labels.thispc },
         { id: 'network', appId: 'arke', openPath: 'network', icon: 'network', label: copy.network },
         { id: 'recycle', appId: 'arke', openPath: 'recycle', dest: 'recycle', icon: 'recycle', label: labels.recycle },
-        { id: 'settings', appId: 'settings', icon: 'settings', label: copy.settings }
+        { id: 'settings', appId: 'control', icon: 'settings', label: copy.settings }
       ];
     }
 
@@ -201,11 +429,11 @@
     const workspaceCopy = () => WORKSPACE_COPY[locale];
     const desktopCopy = () => DESKTOP_MENU_COPY[locale];
     const desktopName = (desk) => workspaceCopy().desktop.replace('{n}', desk.number);
-    const windowIcon = (win) => win.appId === 'arke' ? '<img class="sv-app-icon" alt="" src="assets/arke.png">' :
-      win.appId === 'argus' ? '<img class="sv-app-icon" alt="" src="assets/argus.svg">' : ICONS[win.appId === 'arch' && state.arch.tab === 'paint' ? 'paint' : win.appId];
+    const windowIcon = win => svIcon(({info:'text',control:'panel'})[win.appId]||appTaskbarId(win));
 
     // Default staggered bounds cleanly separated from the left icon column (Column 1 <= 136px)
     const DEFAULT_GEOM = {
+      ...Object.fromEntries(Object.entries(svSizes).map(([id,[w,h]],i)=>[id,{x:158+23*(i%5),y:31+22*(i%4),w,h}])),
       arke: { x: 162, y: 20, w: 812, h: 526 },
       argus: { x: 182, y: 32, w: 810, h: 460 },
       terminal: { x: 224, y: 64, w: 700, h: 400 },
@@ -250,7 +478,12 @@
     });
 
     function getAppTitle(win) {
+      const title=appTitle(win);
+      return win.svOptions?.elevated ? svText('管理员','Administrator','관리자')+' · '+title : title;
+    }
+    function appTitle(win) {
       if (win.appId === 'argus') return 'Argus';
+      if (win.appId === 'settings') return svName('settings');
       if (win.appId === 'arke') {
         const tab = state.arke.tabs.find(x => x.id === state.arke.activeTabId);
         if (tab) return files.name(tab.path) + ' - Arke';
@@ -259,7 +492,7 @@
       if (win.appId === 'arch' && state.arch.tab === 'paint') {
         return appsMod.getPaintTitle?.(state, locale) || tt.startMenu.items.paint.name;
       }
-      return tt.apps[win.appId]?.title || win.appId;
+      return tt.apps[win.appId]?.title || svName(win.appId);
     }
 
     function showToast(msg, sub, isAlert) {
@@ -298,6 +531,10 @@
       open: (path) => openApp('arke', { path })
     });
 
+    // The recording starts with just five system icons.
+    for(const f of state.arke.fs.desktop.splice(0)){
+      f.textContent=f.meta||'SV09';state.arke.fs.documents.push(f);
+    }
     function triggerRecovery() {
       // Idempotency lock: repeated triggers during recovery window are no-ops
       if (shellStatus === 'recovering') return false;
@@ -402,7 +639,7 @@
     function atDesktopPoint(e, perform) {
       const before = new Set(files.list('desktop').map(item => item.id));
       const point = stagePoint(e);
-      if (!perform() || !iconGrid) return;
+      if (!perform() || !iconGrid || currentDesktop.autoArrange) return;
       const added = files.list('desktop').map(item => item.id).filter(id => !before.has(id));
       if (!added.length) return;
       const { columns, rows, slots, metrics } = iconGrid;
@@ -429,6 +666,8 @@
 
     const appApi = {
       atDesktopPoint,
+      openVirtualItem,
+      renderPreferences: svSettings,
       openPaint: item => openApp('paint', { image: item }),
       t,
       state,
@@ -550,6 +789,11 @@
       }
 
       const win = windowForApp(appId);
+      if(Object.keys(opts).length||!win.svOptions||appId==='settings'||appId==='events'||win.svOptions.elevated){
+        win.svOptions={...opts};
+        if(Object.hasOwn(svSizes,appId)||appId==='settings')needsRerender=true;
+      }
+      svLog(svText('打开','Opened','열기')+' · '+svName(appTaskbarId(win)));
       if (needsRerender) win.needsRender = true;
       activateWindow(win);
       renderWorkspace();
@@ -629,6 +873,8 @@
       hideTaskPreview();
       const hadFocus = document.activeElement?.closest('.rw-win')?.dataset.winId === winId;
       const [closed] = windows.splice(idx, 1);
+      closed.svDispose?.();
+      svLog(svText('关闭','Closed','닫기')+' · '+svName(appTaskbarId(closed)));
       repairDesktopFocus(closed.desktop);
       renderWorkspace();
       if (hadFocus) (root.querySelector('.rw-win.is-active') || root).focus({ preventScroll: true });
@@ -793,7 +1039,7 @@
       if (!layoutsOpen) return;
       const copy = LAYOUT_COPY[locale];
       const compact = isMobileWidth(root);
-      const apps = Object.keys(DEFAULT_GEOM);
+      const apps = Object.keys(DEFAULT_GEOM).filter(id=>id!=='info');
       const local = desktopWindows();
       const ordered = local.sort((a, b) => b.z - a.z);
       const snappedRight = ordered.find((w) => w.snapped === 'right')?.appId;
@@ -862,6 +1108,7 @@
       const layer = desktopIconsLayer;
       const icons = Array.from(layer.querySelectorAll('.rw-desk-icon'));
       const size = currentDesktop.iconSize;
+      for (const icon of icons) applyDesktopIconOffset(icon);
       const metrics = { ...DESKTOP_GRID, ...DESKTOP_VIEW_SIZES[size] };
       layer.dataset.iconSize = size;
       for (const [property, value] of Object.entries(metrics)) {
@@ -894,8 +1141,15 @@
         applyIconSlot(icon, slot);
       };
 
+      if (currentDesktop.autoArrange) {
+        const order = (icon) => {
+          const slot = currentDesktop.iconSlots.get(icon.dataset.iconId);
+          return slot ? slot.column * rows + slot.row : Infinity;
+        };
+        icons.sort((a, b) => order(a) - order(b));
+      }
       // Keep visible manual cells when the desktop temporarily gets smaller.
-      for (const icon of icons) {
+      for (const icon of currentDesktop.autoArrange ? [] : icons) {
         const slot = currentDesktop.iconSlots.get(icon.dataset.iconId);
         if (slot && slot.column < columns && slot.row < rows && !occupied.has(slot.column * rows + slot.row)) {
           place(icon, slot);
@@ -908,6 +1162,12 @@
         place(icon, { column: Math.floor(nextCell / rows), row: nextCell % rows });
       }
       iconGrid = { columns, rows, slots, occupied, metrics };
+    }
+
+    function applyDesktopIconOffset(icon) {
+      const offset = currentDesktop.iconOffsets.get(icon.dataset.iconId);
+      icon.style.setProperty('--sv-icon-x', (offset?.x || 0) + 'px');
+      icon.style.setProperty('--sv-icon-y', (offset?.y || 0) + 'px');
     }
 
     function applyIconSlot(el, { column, row }) {
@@ -1094,13 +1354,14 @@
       const origin = stagePoint(e);
       const scrollAtStart = desktopIconsLayer.scrollTop;
       const dropMarker = desktopIconsLayer.querySelector('.rw-desk-drop');
-      const { width, height, gapX, gapY } = grid?.metrics || DESKTOP_GRID;
+      const { width, height, gapX, gapY, insetX, insetY } = grid?.metrics || DESKTOP_GRID;
       let draggedIcons = [];
       let draggedIds = [];
       let fileIds = [];
       let position = null;
       let destination = '';
       let canPlace = false;
+      let freeDelta = null;
       let copy = false;
 
       function move(event) {
@@ -1142,8 +1403,10 @@
           anchorMoved = after.column !== before.column || after.row !== before.row;
           applyIconSlot(dropMarker, after);
         }
-        canPlace = !destination && onDesktop && anchorMoved;
-        dropMarker.hidden = !canPlace;
+        const free = grid && !currentDesktop.snapToGrid && !currentDesktop.autoArrange;
+        freeDelta = free ? { x: dx, y: dy } : null;
+        canPlace = !destination && onDesktop && (anchorMoved || free);
+        dropMarker.hidden = !canPlace || free;
 
         const copyText = desktopCopy();
         desktopDragLabel.hidden = !destination && !canPlace;
@@ -1166,7 +1429,23 @@
         if (!drop || !draggedIcons.length) return;
         if (destination === 'recycle') files.remove(fileIds);
         else if (destination) files.move(fileIds, destination, copy);
-        else if (canPlace) applyTranslatedSlots(grid, position);
+        else if (canPlace) {
+          if (freeDelta) {
+            for (const [movedId, to] of position) {
+              const from = grid.slots.get(movedId);
+              const before = currentDesktop.iconOffsets.get(movedId) || { x: 0, y: 0 };
+              const maxX = Math.max(0, (width + gapX) / 2 - 1);
+              const maxY = Math.max(0, (height + gapY) / 2 - 1);
+              currentDesktop.iconOffsets.set(movedId, {
+                x: clamp(before.x + freeDelta.x - (to.column - from.column) * (width + gapX),
+                  to.column === 0 ? -insetX : -maxX, to.column === grid.columns - 1 ? insetX : maxX),
+                y: clamp(before.y + freeDelta.y - (to.row - from.row) * (height + gapY),
+                  to.row === 0 ? -insetY : -maxY, to.row === grid.rows - 1 ? insetY : maxY)
+              });
+            }
+          }
+          applyTranslatedSlots(grid, position);
+        }
       });
     }
 
@@ -1174,23 +1453,35 @@
       if (!button) return;
       const { appId, openPath, fileId } = button.dataset;
       const image = fileId && files.get(fileId);
+      if(openVirtualItem(image))return;
       if (image?.frame) return openApp('paint', {image});
       openApp(appId, { path: openPath || undefined, fileId: openPath === 'desktop' ? fileId : undefined });
     }
+
+    const desktopModified = new Map();
 
     function renderDesktopIcons() {
       if (desktopIconGesture) cancelGesture?.();
       const layer = desktopIconsLayer;
       const focusedId = document.activeElement?.closest('.rw-desk-icon')?.dataset.iconId;
-      const items = files.list('desktop').map((item) => ({
-        id: item.id, fileId: item.id, appId: 'arke', openPath: item.path || 'desktop', dest: item.path,
-        icon: item.path ? 'folder' : 'file', label: item.name, type: item.typeKey
-      }));
+      const items = files.list('desktop').map((item) => {
+        const previous = desktopModified.get(item.id);
+        if (previous?.name !== item.name || previous?.text !== item.textContent) {
+          desktopModified.set(item.id, { name: item.name, text: item.textContent, time: item.modified || Date.now() });
+        }
+        return {
+          id: item.id, fileId: item.id, appId: 'arke', openPath: item.path || 'desktop', dest: item.path,
+          icon: item.path ? 'folder' : 'file', label: item.name, type: item.typeKey,
+          modified: desktopModified.get(item.id).time
+        };
+      });
       if (currentDesktop.sortIcons) {
         const byName = (a, b) => a.label.localeCompare(b.label, locale, { numeric: true });
-        items.sort(currentDesktop.sortIcons === 'type'
-          ? (a, b) => String(a.type).localeCompare(String(b.type), locale) || byName(a, b)
-          : byName);
+        const comparators = {
+          type: (a, b) => String(a.type).localeCompare(String(b.type), locale) || byName(a, b),
+          modified: (a, b) => b.modified - a.modified || byName(a, b)
+        };
+        items.sort(comparators[currentDesktop.sortIcons] || byName);
       }
       const allIcons = [...systemDesktopIcons(), ...items];
       const visibleIds = new Set(allIcons.map((icon) => icon.id));
@@ -1198,6 +1489,7 @@
         desk.selectedIcons = new Set(Array.from(desk.selectedIcons).filter((id) => visibleIds.has(id)));
         if (!visibleIds.has(desk.iconAnchor)) desk.iconAnchor = null;
         for (const id of desk.iconSlots.keys()) if (!visibleIds.has(id)) desk.iconSlots.delete(id);
+        for (const id of desk.iconOffsets.keys()) if (!visibleIds.has(id)) desk.iconOffsets.delete(id);
       }
 
       layer.setAttribute('aria-label', desktopCopy().group);
@@ -1205,7 +1497,7 @@
         <button type="button" class="rw-desk-icon" data-icon-id="${esc(icon.id)}" data-app-id="${esc(icon.appId)}"
           data-open-path="${esc(icon.openPath || '')}" data-file-id="${esc(icon.fileId || '')}" ${icon.dest ? `data-file-dest="${esc(icon.dest)}"` : ''}
           title="${esc(icon.label)}" aria-pressed="false">
-          <span class="rw-desk-glyph">${DESKTOP_ART[icon.icon]}</span>
+          <span class="rw-desk-glyph">${svIcon(files.get(icon.fileId)?.svAppId||({profile:'administrator',thispc:'pc',network:'net',recycle:'bin',settings:'panel'})[icon.id]||(icon.icon==='folder'?'folder':'text'))}</span>
           <span class="rw-desk-label">${esc(icon.label)}</span>
         </button>
       `).join('') + '<span class="rw-desk-drop" aria-hidden="true" hidden></span>';
@@ -1393,7 +1685,7 @@
 
         if (isNew || win.needsRender) {
           win.needsRender = false;
-          appsMod.renderApp(win.appId, el.querySelector('.rw-win-body'), appApi);
+          mountSVApp(win,el.querySelector('.rw-win-body'));
         }
       });
       // Tied z-indices put the seam above the snapped windows and below newer floating windows.
@@ -1967,8 +2259,10 @@
       const bounds = anchor?.getBoundingClientRect();
       const stage = stageEl.getBoundingClientRect();
       const pointer = event?.type === 'contextmenu' && (event.clientX || event.clientY);
-      const x = pointer ? event.clientX : bounds?.left ?? stage.left + 8;
-      const y = bounds?.top ?? stage.top + stage.height;
+      const alignRight = panel.classList.contains('rw-sv-calendar') || anchor?.dataset.tb === 'ime';
+      const x = pointer && anchor?.dataset.tb !== 'start' ? event.clientX
+        : alignRight ? bounds?.right ?? stage.right : bounds?.left ?? stage.left + 8;
+      const y = root.querySelector('.rw-taskbar').getBoundingClientRect().top;
       const { x: left, y: top, w, h } = stagePoint({ clientX: x, clientY: y });
       const height = panel.offsetHeight;
       let vertical = top - height - 5;
@@ -1976,7 +2270,7 @@
         const bottom = stagePoint({ clientX: x, clientY: bounds.bottom }).y;
         if (bottom + height + 5 < h) vertical = bottom + 5;
       }
-      panel.style.left = clamp(left, 6, Math.max(6, w - panel.offsetWidth - 6)) + 'px';
+      panel.style.left = clamp(alignRight ? left - panel.offsetWidth : left, 6, Math.max(6, w - panel.offsetWidth - 6)) + 'px';
       panel.style.top = clamp(vertical, 6, Math.max(6, h - height - 6)) + 'px';
     }
 
@@ -1998,6 +2292,7 @@
       const panel = document.createElement('div');
       panel.id = 'rw-sv-bar-popup';
       panel.className = 'rw-sv-bar-popup';
+      panel.dataset.barPopup = kind;
       panel.tabIndex = -1;
       panel.setAttribute('aria-label', label);
       barPopup = {
@@ -2033,7 +2328,7 @@
         const checked = item.current !== undefined;
         return '<button type="button" class="rw-sv-menu-row" role="' + (checked ? 'menuitemradio' : 'menuitem') + '"' +
           (checked ? ' aria-checked="' + item.current + '"' : '') + ' data-menu-index="' + index + '"' +
-          (item.disabled ? ' disabled>' : '>') + '<span class="rw-sv-menu-glyph">' + (item.glyph || '') +
+          (item.disabled ? ' disabled>' : '>') + '<span aria-hidden="true" class="rw-sv-menu-glyph">' + (item.glyph || '') +
           '</span><span>' + esc(item.label) + '</span></button>';
       }).join('');
       panel.onclick = (clickEvent) => {
@@ -2063,7 +2358,51 @@
     }
 
     function taskbarEntries() {
-      return [...new Set([...taskbarPins].filter((id) => id !== 'arke').concat(windows.map((win) => win.appId)))];
+      return [...new Set([...taskbarPins, ...windows.map((win) => win.appId)])];
+    }
+
+    function taskbarWindow(appId) {
+      const matching = windows.filter((win) => win.appId === appId);
+      return matching.find((win) => win.id === currentDesktop.activeWinId)
+        || matching.find((win) => win.desktop === currentDesktop)
+        || matching[0];
+    }
+
+    function fitTaskbar(tb = root.querySelector('.rw-taskbar')) {
+      const band = tb.querySelector('.rw-sv-band');
+      if (!band || !band.clientWidth) return;
+      const more = band.querySelector('[data-tb="more"]');
+      const apps = [...band.querySelectorAll('[data-tb-app]')];
+      const pins = apps.filter((button) => !button.classList.contains('is-open')).length;
+      const tasks = apps.length - pins;
+      const space = band.clientWidth;
+      const gap = 36 * apps.length + 4 * Math.max(0, apps.length - 1) <= space ? 4 : 2;
+      const room = Math.max(0, space - gap * Math.max(0, apps.length - 1));
+      const pinWidth = clamp(Math.floor(room / (apps.length || 1)), 30, 44);
+      const taskWidth = clamp(Math.floor((room - pins * pinWidth) / (tasks || 1)), 30, root.classList.contains('sv-small-tasks')?42:176);
+      const fitting = (limit) => {
+        let used = 0;
+        return apps.findIndex((button, index) => {
+          used += (index ? gap : 0) + (button.classList.contains('is-open') ? taskWidth : pinWidth);
+          return used > limit;
+        });
+      };
+      const overflowing = fitting(space) >= 0;
+      const firstHidden = overflowing ? fitting(space - 30 - gap) : -1;
+      const focused = document.activeElement;
+      band.style.setProperty('--sv-task-gap', gap + 'px');
+      band.style.setProperty('--sv-pin-width', pinWidth + 'px');
+      band.style.setProperty('--sv-task-width', taskWidth + 'px');
+      more.hidden = !overflowing;
+      apps.forEach((button, index) => {
+        button.hidden = firstHidden >= 0 && index >= firstHidden;
+        button.classList.toggle('rw-sv-icon-only', taskWidth < 60);
+      });
+      if (preview?.anchor?.hidden) hideTaskPreview();
+      if (focused?.hidden && band.contains(focused)) {
+        const replacement = overflowing ? more : apps.find((button) => !button.hidden);
+        replacement?.focus({ preventScroll: true });
+      }
     }
 
     function taskbarContext(anchor, event) {
@@ -2071,85 +2410,140 @@
       const words = START_COPY[locale];
       const control = anchor?.dataset.tb;
       const appId = anchor?.dataset.tbApp;
-      const win = appId && windows.find((entry) => entry.appId === appId);
-      const row = (label, run, glyph) => ({ label, run, glyph });
+      const win = appId && taskbarWindow(appId);
+      const row = (label, run) => ({ label, run });
+      const launch = (id, name = svName(id), opts) => row(name, () => openApp(id, opts));
+      const desktop = row(LAYOUT_COPY[locale].desktop, toggleDesktop);
+      const activeTab = () => state.arke.tabs.find((tab) => tab.id === state.arke.activeTabId);
+      const setFileView = (view) => {
+        const tab = activeTab();
+        if (tab) tab.view = view;
+        const opened = openApp('arke');
+        if (opened) {
+          opened.needsRender = true;
+          renderWindows();
+          focusWindowContent(opened.id);
+        }
+      };
+      const fileViews = () => [
+        { ...row(copy.details, () => setFileView('details')), current: activeTab()?.view !== 'grid' },
+        { ...row(copy.grid, () => setFileView('grid')), current: activeTab()?.view === 'grid' }
+      ];
       if (control === 'start') {
         showBarMenu('start-tools', t().taskbar.start, anchor, [
-          row(t().apps.arke.title, () => openApp('arke', { path: 'home' }), startArtwork('arke')),
-          row(t().apps.argus.title, () => openApp('argus'), startArtwork('argus')),
-          row(words.settings, () => openApp('settings'), ICONS.settings), null,
-          row(words.run, () => openApp('terminal'), ICONS.terminal),
-          row(files.name('network'), () => openApp('arke', { path: 'network' }), START_ICONS.network), null,
-          row(LAYOUT_COPY[locale].desktop, toggleDesktop, ICONS.thispc),
-          row(words.restart, triggerRecovery, START_ICONS.power)
+          launch('arke', copy.explorer, { path: 'home' }),
+          launch('argus', copy.taskManager),
+          launch('settings', words.settings), null,
+          launch('powershell', copy.terminal),
+          launch('cmd', copy.commandPrompt), null,
+          launch('settings', copy.powerOptions, { section: 'power' }),
+          launch('settings', copy.system, { section: 'system' }),
+          launch('devmgr'),
+          launch('settings', copy.disks, { section:'disks' }),
+          launch('devmgr', copy.adapters, { deviceId: 'network' }),
+          launch('control'),
+          launch('features'), null,
+          launch('run'),
+          row(copy.lock, () => svPower('lock')),
+          row(copy.restart, () => svPower('restart')),
+          row(copy.shutdown, () => svPower('shutdown'))
         ], event);
-      } else if (control === 'files' || (appId === 'arke' && !win)) {
-        const places = ['home', 'windows', 'profile', 'recycle'].map((path) => row(files.name(path), () => openApp('arke', { path })));
-        showBarMenu('arke-places', t().apps.arke.title, anchor, places, event);
+      } else if (control === 'files') {
+        const places = ['home', 'thispc', 'profile', 'recycle'].map((path) => launch('arke', files.name(path), { path }));
+        showBarMenu('arke-places', svName('arke'), anchor, [
+          ...places, null,
+          row(copy.folderOptions, () => {
+            state.arke.arkeSettingsOpen = true;
+            state.arke.showPlaces = false;
+            const opened = openApp('arke');
+            if (opened) {
+              opened.needsRender = true;
+              renderWindows();
+              focusWindowContent(opened.id);
+            }
+          }), null, ...fileViews()
+        ], event);
       } else if (appId) {
         const id = win ? appTaskbarId(win) : appId === 'arch' ? preferredArchApp : appId;
-        const name = win ? getAppTitle(win) : getStartCatalog().find((app) => app.id === id).title;
-        const items = [row(name, win ? () => focusWindowContent(win.id) : () => launchFromBar(id), startArtwork(id))];
-        if (appId !== 'arke') {
-          items.push(row(appPinned(id) ? words.unpin : words.pin, () => {
-            toggleAppPin(id);
-            if (!taskbarEntries().includes(appId)) root.querySelector('.rw-tb-left .rw-tb-app').focus({ preventScroll: true });
-          }, START_ICONS.pin));
-        }
+        const name = win ? getAppTitle(win) : svName(id);
+        const items = [row(svName(id), () => launchFromBar(id))];
+        if (!win) items.push(null);
+        items.push(row(appPinned(id) ? words.unpin : words.pin, () => {
+          toggleAppPin(id);
+          if (!taskbarEntries().includes(appId)) root.querySelector('[data-tb="files"]')?.focus({ preventScroll: true });
+        }));
         if (win) {
           const wc = t().winControls;
+          const matching = windows.filter((item) => item.appId === appId);
+          const close = (ids) => {
+            ids.forEach(closeWindow);
+            (root.querySelector('.rw-taskbar .rw-tb-app.is-active, [data-tb="files"]') || root)
+              .focus({ preventScroll: true });
+          };
           items.push(null,
             row(wc.restore, () => {
               setWindowLayout(win, null);
               focusWindowContent(win.id);
-            }, ICONS.restore),
-            { ...row(wc.minimize, () => minimizeWindow(win.id), ICONS.minimize), disabled: win.minimized },
-            { ...row(wc.maximize, () => {
+            }),
+            row(wc.minimize, () => minimizeWindow(win.id)),
+            row(wc.maximize, () => {
               setWindowLayout(win, 'max');
               focusWindowContent(win.id);
-            }, ICONS.layout), disabled: win.maximized && !win.minimized },
-            row(workspaceCopy().move, (opener) => showOverview(opener, win), ICONS.move), null,
-            row(wc.close, () => {
-              closeWindow(win.id);
-              const next = root.querySelector('.rw-taskbar .rw-tb-app.is-active, .rw-tb-left .rw-tb-app') || root;
-              next.focus({ preventScroll: true });
-            }, ICONS.close)
+            }), null,
+            row(copy.closeWindow, () => close([win.id])),
+            ...(matching.length > 1 ? [row(copy.closeAll, () => close(matching.map((item) => item.id)))] : []),
+            row(copy.endTask, () => close([win.id])), null,
+            row(workspaceCopy().move, (opener) => showOverview(opener, win))
+          );
+        } else {
+          items.push(null,
+            row(copy.openLocation, () => svAction(id, 'location')),
+            row(copy.properties, () => svAction(id, 'properties'))
           );
         }
         showBarMenu('app:' + appId, name, anchor, items, event);
-      } else if (['quick', 'devices', 'volume'].includes(control)) {
-        const title = control === 'devices' ? t().quickSettings.bluetooth : control === 'volume' ? t().quickSettings.volume : copy.wifi;
-        showBarMenu('tray-options', title, anchor, [
-          row(title, () => openQuickPane(control), START_ICONS.network),
-          row(t().quickSettings.openSettings, () => openApp('settings'), ICONS.settings)
+      } else if (control === 'quick') {
+        showBarMenu('tray-options', copy.wifi, anchor, [
+          row(copy.networkFlyout, () => openQuickPane('quick')), null,
+          launch('settings', copy.networkSettings, { section: 'network' }),
+          launch('devmgr', copy.adapters, { deviceId: 'network' })
         ], event);
       } else if (control === 'ime') {
         showTrayLanguages(anchor, event);
+      } else if (control === 'devices' || control === 'volume') {
+        const title = control === 'devices' ? t().quickSettings.bluetooth : t().quickSettings.volume;
+        showBarMenu('tray-options', title, anchor, [
+          row(title, () => openQuickPane(control)),
+          control === 'devices' ? launch('devices') : launch('settings', copy.soundSettings, { section: 'sound' })
+        ], event);
       } else {
         showBarMenu('taskbar-tools', copy.taskbar, anchor, [
-          row(t().apps.argus.title, () => openApp('argus'), startArtwork('argus')), null,
-          row(LAYOUT_COPY[locale].desktop, toggleDesktop, ICONS.thispc),
-          row(workspaceCopy().title, toggleOverview, ICONS.desktops),
-          row(t().desktop.context.refresh, () => {
+          launch('argus', copy.taskManager), null,
+          desktop,
+          row(copy.refresh, () => {
             renderDesktopIcons();
             drawWallpaper();
+            renderTaskbar();
           }), null,
-          row(t().quickSettings.openSettings, () => openApp('settings'), ICONS.settings)
+          launch('settings', copy.taskbarSettings, { section: 'taskbar' }),
+          launch('control'), null, ...fileViews(), null,
+          row(workspaceCopy().title, (opener) => showOverview(opener))
         ], event);
       }
     }
 
     function showTaskbarOverflow(anchor) {
-      const entries = taskbarEntries();
+      const apps = [...root.querySelectorAll('.rw-tb-apps [data-tb-app]')];
+      const entries = apps.filter((button) => button.hidden).map((button) => button.dataset.tbApp);
       if (!entries.length) return;
       showBarMenu('tasks', BAR_COPY[locale].taskList, anchor, entries.map((id) => {
-        const win = windows.find((entry) => entry.appId === id);
+        const win = taskbarWindow(id);
         const target = id === 'arch' ? (win ? appTaskbarId(win) : preferredArchApp) : id;
-        const name = win ? getAppTitle(win) : getStartCatalog().find((app) => app.id === target).title;
+        const name = win ? getAppTitle(win) : svName(target);
         return {
           label: win && win.desktop !== currentDesktop ? name + ' · ' + desktopName(win.desktop) : name,
           run: win ? () => focusWindowContent(win.id) : () => launchFromBar(target),
-          glyph: startArtwork(target),
+          glyph: svIcon(target),
           current: Boolean(win && win.id === currentDesktop.activeWinId && windowIsVisible(win))
         };
       }));
@@ -2228,26 +2622,23 @@
       const copy = BAR_COPY[locale];
       const tb = root.querySelector('.rw-taskbar');
       const entries = taskbarEntries();
-      const arkeOpen = windows.some((win) => win.appId === 'arke');
       const focused = tb.contains(document.activeElement) ? document.activeElement : null;
-      const appScroll = tb.querySelector('.rw-tb-apps')?.scrollLeft ?? 0;
       const now = new Date();
       const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
       const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
 
       const appButton = (appId) => {
-        const win = windows.find((entry) => entry.appId === appId);
+        const win = taskbarWindow(appId);
         const active = win && currentDesktop.activeWinId === win.id && windowIsVisible(win);
         const elsewhere = win && win.desktop !== currentDesktop;
-        const arke = appId === 'arke';
         const id = win ? appTaskbarId(win) : appId === 'arch' ? preferredArchApp : appId;
-        const label = win ? getAppTitle(win) : id === 'paint' ? tt.startMenu.items.paint.name : tt.apps[appId].title;
+        const label = win ? getAppTitle(win) : svName(id);
         const title = elsewhere ? `${label} · ${desktopName(win.desktop)}` : label;
         return `
-          <button type="button" class="rw-tb-app ${arke ? 'rw-tb-arke' : ''} ${win ? 'is-open' : ''} ${active ? 'is-active' : ''}${elsewhere ? ' rw-ws-elsewhere' : ''}"
+          <button type="button" class="rw-tb-app ${win ? 'is-open' : ''} ${active ? 'is-active' : ''}${elsewhere ? ' rw-ws-elsewhere' : ''}"
             data-tb-app="${appId}" title="${esc(title)}" aria-label="${esc(title)}"
             ${win ? 'aria-haspopup="dialog" aria-controls="rw-ws-preview" aria-keyshortcuts="ArrowUp Shift+F10" aria-expanded="false"' : 'aria-keyshortcuts="Shift+F10"'}>
-            ${startArtwork(id)}
+            ${svIcon(id)}
             ${win ? `<span class="rw-tb-app-txt">${esc(label)}</span>` : ''}
             <i class="rw-tb-pill"></i>
           </button>
@@ -2257,41 +2648,29 @@
         <button type="button" class="rw-tray-btn ${flags}${quickOpen && quickPane === id ? ' is-open' : ''}" data-tb="${id}"
           title="${esc(label)}" aria-label="${esc(label)}" aria-expanded="${quickOpen && quickPane === id}" aria-controls="rw-sv-tray-pane">${glyph}</button>
       `;
-      const fw = state.security.firewallOn;
       const desktopLabel = currentDesktop.showingDesktop ? LAYOUT_COPY[locale].resume : LAYOUT_COPY[locale].desktop;
-      const arkeQuick = arkeOpen ? `
-        <button type="button" class="rw-tb-app rw-tb-arke" data-tb="files" title="${esc(tt.apps.arke.title)}"
-          aria-label="${esc(tt.apps.arke.title)}" aria-keyshortcuts="Shift+F10">${startArtwork('arke')}</button>` : appButton('arke');
+      const imeLabel = BAR_COPY[locale].ime;
 
       tb.innerHTML = `
         <div class="rw-tb-left">
           <button type="button" class="rw-tb-start${startOpen ? ' is-open' : ''}" data-tb="start" aria-label="${esc(tt.taskbar.start)}"
             title="${esc(tt.taskbar.start)}" aria-expanded="${startOpen}" aria-controls="rw-sv-start-menu" aria-keyshortcuts="Alt+S Control+Space Shift+F10">
-            ${ICONS.win}
+            ${svIcon('start')}
           </button>
-          ${arkeQuick}
+          <button type="button" class="rw-tb-app rw-tb-arke" data-tb="files" title="${esc(copy.explorer)}"
+            aria-label="${esc(copy.explorer)}" aria-keyshortcuts="Shift+F10">${svIcon('arke')}</button>
         </div>
-        <div class="rw-tb-apps">
-          ${entries.map(appButton).join('')}
-        </div>
-        ${entries.length ? `
+        <div class="rw-sv-band">
+          <div class="rw-tb-apps">${entries.map(appButton).join('')}</div>
           <button type="button" class="rw-tray-btn rw-sv-more" data-tb="more" title="${esc(copy.taskList)}" aria-label="${esc(copy.taskList)}"
-            aria-haspopup="menu" aria-expanded="false">${START_ICONS.more}</button>` : ''}
+            aria-haspopup="menu" aria-expanded="false" hidden>${START_ICONS.more}</button>
+        </div>
         <div class="rw-tb-tray">
-          <button type="button" class="rw-tray-btn rw-ws-trigger${overviewOpen ? ' is-open' : ''}" data-tb="desktops" title="${esc(workspaceCopy().title)} (${WORKSPACE_SHORTCUT})"
-            aria-label="${esc(workspaceCopy().title + ' · ' + desktopName(currentDesktop))}" aria-expanded="${overviewOpen}" aria-controls="rw-ws-overview"
-            aria-haspopup="dialog" aria-keyshortcuts="${WORKSPACE_SHORTCUT}"${shellStatus === 'recovering' ? ' disabled' : ''}>
-            ${ICONS.desktops}<span aria-hidden="true">${currentDesktop.number}</span>
-          </button>
-          <button type="button" class="rw-tray-btn rw-fw-badge ${fw ? 'is-safe' : 'is-risk'}" data-tb="firewall"
-            title="${esc(fw ? tt.taskbar.trayFirewallOn : tt.taskbar.trayFirewallOff)}" aria-label="${esc(fw ? tt.taskbar.trayFirewallOn : tt.taskbar.trayFirewallOff)}">
-            ${ICONS.shield}
-          </button>
           <button type="button" class="rw-tray-btn rw-ime-btn" data-tb="ime" title="${esc(tt.taskbar.trayIme)}"
-            aria-haspopup="menu" aria-expanded="false" aria-label="${esc(tt.taskbar.trayIme)}">${esc(tt.langLabel)}</button>
-          ${traySettings('devices', tt.quickSettings.bluetooth, START_ICONS.bluetooth, 'rw-tray-bluetooth' + (state.quick.bluetooth ? '' : ' is-off'))}
-          ${traySettings('quick', copy.wifi, ICONS.thispc, 'rw-tray-network' + (state.quick.wifi ? '' : ' is-off'))}
-          ${traySettings('volume', tt.quickSettings.volume, state.quick.volume ? START_ICONS.volume : START_ICONS.mute, 'rw-tray-audio')}
+            aria-haspopup="menu" aria-expanded="false" aria-label="${esc(tt.taskbar.trayIme)}">${esc(imeLabel)}</button>
+          ${traySettings('devices', tt.quickSettings.bluetooth, svIcon('bluetooth'), 'rw-tray-bluetooth' + (state.quick.bluetooth ? '' : ' is-off'))}
+          ${traySettings('quick', copy.wifi, svIcon(state.quick.wifi ? 'wired' : 'wifi'), 'rw-tray-network' + (state.quick.wifi ? '' : ' is-off'))}
+          ${traySettings('volume', tt.quickSettings.volume, svIcon(state.quick.volume ? 'sound' : 'muted'), 'rw-tray-audio')}
           <button type="button" class="rw-tray-clock" data-tb="clock" title="${esc(copy.calendar)}"
             aria-label="${esc(copy.calendar)}" aria-haspopup="dialog" aria-expanded="false">
             <b>${esc(timeStr)}</b><span>${esc(dateStr)}</span>
@@ -2301,22 +2680,38 @@
         </div>
       `;
 
-      tb.querySelector('.rw-tb-apps').scrollLeft = appScroll;
-      if (focused) barAnchor(focused).focus({ preventScroll: true });
+      fitTaskbar(tb);
+      if (focused) {
+        const equivalent = barAnchor(focused);
+        (equivalent.hidden ? tb.querySelector('[data-tb="more"]:not([hidden])') || root : equivalent)
+          .focus({ preventScroll: true });
+      }
       if (preview?.anchor && !preview.anchor.isConnected) {
-        preview.anchor = tb.querySelector('[data-tb-app="' + preview.win.appId + '"]');
-        preview.anchor?.setAttribute('aria-expanded', 'true');
-        positionTaskPreview();
+        preview.anchor = tb.querySelector('[data-tb-app="' + preview.win.appId + '"]:not([hidden])');
+        if (preview.anchor) {
+          preview.anchor.setAttribute('aria-expanded', 'true');
+          positionTaskPreview();
+        } else hideTaskPreview();
       }
 
       tb.onclick = (event) => {
+        if (taskbarPressKey && taskbarPressKey === taskbarTargetKey(event.target) && performance.now() < taskbarSuppressClickUntil) {
+          event.preventDefault();
+          taskbarSuppressClickUntil = 0;
+          return;
+        }
         const app = event.target.closest('[data-tb-app]');
         if (app) {
           closeBarPopup();
           hideTaskPreview();
           const id = app.dataset.tbApp;
           if (id === 'arch' && !windows.some((win) => win.appId === 'arch')) launchFromBar(preferredArchApp);
-          else toggleTaskbarApp(id);
+          else {
+            const win = taskbarWindow(id);
+            if (!win) launchFromBar(id);
+            else if (currentDesktop.activeWinId === win.id && windowIsVisible(win) && !isMobileWidth(root)) minimizeWindow(win.id);
+            else focusWindowContent(win.id);
+          }
           return;
         }
         const button = event.target.closest('[data-tb]');
@@ -2325,17 +2720,13 @@
         if (action === 'ime') showTrayLanguages(button);
         else if (action === 'clock') showTrayCalendar(button);
         else if (action === 'more') showTaskbarOverflow(button);
-        else if (action === 'desktops') {
-          closeBarPopup();
-          toggleOverview();
-        } else if (['quick', 'devices', 'volume'].includes(action)) openQuickPane(action);
+        else if (['quick', 'devices', 'volume'].includes(action)) openQuickPane(action);
         else {
           closeBarPopup();
           hideOverview();
           hideTaskPreview();
           if (action === 'files') openApp('arke');
           else if (action === 'desktop') toggleDesktop();
-          else if (action === 'firewall') openApp('settings');
           else if (action === 'start') {
             const opening = !startOpen;
             closeShellPopovers();
@@ -2544,9 +2935,42 @@
     };
 
     const taskbarEl = root.querySelector('.rw-taskbar');
+    let taskbarHold = null;
+    let taskbarPressKey = '';
+    let taskbarSuppressClickUntil = 0;
+    function taskbarTargetKey(target) {
+      const button = target.closest('[data-tb-app], [data-tb]');
+      return button?.dataset.tbApp || button?.dataset.tb || '';
+    }
+    function clearTaskbarHold() {
+      if (taskbarHold) clearTimeout(taskbarHold.timer);
+      taskbarHold = null;
+    }
+    taskbarEl.onpointerdown = (event) => {
+      clearTaskbarHold();
+      if (event.pointerType !== 'touch' || !event.isPrimary || shellStatus !== 'running') return;
+      taskbarPressKey = taskbarTargetKey(event.target);
+      taskbarSuppressClickUntil = 0;
+      const hold = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      hold.timer = setTimeout(() => {
+        if (taskbarHold !== hold || shellStatus !== 'running') return;
+        taskbarSuppressClickUntil = performance.now() + 900;
+        taskbarContext(event.target.closest('[data-tb-app], [data-tb]'), {
+          type: 'contextmenu', clientX: hold.x, clientY: hold.y
+        });
+      }, 520);
+      taskbarHold = hold;
+    };
+    taskbarEl.onpointermove = (event) => {
+      if (taskbarHold?.id === event.pointerId
+        && Math.hypot(event.clientX - taskbarHold.x, event.clientY - taskbarHold.y) > 9) clearTaskbarHold();
+    };
+    taskbarEl.onpointerup = clearTaskbarHold;
+    taskbarEl.onpointercancel = clearTaskbarHold;
+    taskbarEl.onpointerleave = clearTaskbarHold;
     function previewTarget(e) {
       const button = e.target.closest('[data-tb-app]');
-      const win = button && windows.find((item) => item.appId === button.dataset.tbApp);
+      const win = button && taskbarWindow(button.dataset.tbApp);
       return win ? { win, button } : null;
     }
 
@@ -2556,14 +2980,16 @@
       clearTimeout(previewCloseTimer);
       clearTimeout(previewTimer);
       if (preview?.win === target.win) return;
+      if (preview) hideTaskPreview();
       previewTimer = setTimeout(() => {
         if (target.button.isConnected) showTaskPreview(target.win, target.button);
       }, 220);
     };
     taskbarEl.onpointerout = (e) => {
       const target = previewTarget(e);
-      if (!target || target.button.contains(e.relatedTarget) || previewPanel.contains(e.relatedTarget)) return;
-      queuePreviewClose();
+      if (!target || target.button.contains(e.relatedTarget)) return;
+      clearTimeout(previewTimer);
+      if (!previewPanel.contains(e.relatedTarget)) queuePreviewClose();
     };
     function keyboardMenuKey(event) {
       return event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10');
@@ -2585,8 +3011,19 @@
     taskbarEl.oncontextmenu = (event) => {
       if (shellStatus !== 'running') return;
       event.preventDefault();
+      event.stopPropagation();
+      clearTaskbarHold();
+      if (event.pointerType === 'touch' && performance.now() < taskbarSuppressClickUntil) return;
+      if (event.pointerType === 'touch') taskbarSuppressClickUntil = performance.now() + 900;
       taskbarContext(event.target.closest('[data-tb-app], [data-tb]'), event);
     };
+    root.addEventListener('keydown', (event) => {
+      if (shellStatus !== 'running' || event.defaultPrevented || event.isComposing) return;
+      if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.code === 'KeyX') {
+        event.preventDefault();
+        if (!event.repeat) taskbarContext(taskbarEl.querySelector('[data-tb="start"]'), event);
+      }
+    });
     root.addEventListener('pointerdown', (event) => {
       if (barPopup && !barPopup.panel.contains(event.target) && !barPopup.anchor?.contains(event.target)) closeBarPopup();
     }, true);
@@ -2670,19 +3107,34 @@
         taskbar: '任务栏', taskList: '任务栏应用', calendar: '日历', prevMonth: '上个月', nextMonth: '下个月',
         wifi: '网络', connected: '已连接', disconnected: '未连接', on: '已开启', off: '已关闭',
         mute: '静音', unmute: '取消静音', devices: '蓝牙和设备',
-        open: '打开'
+        open: '打开', ime: '中', explorer: '文件资源管理器', taskManager: '任务管理器', terminal: '终端',
+        commandPrompt: '命令提示符', powerOptions: '电源选项', system: '系统', disks: '磁盘管理', adapters: '网络适配器',
+        lock: '锁定', restart: '重启', shutdown: '关机', folderOptions: '文件夹选项', details: '详细信息', grid: '图标',
+        refresh: '刷新外壳', taskbarSettings: '任务栏设置', closeWindow: '关闭窗口', closeAll: '关闭所有窗口',
+        endTask: '结束任务', openLocation: '打开文件所在的位置', properties: '属性',
+        networkFlyout: '打开网络', networkSettings: '网络设置', soundSettings: '声音设置'
       },
       en: {
         taskbar: 'Taskbar', taskList: 'Taskbar apps', calendar: 'Calendar', prevMonth: 'Previous month', nextMonth: 'Next month',
         wifi: 'Network', connected: 'Connected', disconnected: 'Disconnected', on: 'On', off: 'Off',
         mute: 'Mute', unmute: 'Unmute', devices: 'Bluetooth and devices',
-        open: 'Open'
+        open: 'Open', ime: 'EN', explorer: 'File Explorer', taskManager: 'Task Manager', terminal: 'Terminal',
+        commandPrompt: 'Command Prompt', powerOptions: 'Power Options', system: 'System', disks: 'Disk Management', adapters: 'Network Adapters',
+        lock: 'Lock', restart: 'Restart', shutdown: 'Shut down', folderOptions: 'Folder Options', details: 'Details', grid: 'Icons',
+        refresh: 'Refresh shell', taskbarSettings: 'Taskbar settings', closeWindow: 'Close window', closeAll: 'Close all windows',
+        endTask: 'End task', openLocation: 'Open file location', properties: 'Properties',
+        networkFlyout: 'Open network flyout', networkSettings: 'Network settings', soundSettings: 'Sound settings'
       },
       ko: {
         taskbar: '작업 표시줄', taskList: '작업 표시줄 앱', calendar: '달력', prevMonth: '이전 달', nextMonth: '다음 달',
         wifi: '네트워크', connected: '연결됨', disconnected: '연결되지 않음', on: '켜짐', off: '꺼짐',
         mute: '음소거', unmute: '음소거 해제', devices: '블루투스 및 장치',
-        open: '열기'
+        open: '열기', ime: '한', explorer: '파일 탐색기', taskManager: '작업 관리자', terminal: '터미널',
+        commandPrompt: '명령 프롬프트', powerOptions: '전원 옵션', system: '시스템', disks: '디스크 관리', adapters: '네트워크 어댑터',
+        lock: '잠금', restart: '다시 시작', shutdown: '시스템 종료', folderOptions: '폴더 옵션', details: '자세히', grid: '아이콘',
+        refresh: '셸 새로 고침', taskbarSettings: '작업 표시줄 설정', closeWindow: '창 닫기', closeAll: '모든 창 닫기',
+        endTask: '작업 끝내기', openLocation: '파일 위치 열기', properties: '속성',
+        networkFlyout: '네트워크 열기', networkSettings: '네트워크 설정', soundSettings: '소리 설정'
       }
     };
     let startQuery = '';
@@ -2704,34 +3156,60 @@
     };
     const START_COPY = {
       'zh-CN': {
-        frequent: '常用程序', all: '所有程序', back: '返回常用程序', search: '搜索程序和设置…', results: '搜索结果',
-        account: 'SV09 网页会话', mem: '内存', disk: '磁盘', net: '网络', offline: '离线', pin: '固定到任务栏',
-        unpin: '从任务栏取消固定', thispc: '此电脑', desktop: '桌面', recycle: '回收站', network: '网络和设备',
-        settings: '设置', run: '运行命令…', power: '会话', restart: '重启桌面外壳',
-        titles: ['文件资源管理器', '任务管理器', 'PowerShell 7', '控制面板', 'SV09 架构', '桌面实录', '画图']
+        frequent: '常用程序', all: '所有程序', back: '返回常用程序', search: '搜索程序、设置和文件…', results: '搜索结果',
+        account: '本地管理员', mem: '内存', disk: '磁盘', net: '网络', pin: '固定到任务栏', unpin: '从任务栏取消固定',
+        settings: '设置', run: '运行…', power: '电源选项', shutdown: '关机', restart: '重启', sleep: '睡眠', lock: '锁定',
+        signout: '注销', switchUser: '切换用户', more: '更多操作', admin: '以管理员身份运行', shortcut: '发送到桌面（创建快捷方式）',
+        location: '打开文件位置', permissions: 'NTFS 权限', properties: '属性'
       },
       en: {
-        frequent: 'Frequently used', all: 'All programs', back: 'Back to frequently used', search: 'Search programs and settings…', results: 'Search results',
-        account: 'SV09 web session', mem: 'Memory', disk: 'Disk', net: 'Network', offline: 'Offline', pin: 'Pin to taskbar',
-        unpin: 'Unpin from taskbar', thispc: 'This PC', desktop: 'Desktop', recycle: 'Recycle Bin', network: 'Network and devices',
-        settings: 'Settings', run: 'Run command…', power: 'Session', restart: 'Restart desktop shell',
-        titles: ['File Explorer', 'Task Manager', 'PowerShell 7', 'Control Panel', 'SV09 architecture', 'Desktop recordings', 'Paint']
+        frequent: 'Frequently used', all: 'All programs', back: 'Back to frequently used', search: 'Search programs, settings, and files…', results: 'Search results',
+        account: 'Local administrator', mem: 'Memory', disk: 'Disk', net: 'Network', pin: 'Pin to taskbar', unpin: 'Unpin from taskbar',
+        settings: 'Settings', run: 'Run…', power: 'Power options', shutdown: 'Shut down', restart: 'Restart', sleep: 'Sleep', lock: 'Lock',
+        signout: 'Sign out', switchUser: 'Switch user', more: 'More actions', admin: 'Run as administrator', shortcut: 'Send to desktop (create shortcut)',
+        location: 'Open file location', permissions: 'NTFS permissions', properties: 'Properties'
       },
       ko: {
-        frequent: '자주 쓰는 프로그램', all: '모든 프로그램', back: '자주 쓰는 프로그램으로', search: '프로그램 및 설정 검색…', results: '검색 결과',
-        account: 'SV09 웹 세션', mem: '메모리', disk: '디스크', net: '네트워크', offline: '오프라인', pin: '작업 표시줄에 고정',
-        unpin: '작업 표시줄에서 고정 해제', thispc: '내 PC', desktop: '바탕 화면', recycle: '휴지통', network: '네트워크 및 장치',
-        settings: '설정', run: '명령 실행…', power: '세션', restart: '바탕 화면 셸 다시 시작',
-        titles: ['파일 탐색기', '작업 관리자', 'PowerShell 7', '제어판', 'SV09 구조', '바탕 화면 녹화', '그림판']
+        frequent: '자주 쓰는 프로그램', all: '모든 프로그램', back: '자주 쓰는 프로그램으로', search: '프로그램, 설정 및 파일 검색…', results: '검색 결과',
+        account: '로컬 관리자', mem: '메모리', disk: '디스크', net: '네트워크', pin: '작업 표시줄에 고정', unpin: '작업 표시줄에서 고정 해제',
+        settings: '설정', run: '실행…', power: '전원 옵션', shutdown: '종료', restart: '다시 시작', sleep: '절전', lock: '잠금',
+        signout: '로그아웃', switchUser: '사용자 전환', more: '추가 작업', admin: '관리자 권한으로 실행', shortcut: '바탕 화면에 바로 가기 만들기',
+        location: '파일 위치 열기', permissions: 'NTFS 권한', properties: '속성'
       }
     };
-    const START_APPS = ['arke', 'argus', 'terminal', 'settings', 'arch', 'footage', 'paint'];
+    const START_FREQUENT = ['arke', 'argus', 'notepad', 'powershell', 'cmd', 'events', 'paint', 'snip'];
+    const START_PLACES = ['thispc', 'network', 'settings', 'control', 'features', 'devices', 'devmgr', 'registry', 'run'];
+    const START_APPS = [...START_FREQUENT, ...START_PLACES.slice(2), 'terminal', 'arch', 'footage'];
+    const START_EXECUTABLES = new Set(['argus', 'notepad', 'powershell', 'cmd', 'events', 'paint', 'snip', 'settings', 'control', 'features', 'devmgr', 'registry']);
+    const START_ALIASES = {
+      arke: 'wenjian ziyuanguanliqi wj wjzyglq files file explorer.exe',
+      argus: 'renwuguanliqi rwglq argus taskmgr taskmgr.exe',
+      notepad: 'jishiben jsb notepad3 notepad.exe',
+      powershell: 'windows powershell powershell.exe powershell5',
+      cmd: 'minglingtishifu mltf cmd.exe command prompt',
+      events: 'shijianchakanqi sjckq eventvwr eventvwr.exe eventvwr.msc',
+      paint: 'hua tu huatu ht mspaint mspaint.exe',
+      snip: 'jietugongju jt snippingtool snippingtool.exe screenshot',
+      thispc: 'cidiannao cdn computer',
+      network: 'wangluo wl ncpa ncpa.cpl',
+      settings: 'shezhi sz ms-settings s2c-settings',
+      control: 'kongzhimianban kzmb control.exe s2c-control',
+      features: 'windowsgongneng gongneng gn optionalfeatures optionalfeatures.exe',
+      devices: 'lanyaheshebei lanya bluetooth devices',
+      devmgr: 'shebeiguanliqi sbglq device manager devmgmt devmgmt.msc',
+      registry: 'zhucebiao zcb regedit regedit.exe',
+      run: 'yunxing yx run command win+r',
+      terminal: 'zhongduan pwsh pwsh.exe powershell7',
+      arch: 'jiagou architecture',
+      footage: 'shilu sl footage video'
+    };
+
     let preferredArchApp = 'arch';
     const taskbarPins = new Set();
     try {
       const saved = JSON.parse(localStorage.getItem(TASKBAR_PINS_KEY) || 'null');
       if (Array.isArray(saved?.pins)) {
-        saved.pins.filter((id) => id !== 'arke' && id !== 'paint' && START_APPS.includes(id)).forEach((id) => taskbarPins.add(id));
+        saved.pins.filter((id) => id !== 'paint' && START_APPS.includes(id)).forEach((id) => taskbarPins.add(id));
       }
       if (saved?.arch === 'paint') preferredArchApp = 'paint';
     } catch {
@@ -2739,87 +3217,196 @@
     }
 
     function startArtwork(id) {
-      if (id === 'argus') return '<img class="rw-sv-arke-mark" src="assets/argus.svg" width="22" height="22" alt="" draggable="false">';
-      return id === 'arke'
-        ? '<img class="rw-sv-arke-mark" src="assets/arke.png" width="24" height="24" alt="" draggable="false">'
-        : id === 'argus' ? '<img class="rw-sv-app-icon" src="assets/argus.svg" width="24" height="24" alt="" draggable="false">' : ICONS[id];
+      return svIcon(id) || ICONS[id] || '';
     }
 
     function getStartCatalog() {
       const items = t().startMenu.items;
-      const titles = START_COPY[locale].titles;
-      const aliases = [
-        'wenjian ziyuanguanliqi wj explorer arke explorer.exe',
-        'renwuguanliqi rwglq argus taskmgr taskmgr.exe',
-        'mingling minglingtishifu zhongduan powershell pwsh pwsh.exe cmd',
-        'shezhi kongzhimianban kzmb settings control',
-        'jiagou arch architecture',
-        'shilu sl footage video',
-        'huatu ht mspaint paint mspaint.exe'
-      ];
-      return START_APPS.map((id, index) => ({
-        ...items[id], id, title: titles[index], aliases: aliases[index], frequent: !['arch', 'footage'].includes(id)
+      return [...new Set([...START_APPS, ...START_PLACES])].map((id) => ({
+        ...items[id], id, title: svName(id), aliases: START_ALIASES[id] || '', frequent: START_FREQUENT.includes(id)
       }));
+    }
+
+    function normalizeStartQuery(value) {
+      return String(value ?? '').normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
     }
 
     function getStartMatches(q) {
       const catalog = getStartCatalog();
-      const normalize = (value) => value.toLowerCase().normalize('NFKC').trim().replace(/\s+/g, ' ');
-      const norm = normalize(q);
+      const norm = normalizeStartQuery(q);
       if (!norm) {
         return startAllApps
-          ? catalog.sort((a, b) => a.title.localeCompare(b.title, locale, { numeric: true }))
-          : catalog.filter((item) => item.frequent);
+          ? catalog.filter(({ id }) => START_APPS.includes(id)).sort((a, b) => a.title.localeCompare(b.title, locale, { numeric: true }))
+          : catalog.filter(({ frequent }) => frequent);
       }
       const tokens = norm.split(' ');
+      const compact = norm.replace(/\s+/g, '');
       const matched = [];
       for (const item of catalog) {
-        const title = normalize(item.title);
-        const names = normalize(`${item.name} ${item.id} ${item.aliases}`);
-        const haystack = normalize(`${title} ${names} ${item.keywords} ${item.desc}`);
-        const compact = norm.replace(/\s+/g, '');
-        const exactAlias = names.split(' ').includes(compact);
-        if (title === norm || exactAlias) matched.push({ item, rank: 0 });
+        const title = normalizeStartQuery(item.title);
+        const names = normalizeStartQuery(`${item.name || ''} ${item.id} ${item.aliases}`);
+        const haystack = normalizeStartQuery(`${title} ${names} ${item.keywords || ''} ${item.desc || ''}`);
+        if (title === norm || item.id === norm || names.split(' ').includes(compact)) matched.push({ item, rank: 0 });
         else if (title.startsWith(norm)) matched.push({ item, rank: 1 });
         else if (tokens.every((token) => haystack.includes(token))) matched.push({ item, rank: 2 });
       }
       return matched.sort((a, b) => a.rank - b.rank).map(({ item }) => item);
     }
 
+    function getStartFiles(q) {
+      const norm = normalizeStartQuery(q);
+      if (!norm) return [];
+      const tokens = norm.split(' ');
+      return Object.entries(state.arke.fs || {}).flatMap(([path, items]) => {
+        if (path === 'recycle' || !Array.isArray(items)) return [];
+        return items.filter((item) => !item.fixed && !item.shortcutApp && tokens.every((token) => normalizeStartQuery(item.name).includes(token)))
+          .map((item) => ({ item, path }));
+      }).slice(0, 25);
+    }
+
     function renderStartResults(pop) {
       const host = pop.querySelector('.rw-start-results-host');
-      if (!host) return;
-      const sm = t().startMenu;
       const copy = START_COPY[locale];
-      const q = startQuery.trim();
+      const searching = Boolean(normalizeStartQuery(startQuery));
       const matches = getStartMatches(startQuery);
+      const fileMatches = getStartFiles(startQuery);
       const allPrograms = pop.querySelector('[data-start-programs]');
       allPrograms.setAttribute('aria-expanded', String(startAllApps));
       allPrograms.innerHTML = startAllApps
         ? `${START_ICONS.back}<span>${esc(copy.back)}</span>`
         : `${START_ICONS.all}<span>${esc(copy.all)} (${START_APPS.length})</span>${START_ICONS.next}`;
+      const heading = searching ? copy.results : startAllApps ? copy.all : copy.frequent;
+      const programs = matches.map(({ id, title }) => `
+        <div class="rw-start-program" role="listitem">
+          <button type="button" class="rw-start-item" data-start-launch="${id}" title="${esc(title)}"
+            aria-keyshortcuts="Shift+F10">
+            <span class="rw-start-glyph" data-glyph="${id}">${startArtwork(id)}</span>
+            <span class="rw-start-meta"><b>${esc(title)}</b></span>
+          </button>
+          <button type="button" class="rw-start-more" data-start-more="${id}" aria-haspopup="menu"
+            title="${esc(copy.more)}" aria-label="${esc(copy.more + ' · ' + title)}">${START_ICONS.more}</button>
+        </div>`).join('');
+      const itemIcon = (item) => item.path ? DESKTOP_ART.folder : DESKTOP_ART.file;
+      const matchingFiles = fileMatches.map(({ item, path }) => `
+        <div class="rw-start-program" role="listitem">
+          <button type="button" class="rw-start-item" data-start-file="${esc(item.id)}" data-start-path="${esc(path)}" title="${esc(item.name)}">
+            <span class="rw-start-glyph">${itemIcon(item)}</span>
+            <span class="rw-start-meta"><b>${esc(item.name)}</b><small>${esc(files.name(path))}</small></span>
+          </button>
+        </div>`).join('');
       host.innerHTML = `
-        <div class="rw-start-section-title">${esc(q ? copy.results : startAllApps ? copy.all : copy.frequent)}</div>
-        ${matches.length ? `
-          <div class="rw-start-results" role="list">
-            ${matches.map((item, idx) => {
-              const pinned = appPinned(item.id);
-              const pinLabel = (pinned ? copy.unpin : copy.pin) + ' · ' + item.title;
-              return `
-                <div class="rw-start-program" role="listitem">
-                  <button type="button" class="rw-start-item${q && idx === 0 ? ' is-top-hit' : ''}" data-start-launch="${item.id}" aria-keyshortcuts="Shift+F10">
-                    <span class="rw-start-glyph" data-glyph="${item.id}">${startArtwork(item.id)}</span>
-                    <span class="rw-start-meta"><b>${esc(item.title)}</b>${q ? `<small>${esc(item.desc)}</small>` : ''}</span>
-                  </button>
-                  ${item.id === 'arke' ? '' : `
-                    <button type="button" class="rw-start-pin" data-start-pin="${item.id}" aria-pressed="${pinned}"
-                      title="${esc(pinLabel)}" aria-label="${esc(pinLabel)}">${START_ICONS.pin}</button>`}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        ` : `<div class="rw-start-empty">${esc(sm.noResults)}</div>`}
+        <div class="rw-start-section-title">${esc(heading)}</div>
+        ${programs || matchingFiles ? `<div class="rw-start-results" role="list">${programs}${matchingFiles}</div>`
+          : `<div class="rw-start-empty" role="status">${esc(t().startMenu.noResults)}</div>`}
       `;
+    }
+
+    function updateStartVitals(pop) {
+      const hist = state.argus.history;
+      const idleDisk = [2, 2, 5, 2, 2, 3, 2, 38, 4, 3, 2, 3, 2, 86, 5, 2, 2, 4];
+      const values = {
+        cpu: (v) => `${Math.round(v)}%`, mem: (v) => `${(6 * v / 100).toFixed(1)}/6G`,
+        disk: (v) => `${Math.round(v)} KB/s`, net: (v) => `${Math.round(v)} KB/s`
+      };
+      for (const key of ['cpu', 'mem', 'disk', 'net']) {
+        const meter = pop.querySelector(`[data-meter="${key}"]`);
+        if (!meter) continue;
+        const series = (hist[key] || (key === 'disk' ? idleDisk : [0, 0])).slice(-18);
+        const value = series.at(-1) || 0;
+        const max = key === 'disk' || key === 'net' ? Math.max(12, ...series) : 100;
+        const points = series.map((v, index) => {
+          const x = index * 100 / Math.max(1, series.length - 1);
+          const y = 23 - Math.min(1, Math.max(0, v / max)) * 22;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        meter.querySelector('b').textContent = values[key](value);
+        meter.querySelector('polyline').setAttribute('points', points);
+      }
+    }
+
+    let startVitalsTimer = 0;
+
+    function closeStartMenu(restoreFocus = false) {
+      startOpen = false;
+      renderPopovers();
+      renderTaskbar();
+      renderMobileDock();
+      if (restoreFocus) {
+        const selector = isMobileWidth(root) ? '[data-dock="start"]' : '[data-tb="start"]';
+        root.querySelector(selector)?.focus({ preventScroll: true });
+      }
+    }
+
+    function launchStartApp(id, options = {}) {
+      startQuery = '';
+      if (['thispc', 'profile', 'network'].includes(id)) return openApp('arke', { path: id });
+      if (id === 'arke') return openApp('arke', { path: 'home', ...options });
+      return openApp(id, id === 'arch' ? { subtab: 'arch', ...options } : options);
+    }
+
+    function startLineIcon(path) {
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+    }
+
+    function showStartPopup(kind, title, button, commands, event) {
+      if (barPopup?.kind === kind && event.type === 'click') {
+        closeBarPopup(true);
+        return;
+      }
+      showBarMenu(kind, title, button, commands, event, true);
+      const panel = barPopup?.panel;
+      if (!panel) return;
+      panel.classList.add('rw-sv-start-popup');
+      // The popup lives beside Start in the desktop stage.
+      panel.addEventListener('pointerdown', (pointer) => pointer.stopPropagation());
+      if (kind === 'start:power') {
+        panel.classList.add('rw-sv-start-power-popup');
+        positionBarPopup(panel, button, event);
+        const bounds = button.getBoundingClientRect();
+        const point = stagePoint({ clientX: bounds.right, clientY: bounds.top });
+        panel.style.left = `${clamp(point.x - panel.offsetWidth, 6, Math.max(6, point.w - panel.offsetWidth - 6))}px`;
+      }
+    }
+
+    function showStartAppMenu(id, button, event) {
+      if (!id || !button) return;
+      const copy = START_COPY[locale];
+      const title = id === 'profile' ? files.name(id) : svName(id);
+      const commands = [{ label: BAR_COPY[locale].open, glyph: startArtwork(id), run: () => launchStartApp(id) }];
+      const action = (key, glyph) => ({ label: copy[key], glyph, run: () => {
+        if (key !== 'shortcut') closeStartMenu();
+        svAction(id, key);
+      } });
+      if (START_EXECUTABLES.has(id)) {
+        commands.push({ label: copy.admin, glyph: startLineIcon('M12 3 5 6v5c0 5 3.5 8 7 10 3.5-2 7-5 7-10V6z'),
+          run: () => launchStartApp(id, { elevated: true }) });
+      }
+      if (id !== 'arke' && START_APPS.includes(id)) {
+        commands.push(null, { label: appPinned(id) ? copy.unpin : copy.pin, glyph: START_ICONS.pin, run: () => toggleAppPin(id) },
+          action('shortcut', startLineIcon('M4 5h16v11H4zM8 20h8m-4-4v4m-3-10 4-3v5')));
+      }
+      if (START_EXECUTABLES.has(id)) {
+        commands.push(null, action('location', DESKTOP_ART.folder),
+          action('permissions', startLineIcon('M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3m-3 4v2')),
+          action('properties', startLineIcon('M12 8h.01M12 11v5m9-4a9 9 0 1 1-18 0 9 9 0 1 1 18 0z')));
+      } else if (id === 'thispc') {
+        commands.push(null, action('properties', startArtwork('thispc')));
+      }
+      showStartPopup(`start:${id}`, title, button, commands, event);
+    }
+
+    function showStartPower(button, event) {
+      const copy = START_COPY[locale];
+      const row = (key, label, glyph) => ({ label, glyph, run: () => svPower(key) });
+      showStartPopup('start:power', copy.power, button, [
+        row('lock', copy.lock, startLineIcon('M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3')),
+        row('signout', copy.signout, startLineIcon('M9 5H4v14h5m5-11 4 4-4 4m4-4H8')),
+        row('switch-user', copy.switchUser, svIcon('user')), null,
+        row('sleep', copy.sleep, startLineIcon('M18.9 16A8.7 8.7 0 0 1 8 5.1 8.8 8.8 0 1 0 18.9 16Z')),
+        row('restart', copy.restart, startLineIcon('M20 7v5h-5m5-.5a8 8 0 1 0-2.3 5.7')),
+        row('shutdown', copy.shutdown, svIcon('shutdown'))
+      ], event);
     }
 
     function renderStartMenu() {
@@ -2829,29 +3416,24 @@
       pop.id = 'rw-sv-start-menu';
       pop.setAttribute('role', 'region');
       pop.setAttribute('aria-label', t().taskbar.start);
-      if (!startOpen) return;
+      if (!startOpen) {
+        clearInterval(startVitalsTimer);
+        startVitalsTimer = 0;
+        if (barPopup?.kind.startsWith('start:')) closeBarPopup();
+        return;
+      }
+      if (!opening && pop.dataset.startLocale === locale) {
+        updateStartVitals(pop);
+        return;
+      }
       if (opening) {
         startQuery = '';
         startAllApps = false;
       }
-
-      const sm = t().startMenu;
+      pop.dataset.startLocale = locale;
       const copy = START_COPY[locale];
-      const hist = state.argus.history;
-      const last = (values) => Math.round(values.at(-1) ?? 0);
-      const disk = state.arke.fs?.thispc?.find((item) => item.typeKey === 'drive')?.size || '48.2 GB';
-      const meters = [
-        { key: 'cpu', label: 'CPU', value: `${last(hist.cpu)}%`, samples: hist.cpu },
-        { key: 'mem', label: copy.mem, value: `${(6 * last(hist.mem) / 100).toFixed(1)}/6 G`, samples: hist.mem },
-        { key: 'disk', label: copy.disk, value: disk.split('/')[0].trim(), samples: [] },
-        { key: 'net', label: copy.net, value: state.quick.wifi ? 'WLAN' : copy.offline, samples: [] }
-      ];
-      const places = [
-        ['thispc', ICONS.thispc, copy.thispc], ['desktop', ICONS.layout, copy.desktop],
-        ['network', START_ICONS.network, files.name('network')], ['settings', ICONS.settings, copy.settings],
-        ['devices', START_ICONS.bluetooth, BAR_COPY[locale].devices], ['recycle', ICONS.recycle, copy.recycle],
-        ['terminal', ICONS.terminal, copy.run]
-      ];
+      const meters = [['cpu', 'CPU'], ['mem', copy.mem], ['disk', copy.disk], ['net', copy.net]];
+      const arrow = startLineIcon('m6 15 6-6 6 6');
       pop.innerHTML = `
         <div class="rw-start-apps">
           <div class="rw-start-results-host" id="rw-sv-start-results"></div>
@@ -2859,171 +3441,119 @@
             <button type="button" class="rw-start-all" data-start-programs aria-controls="rw-sv-start-results"></button>
             <label class="rw-start-searchbox">
               ${START_ICONS.search}
-              <input type="search" class="rw-input rw-start-search" value="${esc(startQuery)}"
-                aria-label="${esc(sm.searchPlaceholder)}" placeholder="${esc(copy.search)}" autocomplete="off" spellcheck="false">
+              <input type="search" class="rw-input rw-start-search" value="${esc(startQuery)}" aria-label="${esc(copy.search)}"
+                placeholder="${esc(copy.search)}" autocomplete="off" spellcheck="false">
             </label>
           </div>
         </div>
         <div class="rw-start-system">
-          <button type="button" class="rw-start-account" data-start-place="profile" title="${esc(files.name('profile'))}">
-            <span>${START_ICONS.user}</span>
-            <span><b>Administrator</b><small>${esc(copy.account)}</small></span>
+          <button type="button" class="rw-start-account" data-start-place="profile" title="${esc(files.name('profile'))}"
+            aria-keyshortcuts="Shift+F10">
+            <span>${svIcon('user')}</span><span><b>Administrator</b><small>${esc(copy.account)}</small></span>
           </button>
-          <button class="rw-start-meters" type="button" data-start-place="argus" aria-label="${esc(t().apps.argus.title)}">
-            ${meters.map(({ key, label, value, samples }) => {
-              const series = samples.slice(-18);
-              const points = series.map((v, i) => `${Math.round(i * 100 / Math.max(1, series.length - 1))},${(23 - Math.min(100, Math.max(0, v)) * .21).toFixed(1)}`).join(' ');
-              return `<span class="rw-start-meter" data-meter="${key}"><small>${esc(label)}</small><b>${esc(value)}</b>
-                ${points ? `<svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points}" vector-effect="non-scaling-stroke"/></svg>` : ''}
-              </span>`;
-            }).join('')}
+          <button class="rw-start-meters" type="button" data-start-place="argus" aria-label="${esc(svName('argus'))}">
+            ${meters.map(([key, label]) => `<span class="rw-start-meter" data-meter="${key}"><small>${esc(label)}</small><b></b>
+              <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline vector-effect="non-scaling-stroke"/></svg>
+            </span>`).join('')}
           </button>
           <div class="rw-start-places">
-            ${places.map(([id, glyph, label]) => `<button type="button" data-start-place="${id}" title="${esc(label)}">${glyph}<span>${esc(label)}</span></button>`).join('')}
+            ${START_PLACES.map((id) => {
+              const label = id === 'run' ? copy.run : svName(id);
+              return `<button type="button" data-start-place="${id}" title="${esc(label)}"
+                aria-keyshortcuts="Shift+F10">${svIcon(id === 'settings' ? 'settings-line' : id)}<span>${esc(label)}</span></button>`;
+            }).join('')}
           </div>
-          <details class="rw-start-power">
-            <summary>${START_ICONS.power}<span>${esc(copy.power)}</span>${START_ICONS.next}</summary>
-            <div>
-              <button type="button" data-start-place="restart">${esc(copy.restart)}</button>
-              <button type="button" data-start-place="show-desktop">${esc(LAYOUT_COPY[locale].desktop)}</button>
-            </div>
-          </details>
+          <div class="rw-start-powerbar">
+            <button type="button" data-start-shutdown title="${esc(copy.shutdown)}">${svIcon('shutdown')}<span>${esc(copy.shutdown)}</span></button>
+            <button type="button" data-start-power aria-haspopup="menu" aria-expanded="false"
+              aria-label="${esc(copy.power)}" title="${esc(copy.power)}">${arrow}</button>
+          </div>
         </div>
       `;
-
       renderStartResults(pop);
-      const searchInp = pop.querySelector('.rw-start-search');
-      const launch = (id) => {
-        startQuery = '';
-        openApp(id, id === 'arch' ? { subtab: 'arch' } : {});
-      };
-      searchInp.oninput = () => {
-        startQuery = searchInp.value;
+      updateStartVitals(pop);
+      clearInterval(startVitalsTimer);
+      startVitalsTimer = setInterval(() => {
+        if (pop.hidden || !pop.isConnected) {
+          clearInterval(startVitalsTimer);
+          startVitalsTimer = 0;
+        } else if (!document.hidden) updateStartVitals(pop);
+      }, 1000);
+
+      const search = pop.querySelector('.rw-start-search');
+      const fileOrApp = '[data-start-launch], [data-start-file]';
+      const contextTarget = '[data-start-launch], [data-start-place]:not(.rw-start-meters), [data-start-more]';
+      const contextId = (button) => button?.dataset.startLaunch || button?.dataset.startPlace || button?.dataset.startMore;
+      function launchResult(button) {
+        if (button.dataset.startLaunch) return launchStartApp(button.dataset.startLaunch);
+        const id = button.dataset.startFile;
+        const item = files.get(id);
+        if (openVirtualItem(item))return;
+        if (item?.frame) return openApp('paint', { image: item });
+        if (item?.typeKey === 'text') return openApp('notepad', { fileId: id });
+        if (item) return openApp('arke', { path: item.path || button.dataset.startPath, fileId: item.path ? undefined : id });
+      }
+      search.oninput = () => {
+        startQuery = search.value;
         renderStartResults(pop);
       };
-      function showStartAppMenu(button, event) {
-        if (!button) return;
-        const id = button.dataset.startLaunch;
-        const copy = START_COPY[locale];
-        const item = getStartCatalog().find((app) => app.id === id);
-        if (!item) return;
-        const commands = [{ label: BAR_COPY[locale].open, glyph: startArtwork(id), run: () => launch(id) }];
-        if (id !== 'arke') {
-          commands.push({
-            label: appPinned(id) ? copy.unpin : copy.pin,
-            glyph: START_ICONS.pin,
-            run: () => {
-              renderStartPin(id);
-              pop.querySelector('[data-start-launch="' + id + '"]')?.focus({ preventScroll: true });
-            }
-          });
-        }
-        showBarMenu('start:' + id, item.title, button, commands, event, true);
-      }
-      function renderStartPin(id) {
-        toggleAppPin(id);
-        renderStartResults(pop);
-      }
       pop.oncontextmenu = (event) => {
-        const button = event.target.closest('.rw-start-program')?.querySelector('[data-start-launch]');
+        const button = event.target.closest(contextTarget);
         if (!button) return;
         event.preventDefault();
-        showStartAppMenu(button, event);
+        showStartAppMenu(contextId(button), button, event);
       };
-      pop.onclick = (e) => {
-        const btn = e.target.closest('button');
-        if (!btn) return;
-        if (btn.dataset.startLaunch) {
-          launch(btn.dataset.startLaunch);
-        } else if (btn.dataset.startPin) {
-          const id = btn.dataset.startPin;
-          renderStartPin(id);
-          pop.querySelector(`[data-start-pin="${id}"]`)?.focus({ preventScroll: true });
-        } else if (btn.hasAttribute('data-start-programs')) {
+      pop.onclick = (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.matches(fileOrApp)) launchResult(button);
+        else if (button.dataset.startMore) showStartAppMenu(button.dataset.startMore, button, event);
+        else if (button.hasAttribute('data-start-programs')) {
           startAllApps = !startAllApps;
-          searchInp.value = startQuery = '';
+          search.value = startQuery = '';
           renderStartResults(pop);
-          if (startAllApps) pop.querySelector('[data-start-launch]')?.focus({ preventScroll: true });
-          else searchInp.focus({ preventScroll: true });
-        } else {
-          const place = btn.dataset.startPlace;
-          if (['thispc', 'desktop', 'profile', 'network', 'recycle'].includes(place)) {
-            openApp('arke', { path: place });
-          } else if (place === 'settings' || place === 'terminal' || place === 'argus') {
-            launch(place);
-          } else if (place === 'devices') {
-            openQuickPane('devices');
-          } else if (place === 'show-desktop') {
-            if (currentDesktop.showingDesktop || !windows.some(windowIsVisible)) {
-              startOpen = false;
-              renderPopovers();
-              renderTaskbar();
-              renderMobileDock();
-              root.focus({ preventScroll: true });
-            } else {
-              toggleDesktop();
-            }
-          } else if (place === 'restart') {
-            triggerRecovery();
-          }
-        }
+          (startAllApps ? pop.querySelector(fileOrApp) : button)?.focus({ preventScroll: true });
+        } else if (button.hasAttribute('data-start-power')) showStartPower(button, event);
+        else if (button.hasAttribute('data-start-shutdown')) svPower('shutdown');
+        else if (button.dataset.startPlace) launchStartApp(button.dataset.startPlace);
       };
-
-      pop.onkeydown = (e) => {
-        if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
-        if (keyboardMenuKey(e)) {
-          const button = e.target.closest('.rw-start-program')?.querySelector('[data-start-launch]');
-          if (button) {
-            e.preventDefault();
-            e.stopPropagation();
-            showStartAppMenu(button, e);
-          }
+      pop.onkeydown = (event) => {
+        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (keyboardMenuKey(event)) {
+          const button = event.target.closest(contextTarget);
+          if (!button) return;
+          event.preventDefault();
+          event.stopPropagation();
+          showStartAppMenu(contextId(button), button, event);
           return;
         }
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          const power = pop.querySelector('.rw-start-power[open]');
-          if (power) {
-            power.open = false;
-            power.querySelector('summary').focus({ preventScroll: true });
-          } else {
-            startOpen = false;
-            if (isMobileWidth(root)) {
-              renderPopovers();
-              renderTaskbar();
-              renderMobileDock();
-              root.querySelector('[data-dock="start"]')?.focus({ preventScroll: true });
-            } else {
-              renderPopovers();
-              renderTaskbar();
-              root.querySelector('[data-tb="start"]')?.focus({ preventScroll: true });
-            }
-          }
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          closeStartMenu(true);
           return;
         }
-        const selection = [...pop.querySelectorAll('[data-start-launch]')];
-        if (!selection.length) return;
-        const fromField = e.target === searchInp;
-        const fromIndex = selection.indexOf(e.target.closest('[data-start-launch]'));
-        if (fromField && e.key === 'Enter') {
-          e.preventDefault();
-          launch(selection[0].dataset.startLaunch);
-        } else if (fromIndex >= 0 && (e.key === 'Home' || e.key === 'End')) {
-          e.preventDefault();
-          selection[e.key === 'Home' ? 0 : selection.length - 1].focus();
-        } else if ((fromField || fromIndex >= 0) && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
-          e.preventDefault();
-          const toIndex = fromField
-            ? (e.key === 'ArrowDown' ? 0 : selection.length - 1)
-            : fromIndex + (e.key === 'ArrowDown' ? 1 : -1);
-          const next = selection[toIndex] || searchInp;
+        const results = [...pop.querySelectorAll(fileOrApp)];
+        if (!results.length) return;
+        const fromField = event.target === search;
+        const index = results.indexOf(event.target.closest(fileOrApp));
+        if (fromField && event.key === 'Enter') {
+          event.preventDefault();
+          launchResult(results[0]);
+        } else if (index >= 0 && (event.key === 'Home' || event.key === 'End')) {
+          event.preventDefault();
+          results[event.key === 'Home' ? 0 : results.length - 1].focus();
+        } else if ((fromField || index >= 0) && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+          event.preventDefault();
+          const step = event.key === 'ArrowDown' ? 1 : -1;
+          const next = results[fromField ? (step === 1 ? 0 : results.length - 1) : index + step] || search;
           next.focus({ preventScroll: true });
-          if (next !== searchInp) next.scrollIntoView({ block: 'nearest' });
+          if (next !== search) next.scrollIntoView({ block: 'nearest' });
         }
       };
-      if (opening) {
+      if (opening && !isMobileWidth(root)) {
         requestAnimationFrame(() => {
-          if (searchInp.isConnected && !pop.hidden) searchInp.focus({ preventScroll: true });
+          if (search.isConnected && !pop.hidden) search.focus({ preventScroll: true });
         });
       }
     }
@@ -3040,7 +3570,7 @@
       const focused = pop.contains(document.activeElement) ? document.activeElement : null;
       const lastAction = focused?.dataset.qs;
       const volumeFocused = focused?.hasAttribute('data-qs-vol');
-      const audioGlyph = state.quick.volume ? START_ICONS.volume : START_ICONS.mute;
+      const audioGlyph = svIcon(state.quick.volume ? 'sound' : 'muted');
       const toggle = (id, label, status, glyph, enabled) => `
         <button type="button" class="rw-qtile${enabled ? ' is-on' : ''}" data-qs="${id}" aria-pressed="${enabled}">
           ${glyph}<span><b>${esc(label)}</b><small>${esc(status)}</small></span>
@@ -3056,9 +3586,9 @@
           <button type="button" class="rw-sv-tray-close" data-qs="dismiss" aria-label="${esc(t().winControls.close)}">${ICONS.close}</button>
         </div>
         ${mode !== 'volume' ? `<div class="rw-quick-toggles">
-          ${mode !== 'devices' ? toggle('wifi', qs.wifi, state.quick.wifi ? copy.connected : copy.disconnected, START_ICONS.network, state.quick.wifi) : ''}
-          ${mode !== 'quick' ? toggle('bt', qs.bluetooth, state.quick.bluetooth ? copy.on : copy.off, START_ICONS.bluetooth, state.quick.bluetooth) : ''}
-          ${mode !== 'devices' ? `
+          ${mode !== 'devices' ? toggle('wifi', qs.wifi, state.quick.wifi ? copy.connected : copy.disconnected, svIcon('wired'), state.quick.wifi) : ''}
+          ${mode !== 'quick' ? toggle('bt', qs.bluetooth, state.quick.bluetooth ? copy.on : copy.off, svIcon('bluetooth'), state.quick.bluetooth) : ''}
+          ${mode === 'all' ? `
             <button type="button" class="rw-qtile is-full ${fwOn ? 'is-safe' : 'is-risk'}" data-qs="fw" aria-pressed="${fwOn}">
               ${ICONS.shield}<span><b>${esc(qs.firewall)}</b><small>${esc(fwOn ? qs.firewallOn : qs.firewallOff)}</small></span>
             </button>` : ''}
@@ -3092,6 +3622,8 @@
         else if (action === 'wifi' || action === 'bt' || action === 'mute') {
           if (action === 'wifi') state.quick.wifi = !state.quick.wifi;
           if (action === 'bt') state.quick.bluetooth = !state.quick.bluetooth;
+          window.SV09Panel?.sync(state);
+          window.SV09Panel?.sync(state);
           if (action === 'mute') {
             if (state.quick.volume) {
               volumeBeforeMute = state.quick.volume;
@@ -3117,7 +3649,7 @@
           state.quick.volume = Number(volume.value);
           if (state.quick.volume) volumeBeforeMute = state.quick.volume;
           const mute = pop.querySelector('[data-qs="mute"]');
-          mute.innerHTML = state.quick.volume ? START_ICONS.volume : START_ICONS.mute;
+          mute.innerHTML = svIcon(state.quick.volume ? 'sound' : 'muted');
           mute.setAttribute('aria-label', state.quick.volume ? copy.mute : copy.unmute);
           mute.setAttribute('aria-pressed', String(!state.quick.volume));
           pop.querySelector('.rw-quick-vol span').textContent = qs.volume + ' (' + state.quick.volume + '%)';
@@ -3474,7 +4006,71 @@
       };
     }
 
-    function showDesktopContextMenu(point, returnTo = root, item = null) {
+
+    const contextCopy = () => SV_CONTEXT_COPY[locale] || SV_CONTEXT_COPY.en;
+    const desktopDirectory = 'C:\\Users\\Administrator\\Desktop';
+    const contextPath = (file) => file ? desktopDirectory + '\\' + file.name : desktopDirectory;
+    let contextHoverTimer = 0;
+
+    function openDesktopShortcut(shortcut) {
+      const target = files.get(shortcut.svTargetId);
+      if (!target) return showToast(contextCopy().missing);
+      const parent = Object.keys(state.arke.fs).find((path) => files.list(path).includes(target));
+      for (let path = parent; path; path = files.parent(path)) {
+        if (path === 'recycle') return showToast(contextCopy().missing);
+      }
+      if (target.path) return openApp('arke', { path: target.path });
+      if (target.frame) return openApp('paint', { image: target });
+      if (target.typeKey === 'text') return openApp('notepad', { fileId: target.id });
+      if (target.svAppId) return openApp(target.svAppId);
+      openApp('arke', { path: parent, fileId: target.id });
+    }
+
+    function createDesktopDocument(name, properties = {}) {
+      const before = new Set(files.list('desktop').map((entry) => entry.id));
+      if (!files.importFiles([new File([''], name, { type: 'text/plain' })], 'desktop')) return null;
+      const item = files.list('desktop').find((entry) => !before.has(entry.id));
+      if (!item) return null;
+      Object.assign(item, properties);
+      renderDesktopIcons();
+      return item;
+    }
+
+    function showContextDialog(title, markup, returnId, accept) {
+      desktopEditor.hidden = false;
+      desktopEditor.dataset.rename = returnId || '';
+      desktopEditor.innerHTML = `<form class="rw-desktop-form sv-context-dialog" role="dialog"
+        aria-modal="true" aria-label="${esc(title)}">
+        <h3>${esc(title)}</h3>${markup}
+        <div class="rw-desktop-form-actions">
+          <button type="button" data-close>${esc(accept ? desktopCopy().cancel : contextCopy().close)}</button>
+          ${accept ? `<button type="submit">${esc(contextCopy().confirmDelete)}</button>` : ''}
+        </div>
+      </form>`;
+      const form = desktopEditor.firstElementChild;
+      form.querySelector('[data-close]').onclick = () => closeDesktopEditor();
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        if (accept) accept();
+        closeDesktopEditor();
+      };
+      form.onkeydown = (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          closeDesktopEditor();
+        }
+        if (event.key !== 'Tab') return;
+        const controls = [...form.querySelectorAll('button')];
+        const edge = event.shiftKey ? controls[0] : controls.at(-1);
+        if (document.activeElement !== edge) return;
+        event.preventDefault();
+        (event.shiftKey ? controls.at(-1) : controls[0]).focus();
+      };
+      form.querySelector('[data-close]').focus({ preventScroll: true });
+    }
+
+    function showDesktopContextMenu(point, returnTo = root, item = null, byPointer = false) {
       hideOverview();
       hideTaskPreview();
       closeShellPopovers();
@@ -3487,144 +4083,263 @@
       renderPopovers();
       renderTaskbar();
       renderMobileDock();
-      root.querySelector('.rw-context-menu button:enabled')?.focus({ preventScroll: true });
+      const top = root.querySelector('.sv-context-main');
+      (byPointer ? top : top.querySelector('button:enabled'))?.focus({ preventScroll: true });
     }
 
     function renderContextMenu() {
       const element = root.querySelector('.rw-context-menu');
       element.hidden = !contextMenu;
-      if (!contextMenu) return;
+      clearTimeout(contextHoverTimer);
+      if (!contextMenu) {
+        element.replaceChildren();
+        return;
+      }
+      element.classList.add('sv-context');
+      element.removeAttribute('role');
       const menu = contextMenu;
-      const ctx = t().desktop.context;
-      const copy = desktopCopy();
+      const labels = contextCopy();
+      const copy = { ...desktopCopy(), ...labels };
       const item = menu.item;
+      const itemId = item?.dataset.iconId;
+      const target = item && files.get(item.dataset.fileId);
+      const place = item?.dataset.openPath;
+      const directory = itemId === 'profile' ? 'C:\\Users\\Administrator' : contextPath(target);
       const selected = selectedDesktopFiles();
       const clipReady = state.arke.clipboard?.ids.some((id) => files.get(id));
       const canRename = selected.length === 1 && currentDesktop.selectedIcons.size === 1;
-      const divider = '<div class="rw-context-separator" role="separator"></div>';
-      function row(action, label, { hint = '', child = false, disabled = false, checked, danger = false } = {}) {
-        const role = typeof checked === 'boolean' ? 'menuitemradio' : 'menuitem';
-        const mark = checked ? '✓' : '';
-        return `<button type="button" role="${role}" data-ctx="${action}" class="${danger ? 'is-danger' : ''}" tabindex="-1"
-          ${role === 'menuitemradio' ? `aria-checked="${checked}"` : ''} ${disabled ? 'disabled' : ''}>
-          <span class="rw-context-check" aria-hidden="true">${mark}</span><span>${esc(label)}</span>
-          <small aria-hidden="true">${child ? '›' : esc(hint)}</small>
+      const recycle = itemId === 'recycle';
+      const isText = target?.typeKey === 'text';
+      const appShortcut = target?.svAppId;
+      const pinnable = appShortcut && appShortcut !== 'arke' && START_APPS.includes(appShortcut);
+      const shellShortcut = appShortcut === 'cmd' || appShortcut === 'powershell';
+      const startLabels = START_COPY[locale] || START_COPY.en;
+      const sep = '<div class="rw-context-separator" role="separator"></div>';
+      const row = (action, label, { hint = '', submenu = false, disabled = false, checked, role = 'menuitem' } = {}) => {
+        return `<button type="button" role="${role}" data-ctx="${action}" tabindex="-1"
+          ${checked !== undefined ? `aria-checked="${checked}"` : ''}
+          ${submenu ? 'aria-haspopup="menu" aria-expanded="false"' : ''} ${disabled ? 'disabled' : ''}>
+          <span class="rw-context-check" aria-hidden="true">${checked ? '✓' : ''}</span><span>${esc(label)}</span>
+          <small aria-hidden="true">${submenu ? '<i class="sv-context-arrow"></i>' : esc(hint)}</small>
         </button>`;
-      }
-
-      element.setAttribute('aria-label', item?.title || copy.menu);
-      if (menu.panel) {
-        const panel = menu.panel;
-        element.innerHTML = row('back', '‹ ' + copy[panel]) + divider;
-        if (panel === 'view') {
-          element.innerHTML += ['large', 'medium', 'small'].map((size) =>
-            row('size-' + size, copy[size], { checked: currentDesktop.iconSize === size })).join('');
-        } else if (panel === 'sort') {
-          element.innerHTML += [
-            row('sort-name', copy.name, { checked: currentDesktop.sortIcons === 'name' }),
-            row('sort-type', copy.type, { checked: currentDesktop.sortIcons === 'type' }),
-            row('restore-icons', workspaceCopy().defaultOrder)
-          ].join('');
-        } else {
-          element.innerHTML += row('folder', ctx.newFolder);
-        }
-      } else if (item) {
-        element.innerHTML = row('open', copy.open);
-        if (selected.length) {
-          element.innerHTML += divider + [
-            row('cut', copy.cut, { hint: 'Ctrl+X' }),
-            row('copy', copy.copy, { hint: 'Ctrl+C' }),
-            ...(item.dataset.fileDest && item.dataset.fileDest !== 'recycle'
-              ? [row('paste', copy.paste, { hint: 'Ctrl+V', disabled: !clipReady })] : []),
-            row('rename', copy.rename, { hint: 'F2', disabled: !canRename }),
-            row('delete', copy.delete, { hint: 'Del', danger: true })
-          ].join('');
-        } else if (item.dataset.fileDest && item.dataset.fileDest !== 'recycle') {
-          element.innerHTML += divider + row('paste', copy.paste, { hint: 'Ctrl+V', disabled: !clipReady });
-        }
+      };
+      const radio = (action, label, checked) => row(action, label, { checked, role: 'menuitemradio' });
+      const checkbox = (action, label, checked) => row(action, label, { checked, role: 'menuitemcheckbox' });
+      const branch = (action, label) => row(action, label, { submenu: true });
+      const paste = row('paste', copy.paste, { hint: 'Ctrl+V', disabled: !clipReady });
+      const menuLabel = item?.title || copy.menu;
+      const commands = (regular) => [
+        regular ? row('cmd', labels.cmd) : '',
+        row('cmd-admin', labels.adminCmd),
+        row('ps-admin', labels.adminPs)
+      ].join('');
+      const panels = {
+        view: ['large', 'medium', 'small'].map((size) => radio('size-' + size, copy[size], currentDesktop.iconSize === size)).join('')
+          + sep + checkbox('arrange', labels.auto, currentDesktop.autoArrange)
+          + checkbox('align', labels.grid, currentDesktop.snapToGrid),
+        sort: ['name', 'type', 'modified'].map((kind) =>
+          radio('sort-' + kind, labels[kind] || copy[kind], currentDesktop.sortIcons === kind)).join(''),
+        new: row('folder', labels.folder) + row('text', labels.text),
+        'open-with': (isText ? row('notepad', svName('notepad')) : '') + row('reveal', svName('arke')),
+        more: row('path', labels.path) + (isText && typeof target?.textContent === 'string' ? row('download', labels.download) : '')
+      };
+      let rows;
+      if (!item) {
+        rows = [
+          branch('view', copy.view), branch('sort', copy.sort), row('refresh', labels.refresh || t().desktop.context.refresh),
+          sep, paste, branch('new', copy.new), sep, commands(true), sep,
+          row('display', labels.display), row('personalize', copy.personalize)
+        ].join('');
+      } else if (recycle) {
+        rows = row('open', copy.open) + sep + row('empty', labels.empty, { disabled: !files.list('recycle').length })
+          + sep + row('properties', labels.properties);
       } else {
-        element.innerHTML = [
-          row('view', copy.view, { child: true }),
-          row('sort', copy.sort, { child: true }),
-          row('refresh', ctx.refresh, { hint: 'F5' }),
-          divider,
-          row('select-all', copy.selectAll, { hint: 'Ctrl+A' }),
-          row('paste', copy.paste, { hint: 'Ctrl+V', disabled: !clipReady }),
-          row('new', copy.new, { child: true }),
-          divider,
-          row('term', ctx.openTerminal),
-          row('argus', ctx.openTaskmgr),
-          divider,
-          row('wallpaper', ctx.toggleWallpaper),
-          row('personalize', copy.personalize)
+        rows = [
+          row('open', copy.open),
+          shellShortcut ? row('run-as', startLabels.admin) : '',
+          target && !target.path && !appShortcut ? branch('open-with', labels.openWith) : '',
+          isText ? row('notepad', labels.edit) : '',
+          target?.path || itemId === 'profile' ? commands(false) : '',
+          pinnable ? sep + row('pin-app', appPinned(appShortcut) ? startLabels.unpin : startLabels.pin) : '',
+          target || itemId === 'profile' ? sep + row('reveal', labels.reveal) + row('path', labels.path) : '',
+          target && selected.length ? [
+            sep, row('cut', copy.cut, { hint: 'Ctrl+X' }), row('copy', copy.copy, { hint: 'Ctrl+C' }),
+            target.path ? paste : '', row('shortcut', labels.shortcut), row('delete', copy.delete),
+            canRename ? row('rename', copy.rename) : '', branch('more', labels.more)
+          ].join('') : '',
+          sep, row('properties', labels.properties)
         ].join('');
       }
 
-      element.style.left = clamp(menu.x, 4, Math.max(4, stageEl.clientWidth - element.offsetWidth - 4)) + 'px';
-      element.style.top = clamp(menu.y, 4, Math.max(4, stageEl.clientHeight - element.offsetHeight - 4)) + 'px';
+      element.innerHTML = `<div class="sv-context-popup sv-context-main" role="menu" tabindex="-1"
+        aria-label="${esc(menuLabel)}">${rows}</div>
+        <div class="sv-context-popup sv-context-sub" role="menu" tabindex="-1" hidden></div>`;
+      const main = element.firstElementChild;
+      const sub = element.lastElementChild;
+      const w = stageEl.clientWidth;
+      const h = stageEl.clientHeight;
+      const mobile = w < 620;
+      const bounded = (value, size, total) => clamp(value, 4, Math.max(4, total - size - 4));
+      function placeMain() {
+        main.style.left = bounded(menu.x, main.offsetWidth, w) + 'px';
+        main.style.top = bounded(menu.y, main.offsetHeight, h) + 'px';
+      }
+      placeMain();
 
-      element.onclick = (event) => {
-        const action = event.target.closest('[data-ctx]')?.dataset.ctx;
-        if (!action) return;
-        if (['view', 'sort', 'new', 'back'].includes(action)) {
-          menu.panel = action === 'back' ? '' : action;
-          renderContextMenu();
-          element.querySelector('button:enabled')?.focus({ preventScroll: true });
+      function selectPanel(panel, focus = false) {
+        clearTimeout(contextHoverTimer);
+        if (contextMenu !== menu) return;
+        const old = menu.panel;
+        const anchor = main.querySelector(`[data-ctx="${panel || old}"]`);
+        main.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+        menu.panel = panel;
+        sub.hidden = !panel;
+        main.hidden = Boolean(panel && mobile);
+        if (!panel) {
+          placeMain();
+          if (focus) (anchor || main).focus({ preventScroll: true });
           return;
         }
+        anchor.setAttribute('aria-expanded', 'true');
+        const label = anchor.children[1].textContent;
+        sub.setAttribute('aria-label', label);
+        sub.innerHTML = (mobile ? row('back', '‹  ' + label) + sep : '') + panels[panel];
+        const x = main.offsetLeft;
+        const right = x + main.offsetWidth - 2;
+        const left = right + sub.offsetWidth + 4 <= w ? right : x - sub.offsetWidth + 2;
+        sub.style.left = bounded(mobile ? menu.x : left, sub.offsetWidth, w) + 'px';
+        sub.style.top = bounded(mobile ? menu.y : main.offsetTop + anchor.offsetTop - main.scrollTop - 3, sub.offsetHeight, h) + 'px';
+        if (focus) (sub.querySelector('button:enabled') || sub).focus({ preventScroll: true });
+      }
+      if (menu.panel) selectPanel(menu.panel);
+      main.onpointerover = (event) => {
+        if (mobile || event.pointerType === 'touch') return;
+        const button = event.target.closest('button');
+        if (!button) return;
+        clearTimeout(contextHoverTimer);
+        const panel = button.hasAttribute('aria-haspopup') ? button.dataset.ctx : '';
+        if (menu.panel !== panel) contextHoverTimer = setTimeout(() => selectPanel(panel), 160);
+      };
+      sub.onpointerenter = () => clearTimeout(contextHoverTimer);
+      main.onscroll = () => { if (menu.panel && !mobile) selectPanel(menu.panel); };
 
+      function close() {
         contextMenu = null;
         renderContextMenu();
-        if (item) focusDesktopIcon(item.dataset.iconId);
-        else root.focus({ preventScroll: true });
+        if (item) focusDesktopIcon(itemId);
+        else (menu.returnTo.isConnected ? menu.returnTo : root).focus({ preventScroll: true });
+      }
+
+      element.onclick = async (event) => {
+        const button = event.target.closest('[data-ctx]');
+        const action = button?.dataset.ctx;
+        if (!action) return;
+        event.stopPropagation();
+        if (Object.hasOwn(panels, action) || action === 'back') {
+          selectPanel(action === 'back' ? '' : action, true);
+          return;
+        }
+        close();
         if (action === 'refresh') {
           renderDesktopIcons();
           drawWallpaper();
         } else if (action.startsWith('size-')) {
           currentDesktop.iconSize = action.slice(5);
+          currentDesktop.iconOffsets.clear();
           layoutDesktopIcons();
-        } else if (action.startsWith('sort-') || action === 'restore-icons') {
-          currentDesktop.sortIcons = action === 'restore-icons' ? '' : action.slice(5);
-          currentDesktop.iconSlots.clear();
+        } else if (action.startsWith('sort-') || action === 'arrange' || action === 'align') {
+          if (action.startsWith('sort-')) {
+            currentDesktop.sortIcons = action.slice(5);
+            currentDesktop.iconSlots.clear();
+          } else if (action === 'arrange') {
+            currentDesktop.autoArrange = !currentDesktop.autoArrange;
+          } else {
+            currentDesktop.snapToGrid = !currentDesktop.snapToGrid;
+          }
+          currentDesktop.iconOffsets.clear();
           renderDesktopIcons();
-        } else if (action === 'folder') {
-          const folder = files.mkdir('desktop');
-          if (folder) {
-            currentDesktop.selectedIcons = new Set([folder.id]);
-            currentDesktop.iconAnchor = folder.id;
-            if (iconGrid) {
-              const { width, height, gapX, gapY, insetX, insetY } = iconGrid.metrics;
-              const column = clamp(Math.floor((menu.x - insetX) / (width + gapX)), 0, iconGrid.columns - 1);
-              const row = clamp(Math.floor((menu.y + desktopIconsLayer.scrollTop - insetY) / (height + gapY)), 0, iconGrid.rows - 1);
-            const start = iconGrid.slots.get(folder.id);
-            if (start) applyTranslatedSlots(iconGrid, translatedIconSlots(iconGrid, [folder.id], column - start.column, row - start.row));
-            }
+        } else if (action === 'folder' || action === 'text') {
+          const rect = stageEl.getBoundingClientRect();
+          let created;
+          atDesktopPoint({ clientX: rect.left + menu.x * rect.width / w, clientY: rect.top + menu.y * rect.height / h }, () => {
+            created = action === 'folder' ? files.mkdir('desktop')
+              : createDesktopDocument(labels.newText + '.txt', { typeKey: 'text', textContent: '' });
+            return created;
+          });
+          if (created) {
+            currentDesktop.selectedIcons = new Set([created.id]);
+            currentDesktop.iconAnchor = created.id;
             syncDesktopSelection();
-            renameDesktopFile(folder.id);
+            focusDesktopIcon(created.id);
           }
         } else if (action === 'open') {
           openDesktopIcon(item);
-        } else if (action === 'select-all') {
-          selectAllDesktopIcons();
+        } else if (action === 'run-as' && shellShortcut) {
+          openApp(appShortcut, { directory: desktopDirectory, elevated: true });
+        } else if (action === 'pin-app' && pinnable) {
+          toggleAppPin(appShortcut);
         } else if (action === 'copy' || action === 'cut') {
           copyDesktopSelection(action === 'cut');
         } else if (action === 'paste') {
-          pasteDesktopSelection(item?.dataset.fileDest || 'desktop');
+          pasteDesktopSelection(target?.path || 'desktop');
         } else if (action === 'rename' && canRename) {
           renameDesktopFile(selected[0]);
         } else if (action === 'delete') {
           files.remove(selected);
-        } else if (action === 'term') {
-          openApp('terminal');
-        } else if (action === 'argus') {
-          openApp('argus');
-        } else if (action === 'wallpaper') {
-          currentDesktop.wallpaper = currentDesktop.wallpaper === 'venom' ? 'classic' : 'venom';
-          stageEl.dataset.wallpaper = currentDesktop.wallpaper;
-          drawWallpaper();
-          showToast(currentDesktop.wallpaper === 'venom' ? t().desktop.wallpaperVenom : t().desktop.wallpaperClassic);
-        } else if (action === 'personalize') {
-          openApp('settings');
+        } else if (action === 'cmd' || action === 'cmd-admin' || action === 'ps-admin') {
+          openApp(action === 'ps-admin' ? 'powershell' : 'cmd', { directory, elevated: action !== 'cmd' });
+        } else if (action === 'display' || action === 'personalize') {
+          openApp('settings', { section: action });
+        } else if (action === 'notepad' && target) {
+          openApp('notepad', { fileId: target.id });
+        } else if (action === 'reveal') {
+          openApp('arke', { path: target ? 'desktop' : place, fileId: target?.id });
+        } else if (action === 'path') {
+          const paths = target && selected.length ? selected.map((id) => '"' + contextPath(files.get(id)) + '"') : ['"' + directory + '"'];
+          const value = paths.join('\r\n');
+          try {
+            await navigator.clipboard.writeText(value);
+            showToast(labels.copiedPath);
+          } catch {
+            showContextDialog(labels.path, `<textarea readonly onfocus="this.select()">${esc(value)}</textarea>`, itemId);
+          }
+        } else if (action === 'shortcut') {
+          for (const id of selected) {
+            const file = files.get(id);
+            if (!file) continue;
+            createDesktopDocument(file.name + labels.shortcutSuffix + '.lnk',
+              { typeKey: 'shortcut', svTargetId: file.svTargetId || id, svAppId: file.svAppId });
+          }
+        } else if (action === 'download') {
+          const url = URL.createObjectURL(new Blob([target.textContent], { type: 'text/plain' }));
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = target.name;
+          anchor.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } else if (action === 'properties') {
+          const data = [[labels.name, item.title], [labels.location, target ? contextPath(target) : item.title]];
+          if (target) data.push([labels.kind, target.path ? labels.folder : isText ? labels.text : target.name.split('.').pop()]);
+          if (target && !target.path) data.push([labels.size, target.size || '—']);
+          if (target?.svTargetId) data.push([labels.target, files.get(target.svTargetId)?.name || labels.missing]);
+          if (recycle || target?.path) data.push([labels.items, files.list(recycle ? 'recycle' : target.path).length]);
+          showContextDialog(labels.properties, '<dl>' + data.map(([key, value]) =>
+            `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join('') + '</dl>', itemId);
+        } else if (action === 'empty') {
+          showContextDialog(labels.empty, `<p>${esc(labels.confirm)}</p>`, itemId, () => {
+            const erase = (entry) => {
+              if (!entry.path || entry.fixed) return;
+              files.list(entry.path).forEach(erase);
+              delete state.arke.fs[entry.path];
+            };
+            const bin = files.list('recycle');
+            bin.forEach(erase);
+            bin.length = 0;
+            for (const win of windows.filter((win) => win.appId === 'arke')) win.needsRender = true;
+            renderWindows();
+            renderDesktopIcons();
+            showToast(labels.deleted);
+          });
         }
       };
 
@@ -3633,26 +4348,23 @@
         if (!keys.includes(event.key)) return;
         event.preventDefault();
         event.stopPropagation();
-        const buttons = [...element.querySelectorAll('button:enabled')];
+        const inSub = !sub.hidden && sub.contains(document.activeElement);
+        const panel = inSub ? sub : main;
+        const buttons = [...panel.querySelectorAll('button:enabled')];
         const index = buttons.indexOf(document.activeElement);
         if (event.key === 'Escape' || event.key === 'Tab' || event.key === 'ArrowLeft') {
-          if (menu.panel && event.key !== 'Tab') {
-            element.querySelector('[data-ctx="back"]')?.click();
-          } else {
-            contextMenu = null;
-            renderContextMenu();
-            menu.returnTo.focus({ preventScroll: true });
-          }
+          if (menu.panel && event.key !== 'Tab') selectPanel('', true);
+          else if (event.key !== 'ArrowLeft') close();
           return;
         }
         if (event.key === 'ArrowRight') {
-          if (['view', 'sort', 'new'].includes(buttons[index]?.dataset.ctx)) buttons[index].click();
+          if (!inSub && buttons[index]?.hasAttribute('aria-haspopup')) selectPanel(buttons[index].dataset.ctx, true);
           return;
         }
         let next = index + (event.key === 'ArrowUp' ? -1 : 1);
         if (event.key === 'Home') next = 0;
-        if (event.key === 'End') next = buttons.length - 1;
-        buttons[(next + buttons.length) % buttons.length]?.focus({ preventScroll: true });
+        if (event.key === 'End' || (index < 0 && event.key === 'ArrowUp')) next = buttons.length - 1;
+        buttons[(next + buttons.length) % buttons.length]?.focus();
       };
     }
 
@@ -3769,7 +4481,7 @@
     };
 
     stageEl.onpointerdown = (e) => {
-      if (!e.target.closest('.rw-start-popover') && !e.target.closest('.rw-tb-start') && !e.target.closest('.rw-tb-search')) {
+      if (!e.target.closest('.rw-start-popover') && !e.target.closest('.rw-tb-start') && !e.target.closest('.rw-tb-search, .rw-sv-bar-popup')) {
         if (startOpen) { startOpen = false; renderStartMenu(); renderTaskbar(); renderMobileDock(); }
       }
       if (!e.target.closest('.rw-quick-popover') && !e.target.closest('[data-tb="quick"]')) {
@@ -3785,16 +4497,60 @@
       if (e.target === stageEl || e.target === desktopIconsLayer) trackDesktopSelection(e);
     };
 
+
+    let desktopHold = null;
+    let suppressDesktopTapUntil = 0;
+    function cancelDesktopHold() {
+      clearTimeout(desktopHold?.timer);
+      desktopHold = null;
+    }
+    stageEl.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch' || !event.isPrimary) return;
+      const item = event.target.closest('.rw-desk-icon');
+      if (!item && event.target !== stageEl && event.target !== desktopIconsLayer) return;
+      cancelDesktopHold();
+      suppressDesktopTapUntil = 0;
+      const { pointerId, clientX, clientY } = event;
+      desktopHold = {
+        pointerId, clientX, clientY,
+        timer: setTimeout(() => {
+          desktopHold = null;
+          if (shellStatus !== 'running' || (item && !item.isConnected)) return;
+          suppressDesktopTapUntil = performance.now() + 1000;
+          showDesktopContextMenu(stagePoint({ clientX, clientY }), item || root, item, true);
+        }, 525)
+      };
+    });
+    stageEl.addEventListener('pointermove', (event) => {
+      const hold = desktopHold;
+      if (hold?.pointerId === event.pointerId && Math.hypot(event.clientX - hold.clientX, event.clientY - hold.clientY) > 10) cancelDesktopHold();
+    });
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      stageEl.addEventListener(name, (event) => {
+        if (desktopHold?.pointerId === event.pointerId) cancelDesktopHold();
+      });
+    }
+    stageEl.addEventListener('click', (event) => {
+      if (performance.now() >= suppressDesktopTapUntil || event.target.closest('.sv-context-popup')) return;
+      if (event.pointerType && event.pointerType !== 'touch') return;
+      suppressDesktopTapUntil = 0;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+
     stageEl.oncontextmenu = (e) => {
       const item = e.target.closest('.rw-desk-icon');
       if (!item && e.target !== stageEl && e.target !== desktopIconsLayer) return;
       e.preventDefault();
-      if (shellStatus !== 'running') return;
+      if (shellStatus !== 'running' || !desktopEditor.hidden) return;
+      if (e.pointerType === 'touch' && performance.now() < suppressDesktopTapUntil) return;
+      if (desktopHold || e.pointerType === 'touch') suppressDesktopTapUntil = performance.now() + 1000;
+      cancelDesktopHold();
       cancelGesture?.();
       const bounds = item?.getBoundingClientRect();
       const point = e.clientX || e.clientY ? stagePoint(e)
         : bounds ? stagePoint({ clientX: bounds.left + 12, clientY: bounds.bottom }) : { x: 12, y: 12 };
-      showDesktopContextMenu(point, item || root, item);
+      showDesktopContextMenu(point, item || root, item, Boolean(e.clientX || e.clientY));
     };
 
     root.addEventListener('dragover', (event) => {
@@ -4004,6 +4760,7 @@
       const compact = isMobileWidth(root);
       const changed = compact !== root.classList.contains('rw-wm-compact');
       root.classList.toggle('rw-wm-compact', compact);
+      fitTaskbar();
       cancelGesture?.();
       cancelArkeDrag();
       layoutDesktopIcons();
@@ -4196,6 +4953,7 @@
     syncWorkspaceSize();
 
     function destroy() {
+      windows.forEach(w=>w.svDispose?.());
       cancelGesture?.();
       cancelArkeDrag();
       hideTaskPreview();

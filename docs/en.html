@@ -7,7 +7,7 @@
 <meta property="og:title" content="RustWindows11 · Rewrite the Windows desktop in Rust">
 <meta property="og:description" content="A Windows Server build converted to a desktop OS, with the Start menu, taskbar, file manager and Task Manager rewritten in Rust. Used only on the author’s own PC so far. Extensive testing is still needed.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://j0912hq7-labs.github.io/RustWindows11/en.html">
-<meta property="og:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=ag3"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=ag3">
+<meta property="og:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv4"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv4">
 <meta name="theme-color" content="#050608"><link rel="icon" href="favicon.svg?v=flow27a" type="image/svg+xml"><link rel="icon" href="venom-mark.png?v=flow27a" type="image/png">
 <link rel="preload" href="fonts/geist-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=flow27a"><link rel="stylesheet" href="os.css?v=flow27a">
@@ -20,13 +20,20 @@
 <link rel="stylesheet" href="svargus.css?v=sv09g1">
 <link rel="stylesheet" href="svbar.css?v=ag3">
 <link rel="stylesheet" href="specimen.css?v=ag3">
-<link rel="preload" href="readme/sv09-liquid.webp?v=atelier1" as="image">
+<link rel="preload" href="readme/sv09-liquid.webp?v=sv4" as="image">
 
 <link rel="stylesheet" href="svcycle.css?v=ag3">
 <link rel="stylesheet" href="svsnap.css?v=ag3">
 <link rel="stylesheet" href="svpaint.css?v=ag3">
 <link rel="stylesheet" href="edition.css?v=ag3">
-<link rel="stylesheet" href="atelier.css?v=ag3">
+<link rel="stylesheet" href="atelier.css?v=sv4">
+<link rel="stylesheet" href="svicons.css?v=sv4">
+<link rel="stylesheet" href="svtools.css?v=sv4">
+<link rel="stylesheet" href="svpanel.css?v=sv4">
+<link rel="stylesheet" href="svcontext.css?v=sv4">
+<link rel="stylesheet" href="svtray.css?v=sv4">
+<link rel="stylesheet" href="svstart.css?v=sv4">
+<link rel="stylesheet" href="svshell.css?v=sv4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,14 +49,15 @@
 <section class="hero">
   <div class="wrap stage">
     <div class="intro">
-      <h1>Rewrite the Windows desktop in Rust</h1>
+      <div class="sv-release">SV09 <i></i> 29716.1001</div>
+      <h1>Windows <span>in Rust</span></h1>
       <p>Arke replaces the desktop, Start, taskbar and file manager. Argus replaces Task Manager. Both are built in Rust on a converted Windows Server image.</p>
-      <div class="go"><a class="btn btn-ember" href="#desktop-os"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Launch Web OS</a><a class="btn hero-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download ISO</a></div>
+      <div class="go"><a class="btn btn-ember" href="a/?lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Launch Web OS</a><a class="btn hero-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download ISO</a></div>
     </div>
     <div class="machine">
       <div class="orbital" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="sculpture" aria-hidden="true">
-        <img src="readme/sv09-liquid.webp?v=atelier1" alt="" fetchpriority="high" width="1600" height="850">
+        <img src="readme/sv09-liquid.webp?v=sv4" alt="" fetchpriority="high" width="1052" height="877">
         <canvas id="venom-canvas"></canvas>
       </div>
       <div class="hero-metal-tools">
@@ -107,12 +115,15 @@ sc.exe config luafv start= auto</pre></li></ol><p>After the restart, programs th
 </main>
 <script type="application/json" id="clips">{"list": [["start", "Start menu", "Tap Win, type the pinyin for Paint, press Enter."], ["switch", "Switching windows", "Alt+Tab and Win+Tab both show previews, and the mouse works too."], ["arke", "File manager", "Open a tab, switch tabs, and drag a photo straight to the desktop."], ["argus", "Task Manager", "Look at processes and performance. Startup items can be turned off and on again."], ["recover", "It comes back", "Kill the desktop process and the taskbar and icons are back in about a second. The open window stays."], ["firewall", "Firewall in one line", "The firewall is off by default. One command, and about 3 seconds later the red shield turns green."], ["boot", "Power on", "From the boot screen to the desktop."]], "keys": [["输入 ", "type "], ["空格", "Space"]]}</script>
 <script src="silver.js?v=ag3" defer></script>
-<script src="flux.js?v=ag3" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=ag3" defer></script>
+<script src="flux.js?v=sv4" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=ag3" defer></script>
 <script src="files.js?v=sv09g1" defer></script>
-<script src="os-apps.js?v=ag3" defer></script>
+<script src="os-apps.js?v=sv4" defer></script>
 <script src="svargus.js?v=sv09g1" defer></script>
-<script src="metal-wall.js?v=ag3" defer></script>
-<script src="os-shell.js?v=ag3" defer></script>
+<script src="metal-wall.js?v=sv4" defer></script>
+<script src="svicons.js?v=sv4" defer></script>
+<script src="svtools.js?v=sv4" defer></script>
+<script src="svpanel.js?v=sv4" defer></script>
+<script src="os-shell.js?v=sv4" defer></script>
 <script src="page.js?v=sv09g1" defer></script>
 <script src="entry.js?v=ag3" defer></script>
 <script src="demo-data.js?v=20261226v3" defer></script><script src="player.js?v=flow27a" defer></script>

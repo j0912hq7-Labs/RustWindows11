@@ -1,15 +1,14 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-ko-dark.svg"><img src="docs/readme/intro-ko-light.svg" width="740" alt="Rust로 다시 쓴 Windows 데스크톱"></picture></p>
+# RustWindows11 / SV09
 
-<p align="center">RustWindows11은 Windows Server 미리 보기 빌드를 Windows 클라이언트로 바꾼 프로젝트입니다. Arke는 바탕 화면, 작업 표시줄, 시작 메뉴와 파일 관리자를 맡고, Argus는 작업 관리자를 맡습니다. 커널, 드라이버, Win32, 시스템 설정은 Windows 구성 요소를 사용합니다.</p>
+RustWindows11은 Windows Server 미리 보기 빌드를 데스크톱 시스템으로 바꾼 프로젝트입니다. Rust로 다시 만든 Arke는 바탕 화면, 작업 표시줄, 시작 메뉴와 파일 관리자를 맡고, Argus는 작업 관리자를 맡습니다. 커널, 드라이버, Win32와 시스템 설정은 Windows 구성 요소를 사용합니다.
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-launch-ko-dark.svg"><img src="docs/readme/intro-launch-ko-light.svg" width="146" alt="웹 데스크톱 열기"></picture></a> &nbsp; <a href="#install"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/intro-secondary-ko-dark.svg"><img src="docs/readme/intro-secondary-ko-light.svg" width="146" alt="SV09 ISO 다운로드"></picture></a></p>
+**[웹 데스크톱 체험](https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko)** · [SV09 ISO 다운로드](#install) · [소스 코드](#build)　|　[中文](README.md) · [English](README.en.md) · **한국어**
 
-<p align="center"><a href="README.md">中文</a> &nbsp;·&nbsp; <a href="README.en.md">English</a> &nbsp;·&nbsp; <b>한국어</b></p>
+[![두 열로 된 시작 메뉴가 열린 SV09 웹 데스크톱](docs/readme/sv09-desk.webp)](https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko)
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><img src="docs/readme/sv09-ripple.webp" width="740" alt="RustWindows11 SV09의 은색 액체 금속 이미지"></a></p>
+[데스크톱 조작법](#web) · [시스템 구성](#architecture) · [실제 화면](#footage) · [변경 내용](CHANGES.ko.md) · [프로젝트 홈페이지](https://j0912hq7-labs.github.io/RustWindows11/ko.html) · [제작자의 다른 프로젝트](https://j0912hq7-labs.github.io/j0912hq7-Labs/ko.html)
 
-<p align="center"><a href="#build"><b>소스 받기</b></a> &nbsp;·&nbsp; <a href="#web">데스크톱 조작법</a> &nbsp;·&nbsp; <a href="#architecture">시스템 구성</a> &nbsp;·&nbsp; <a href="#footage">실제 화면</a> &nbsp;·&nbsp; <a href="CHANGES.ko.md">변경 내용</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/ko.html">프로젝트 홈페이지</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/ko.html">제작자의 다른 프로젝트</a></p>
-<p align="center"><a href="#safe">인터넷 연결 전 설정</a> &nbsp;·&nbsp; <a href="#getlogs">진단</a> &nbsp;·&nbsp; <a href="#report">제보 및 연락</a> &nbsp;·&nbsp; <a href="#license">저작권과 라이선스</a></p>
+[인터넷 연결 전 설정](#safe) · [진단](#getlogs) · [제보 및 연락](#report) · [저작권과 라이선스](#license)
 
 <a id="testing"></a>
 
@@ -23,7 +22,7 @@ SV09 소스 코드와 가상 머신 녹화를 바탕으로 웹 데스크톱을 �
 
 <p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko"><img src="docs/readme/sv09-motion.webp" width="846" alt="열린 창과 액체 금속 배경 위에 창 전환 화면이 떠 있는 SV09 웹 데스크톱"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=ko">SV09 웹 데스크톱 캡처 · 클릭하여 열기</a></sub></p>
 
-1. **시작 메뉴와 작업 표시줄.** 작업 표시줄에서 두 열로 된 시작 메뉴를 열고, 작업 표시줄 아이콘으로 앱 창에 돌아가 보세요.
+1. **시작 메뉴와 작업 표시줄.** 두 열로 된 시작 메뉴에서 자주 쓰는 프로그램 8개(Arke 파일 탐색기, Argus 작업 관리자, 메모장, Windows PowerShell, 명령 프롬프트, 이벤트 뷰어, 그림판, 캡처 도구)를 열어 보세요. 작업 표시줄 아이콘을 클릭하면 앱으로 돌아가고, 오른쪽 버튼으로 클릭하면 고정하거나 고정을 해제할 수 있습니다.
 2. **창 전환.** <kbd>Alt</kbd>를 누른 채 <kbd>Q</kbd>를 눌러 창을 고른 다음 <kbd>Alt</kbd>에서 손을 떼면 그 창으로 전환됩니다.
 3. **화면 분할.** 제목 표시줄을 잡고 창을 화면 왼쪽이나 오른쪽 끝에 끌어가세요. 배치 미리 보기가 뜨면 놓으세요.
 4. **액체 금속 움직이기.** 창을 움직이면 가장자리에서 금속이 실처럼 늘어납니다. 창을 끄는 속도와 방향을 바꿔 가며 놓았을 때 금속이 어떻게 제자리로 돌아오는지 살펴보세요.
@@ -33,7 +32,7 @@ SV09 소스 코드와 가상 머신 녹화를 바탕으로 웹 데스크톱을 �
 
 Arke의 즐겨찾기와 세로 탭, Argus의 프로세스 및 성능 화면도 SV09를 바탕으로 만들었습니다.
 
-1. **바탕 화면 메뉴.** 빈 공간을 마우스 오른쪽 버튼으로 클릭해 새로 고침하거나, 아이콘을 정렬하거나, 폴더를 만드세요.
+1. **바탕 화면 메뉴.** 빈 공간을 마우스 오른쪽 버튼으로 클릭해 새로 고침하거나, 아이콘을 정렬하거나, 폴더를 만드세요. 시작 메뉴에서 앱을 오른쪽 버튼으로 클릭하면 작업 표시줄에 고정할 수 있습니다.
 2. **여러 항목 선택.** 빈 공간에서 드래그해 선택 영역을 만드세요. <kbd>Ctrl</kbd>을 누른 채 클릭하면 항목을 추가하거나 제외할 수 있습니다. Arke에서는 <kbd>Shift</kbd>를 누른 채 클릭해 연속된 항목을 선택할 수 있습니다.
 3. **파일 이동.** Arke에서 선택한 예제 파일을 바탕 화면, 폴더 또는 휴지통으로 끌어 놓으세요.
 

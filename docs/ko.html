@@ -7,7 +7,7 @@
 <meta property="og:title" content="RustWindows11 · Rust로 다시 쓰는 Windows 데스크톱">
 <meta property="og:description" content="Windows Server를 데스크톱 운영 체제로 전환하고 시작 메뉴, 작업 표시줄, 파일 관리자와 작업 관리자를 Rust로 다시 썼습니다. 현재까지 작성자의 PC에서만 사용했습니다. 더 많은 테스트가 필요합니다.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://j0912hq7-labs.github.io/RustWindows11/ko.html">
-<meta property="og:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=ag3"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=ag3">
+<meta property="og:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv4"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv4">
 <meta name="theme-color" content="#050608"><link rel="icon" href="favicon.svg?v=flow27a" type="image/svg+xml"><link rel="icon" href="venom-mark.png?v=flow27a" type="image/png">
 <link rel="preload" href="fonts/geist-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=flow27a"><link rel="stylesheet" href="os.css?v=flow27a">
@@ -20,13 +20,20 @@
 <link rel="stylesheet" href="svargus.css?v=sv09g1">
 <link rel="stylesheet" href="svbar.css?v=ag3">
 <link rel="stylesheet" href="specimen.css?v=ag3">
-<link rel="preload" href="readme/sv09-liquid.webp?v=atelier1" as="image">
+<link rel="preload" href="readme/sv09-liquid.webp?v=sv4" as="image">
 
 <link rel="stylesheet" href="svcycle.css?v=ag3">
 <link rel="stylesheet" href="svsnap.css?v=ag3">
 <link rel="stylesheet" href="svpaint.css?v=ag3">
 <link rel="stylesheet" href="edition.css?v=ag3">
-<link rel="stylesheet" href="atelier.css?v=ag3">
+<link rel="stylesheet" href="atelier.css?v=sv4">
+<link rel="stylesheet" href="svicons.css?v=sv4">
+<link rel="stylesheet" href="svtools.css?v=sv4">
+<link rel="stylesheet" href="svpanel.css?v=sv4">
+<link rel="stylesheet" href="svcontext.css?v=sv4">
+<link rel="stylesheet" href="svtray.css?v=sv4">
+<link rel="stylesheet" href="svstart.css?v=sv4">
+<link rel="stylesheet" href="svshell.css?v=sv4">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -42,14 +49,15 @@
 <section class="hero">
   <div class="wrap stage">
     <div class="intro">
-      <h1>Rust로 다시 쓰는 Windows 데스크톱</h1>
+      <div class="sv-release">SV09 <i></i> 29716.1001</div>
+      <h1>Rust로 다시 쓰는<span>Windows 데스크톱</span></h1>
       <p>Windows Server를 데스크톱으로 전환했습니다. Rust로 만든 Arke가 바탕 화면과 시작 메뉴, 작업 표시줄, 파일 탐색기를 맡고 Argus가 작업 관리자를 맡습니다.</p>
-      <div class="go"><a class="btn btn-ember" href="#desktop-os"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>웹 데스크톱 체험</a><a class="btn hero-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>ISO 다운로드</a></div>
+      <div class="go"><a class="btn btn-ember" href="a/?lang=ko"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>웹 데스크톱 체험</a><a class="btn hero-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>ISO 다운로드</a></div>
     </div>
     <div class="machine">
       <div class="orbital" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="sculpture" aria-hidden="true">
-        <img src="readme/sv09-liquid.webp?v=atelier1" alt="" fetchpriority="high" width="1600" height="850">
+        <img src="readme/sv09-liquid.webp?v=sv4" alt="" fetchpriority="high" width="1052" height="877">
         <canvas id="venom-canvas"></canvas>
       </div>
       <div class="hero-metal-tools">
@@ -107,12 +115,15 @@ sc.exe config luafv start= auto</pre></li></ol><p>다시 시작한 뒤에는 관
 </main>
 <script type="application/json" id="clips">{"list": [["start", "시작 메뉴", "Win 키를 누르고 병음으로 그림판을 찾아 Enter로 엽니다."], ["switch", "창 전환", "Alt+Tab과 Win+Tab 모두 미리 보기를 보여 주고, 마우스로도 고를 수 있습니다."], ["arke", "파일 관리자", "탭을 열고 바꾸고, 사진을 바탕 화면으로 바로 끌어다 놓습니다."], ["argus", "작업 관리자", "프로세스와 성능을 보고, 시작 프로그램을 껐다가 다시 켤 수 있습니다."], ["recover", "스스로 돌아오는 데스크톱", "데스크톱 프로세스를 강제로 끝내도 약 1초 뒤 작업 표시줄과 아이콘이 돌아옵니다. 열어 둔 창은 그대로입니다."], ["firewall", "명령 한 줄로 방화벽 켜기", "방화벽은 기본으로 꺼져 있습니다. 명령 한 줄이면 약 3초 뒤 빨간 방패가 초록으로 바뀝니다."], ["boot", "부팅", "부팅 화면에서 바탕 화면까지."]], "keys": [["输入 huatu", "huatu 입력"], ["空格", "스페이스"]]}</script>
 <script src="silver.js?v=ag3" defer></script>
-<script src="flux.js?v=ag3" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=ag3" defer></script>
+<script src="flux.js?v=sv4" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=ag3" defer></script>
 <script src="files.js?v=sv09g1" defer></script>
-<script src="os-apps.js?v=ag3" defer></script>
+<script src="os-apps.js?v=sv4" defer></script>
 <script src="svargus.js?v=sv09g1" defer></script>
-<script src="metal-wall.js?v=ag3" defer></script>
-<script src="os-shell.js?v=ag3" defer></script>
+<script src="metal-wall.js?v=sv4" defer></script>
+<script src="svicons.js?v=sv4" defer></script>
+<script src="svtools.js?v=sv4" defer></script>
+<script src="svpanel.js?v=sv4" defer></script>
+<script src="os-shell.js?v=sv4" defer></script>
 <script src="page.js?v=sv09g1" defer></script>
 <script src="entry.js?v=ag3" defer></script>
 <script src="demo-data.js?v=20261226v3" defer></script><script src="player.js?v=flow27a" defer></script>

@@ -308,6 +308,7 @@
       if (!item) return;
       const next = fs.pathOf(item);
       if (fs.has(next)) { navigate(next); return; }
+      if (path !== 'recycle' && api.openVirtualItem?.(item)) return;
       if (isPaintImage(item) && api.openPaint) { api.openPaint(item); return; }
       st.arkeSettingsOpen = false;
       st.inspectorOpen = true;
@@ -1298,6 +1299,7 @@
       }
     };
 
+    api.renderPreferences?.(container);
     container.querySelectorAll('input[data-physics]').forEach((inp) => {
       inp.oninput = (e) => {
         const key = e.target.dataset.physics;

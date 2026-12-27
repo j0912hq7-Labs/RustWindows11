@@ -506,3 +506,48 @@
     border-bottom-color: Highlight;
   }
 }
+/* SV09. The four folds in the metal face the launch controls. */
+.sitebar .brand {font-weight:650;letter-spacing:-.045em}
+.sitebar .brand:before,.sv-release:before{content:"";display:inline-block;width:17px;height:17px;transform:skewY(-9deg);background:linear-gradient(90deg,transparent 46%,#000 46% 54%,transparent 54%),linear-gradient(0deg,transparent 46%,#000 46% 54%,transparent 54%),linear-gradient(120deg,#fff 10%,#7b8999 47%,#fff 64%,#acbccb);flex:none}
+.hero .stage{display:grid;grid-template-columns:44% minmax(0,1fr);align-items:center;min-height:min(100svh,1100px);padding:clamp(88px,11svh,128px) 0 24px;grid-template-rows:1fr auto}
+.hero .intro{text-align:left;z-index:2;min-width:0;align-self:center}
+.hero .sv-release{display:flex;align-items:center;gap:11px;font:500 clamp(12px,1vw,15px) G,sans-serif;letter-spacing:.075em;margin:0 0 clamp(15px,2.5vh,29px);color:#bcc5d3}
+.hero .sv-release:before{display:none}
+.hero .sv-release i{width:32px;height:1px;background:linear-gradient(90deg,#ffc098,#9c522e)}
+.hero .intro h1,.hero .intro h1:lang(en),.hero .intro h1:lang(ko){font-size:clamp(40px,5.05vw,91px);line-height:1.13;letter-spacing:-.05em;text-align:left;margin:0;max-width:100%;padding:0 0 .08em;word-break:keep-all}
+.hero .intro h1:lang(en){font-size:clamp(41px,5.4vw,93px);line-height:1.02;letter-spacing:-.062em}
+.hero .intro h1:lang(ko){font-size:clamp(35px,4.36vw,74px)}
+.hero .intro h1 span{display:block}
+.hero .intro p{margin:clamp(18px,2.9vh,33px) 0 0;max-width:min(27em,94%);font-size:clamp(15px,1.18vw,19px);color:#aab2bf;line-height:1.76;text-wrap:pretty}
+.hero .intro .go{justify-content:flex-start;margin-top:clamp(24px,4.3vh,49px);gap:23px;flex-wrap:wrap}
+.hero .intro .btn{border-radius:5px;font-size:15px;padding:11px 18px;min-height:46px;font-weight:560}
+.hero .intro .btn svg{display:inline-block;width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6}
+.hero .intro .btn-ember{background:#e5ebf3;border:0;color:#0c1015}
+.hero .intro .btn-ember:hover{background:#fff}
+.hero .intro .hero-download{padding:0;color:#c1c9d5}
+.hero .intro .hero-download:after{content:none}
+.hero .machine{display:flex;flex-direction:column;width:100%;margin:0;min-width:0;align-items:center}
+.hero .machine .sculpture{width:105%;height:auto;aspect-ratio:1.2;max-height:min(72svh,790px);flex:none}
+.hero .machine .sculpture img{object-fit:contain;object-position:center}
+.hero .hero-metal-tools{position:static;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 16px;width:100%;margin:0}
+.hero .haptic{display:none}
+.hero .assay{margin:0;gap:3px 8px}
+.hero .assay button{gap:6px;padding-inline:3px}
+.hero .assay button[aria-pressed=true]{border-color:#d1986a}
+.hero .baseline{grid-column:1/-1;border-top:1px solid #ffffff24;padding:19px 0 0;margin-top:clamp(21px,5vh,58px);min-height:54px;align-items:center;gap:15px}
+.hero .sv-quick span{font-family:inherit;letter-spacing:0}
+.hero .sv-quick button{border:0}
+@media(max-width:1090px){.hero .stage{min-height:0;padding-block:110px 22px}.hero .intro h1{font-size:4.7vw}.hero .intro .go{gap:11px}.hero .intro .btn{font-size:14px}.hero .assay button,.hero .hero-motion .show-split{font-size:12px}.hero .hero-metal-tools{gap:3px 7px}.hero .baseline{margin-top:32px}}
+@media(max-width:800px){
+ .hero .stage{display:flex;flex-direction:column;padding-top:84px}
+ .hero .intro{width:100%;position:relative}
+ .hero .intro h1,.hero .intro h1:lang(en),.hero .intro h1:lang(ko){font-size:clamp(35px,9vw,64px)}
+ .hero .intro p{font-size:15px;max-width:36em;margin-top:14px}
+ .hero .intro .go{gap:20px;margin-top:18px}
+ .hero .machine .sculpture{width:min(100%,520px);aspect-ratio:1.37;height:auto}
+ .hero .hero-metal-tools{margin-top:-7px}
+ .hero .baseline,.hero .hero-links{justify-content:flex-start;text-align:left}
+ .hero .baseline{padding:16px 0 0;margin-top:22px}
+ .hero .sv-quick{gap:4px 7px}
+}
+@media(max-width:440px){.hero .stage{padding-top:74px}.hero .intro .btn{font-size:13px}.hero .intro .go{gap:14px}.hero .assay{gap:3px 4px}.hero .hero-metal-tools{gap:0 4px}.hero .assay button{padding-inline:2px;font-size:11px}.hero .hero-motion :is(.pause,.show-split){padding:0 1px;min-width:29px}.hero .assay button i{width:10px;height:10px}}

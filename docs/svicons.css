@@ -1,0 +1,26 @@
+.sv09-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  line-height: 1;
+  color: inherit;
+  user-select: none;
+  pointer-events: none;
+}
+
+.sv09-icon > svg,
+.sv09-icon > img {
+  display: block;
+  flex: none;
+  max-width: none;
+}
+
+.sv09-icon > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

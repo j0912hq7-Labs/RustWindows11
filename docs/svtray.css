@@ -1,0 +1,300 @@
+/* Arke taskbar metrics from the recorded left-aligned SV09 shell. */
+.rw-os-root .rw-taskbar {
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 0 0 4px;
+  gap: 0;
+  border-top: 1px solid #303137;
+  background: #1d1e23;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: #f1f2f6;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.rw-os-root .rw-taskbar :is(.rw-tb-left, .rw-tb-apps, .rw-tb-tray) {
+  display: flex;
+  align-items: center;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-left {
+  flex: none;
+  gap: 4px;
+  margin-right: 6px;
+  padding-right: 6px;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-left::after {
+  display: block;
+  right: 0;
+  width: 1px;
+  height: 24px;
+  background: #32333a;
+}
+
+.rw-os-root .rw-taskbar .rw-sv-band {
+  min-width: 0;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sv-task-gap, 4px);
+  margin-right: 4px;
+  overflow: hidden;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-apps {
+  min-width: 0;
+  flex: 0 1 auto;
+  gap: var(--sv-task-gap, 4px);
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+.rw-os-root .rw-taskbar :is(.rw-tb-start, .rw-tb-app, .rw-tray-btn, .rw-tray-clock) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 36px;
+  min-height: 0;
+  min-width: 0;
+  gap: 6px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  transition: none;
+  -webkit-touch-callout: none;
+}
+
+.rw-os-root .rw-taskbar :is(.rw-tb-app, .rw-sv-more)[hidden] {
+  display: none;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-start {
+  width: 38px;
+  color: #44c0ff;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-arke { width: 36px; }
+
+.rw-os-root .rw-taskbar .rw-tb-apps .rw-tb-app {
+  width: var(--sv-pin-width, 44px);
+}
+
+.rw-os-root .rw-taskbar .rw-tb-apps .rw-tb-app.is-open {
+  width: var(--sv-task-width, 176px);
+  justify-content: flex-start;
+  padding-inline: 7px 5px;
+  background: #272727;
+  border-color: #2d2d30;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-apps .rw-tb-app.rw-sv-icon-only {
+  justify-content: center;
+  padding: 0;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-app.rw-sv-icon-only .rw-tb-app-txt { display: none; }
+
+.rw-os-root .rw-taskbar :is(.rw-tb-start, .rw-tray-btn, .rw-tray-clock):is(:hover, .rw-sv-popup-open, .is-open) {
+  background: #303137;
+  border-color: #303137;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-apps .rw-tb-app:is(:hover, .rw-sv-popup-open),
+.rw-os-root .rw-taskbar .rw-tb-arke:is(:hover, .rw-sv-popup-open) {
+  background: #303137;
+  border-color: #373840;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-apps .rw-tb-app.is-active {
+  background: #2d2d31;
+  border-color: #303036;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-app-txt {
+  min-width: 0;
+  max-width: none;
+  font: 400 12px/1.1 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  color: #b7b9c4;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-app.is-active .rw-tb-app-txt {
+  font-weight: 500;
+  color: #f2f3f7;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-app > :is(.sv09-icon, svg, img) {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  object-fit: contain;
+  filter: none;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-arke > :is(.sv09-icon, svg, img) {
+  width: 20px;
+  height: 20px;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-app.is-open > :is(.sv09-icon, svg, img) {
+  width: 16px;
+  height: 16px;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-start > :is(.sv09-icon, svg, img) {
+  width: 18px;
+  height: 18px;
+  color: inherit;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-app .rw-tb-pill {
+  display: none;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-app.is-active .rw-tb-pill {
+  display: block;
+  left: 9px;
+  right: 9px;
+  bottom: -1px;
+  width: auto;
+  height: 3px;
+  border-radius: 2px;
+  background: #44c0ff;
+  transform: none;
+  transition: none;
+}
+
+.rw-os-root .rw-taskbar .rw-tb-tray { gap: 2px; }
+.rw-os-root .rw-taskbar .rw-tray-btn { width: 32px; }
+.rw-os-root .rw-taskbar .rw-sv-more { width: 30px; }
+
+.rw-os-root .rw-taskbar .rw-tray-btn > :is(.sv09-icon, svg, img) {
+  width: 16px;
+  height: 16px;
+}
+
+.rw-os-root .rw-taskbar .rw-ime-btn {
+  width: 28px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rw-os-root .rw-taskbar .rw-tray-clock {
+  width: 76px;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-os-root .rw-taskbar .rw-tray-clock b { font-size: 12px; font-weight: 400; }
+.rw-os-root .rw-taskbar .rw-tray-clock span { font-size: 11px; color: #bdc0cc; }
+
+.rw-os-root .rw-taskbar .rw-tray-desktop {
+  position: relative;
+  align-self: stretch;
+  width: 6px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.rw-os-root .rw-taskbar .rw-tray-desktop::after {
+  content: "";
+  position: absolute;
+  inset: 7px auto 7px 0;
+  width: 1px;
+  background: #313136;
+}
+
+.rw-os-root .rw-sv-bar-popup {
+  min-width: min(164px, calc(100% - 12px));
+  padding: 4px;
+  border: 1px solid #414249;
+  border-radius: 5px;
+  background: #26262b;
+  box-shadow: 0 7px 22px #0007;
+  color: #f2f2f5;
+}
+
+.rw-os-root .rw-sv-bar-popup[data-bar-popup="start-tools"] {
+  min-width: min(194px, calc(100% - 12px));
+}
+
+.rw-os-root .rw-sv-menu-row {
+  min-height: 27px;
+  grid-template-columns: 15px minmax(0, 1fr);
+  gap: 6px;
+  padding: 3px 8px 3px 5px;
+  border-radius: 3px;
+  font: 400 12px/1.25 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+.rw-os-root .rw-sv-menu-row:is(:hover, :focus-visible):enabled {
+  border-color: #414651;
+  background: #353a45;
+}
+
+.rw-os-root .rw-sv-menu-row[aria-checked="true"]:not(:hover, :focus-visible) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.rw-os-root .rw-sv-bar-popup hr {
+  border-top-color: #3b3b42;
+  margin: 3px 5px 3px 21px;
+}
+
+.rw-os-root .rw-quick-popover[data-tray-pane] {
+  background: #27272c;
+  border-color: #45464e;
+  box-shadow: 0 8px 24px #0008;
+}
+
+.rw-os-root .rw-quick-popover[data-tray-pane] .rw-qtile:is(.is-on, .is-safe) {
+  color: #e5f1fd;
+  border-color: #495762;
+  background: #303b45;
+}
+
+.rw-os-root.rw-wm-compact .rw-taskbar {
+  height: 42px;
+  padding: 0 0 0 4px;
+  gap: 0;
+}
+
+.rw-os-root.rw-wm-compact .rw-taskbar .rw-tb-left { padding-right: 5px; margin-right: 5px; }
+.rw-os-root.rw-wm-compact .rw-taskbar .rw-tb-start { display: inline-flex; width: 34px; }
+.rw-os-root.rw-wm-compact .rw-taskbar .rw-tb-arke { width: 32px; }
+.rw-os-root.rw-wm-compact .rw-taskbar .rw-tray-btn { width: 28px; }
+.rw-os-root.rw-wm-compact .rw-taskbar .rw-sv-more { width: 30px; }
+.rw-os-root.rw-wm-compact .rw-taskbar .rw-tray-clock { width: 65px; padding: 0; }
+.rw-os-root.rw-wm-compact .rw-taskbar .rw-tray-desktop { display: inline-flex; width: 10px; }
+.rw-os-root.rw-wm-compact .rw-taskbar .rw-tray-bluetooth { display: inline-flex; }
+
+@media (max-width: 375px) {
+  .rw-os-root.rw-wm-compact .rw-taskbar .rw-tray-clock span { display: inline; font-size: 10px; }
+}
+
+@media (max-width: 355px) {
+  .rw-os-root.rw-wm-compact .rw-taskbar { padding-left: 1px; }
+  .rw-os-root.rw-wm-compact .rw-taskbar .rw-tb-left { gap: 0; padding-right: 2px; margin-right: 2px; }
+  .rw-os-root.rw-wm-compact .rw-taskbar .rw-tb-tray { gap: 0; }
+  .rw-os-root.rw-wm-compact .rw-taskbar .rw-tb-tray .rw-tray-btn:not(.rw-tray-desktop) { width: 25px; }
+  .rw-os-root.rw-wm-compact .rw-taskbar .rw-tray-clock { width: 45px; }
+  .rw-os-root.rw-wm-compact .rw-taskbar .rw-tray-clock span { display: none; }
+}
+
+@media (pointer: coarse) {
+  .rw-os-root .rw-sv-menu-row { min-height: 32px; }
+  .rw-os-root .rw-taskbar .rw-tray-desktop,
+  .rw-os-root.rw-wm-compact .rw-taskbar .rw-tray-desktop { width: 14px; }
+}
