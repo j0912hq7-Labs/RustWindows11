@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RustWindows11 · Rewrite the Windows desktop in Rust</title>
 <meta name="description" content="A Windows Server build converted to a desktop OS, with the Start menu, taskbar, file manager and Task Manager rewritten in Rust. Used only on the author’s own PC so far. Extensive testing is still needed.">
-<link rel="canonical" href="https://j0912hq7-labs.github.io/RustWindows11/en.html"><link rel="alternate" hreflang="zh-CN" href="https://j0912hq7-labs.github.io/RustWindows11/"><link rel="alternate" hreflang="en" href="https://j0912hq7-labs.github.io/RustWindows11/en.html"><link rel="alternate" hreflang="ko" href="https://j0912hq7-labs.github.io/RustWindows11/ko.html">
+<link rel="canonical" href="https://j0912hq7-labs.github.io/RustWindows11/en.html"><link rel="alternate" hreflang="zh-CN" href="https://j0912hq7-labs.github.io/RustWindows11/zh.html"><link rel="alternate" hreflang="en" href="https://j0912hq7-labs.github.io/RustWindows11/en.html"><link rel="alternate" hreflang="ko" href="https://j0912hq7-labs.github.io/RustWindows11/ko.html">
 <meta property="og:title" content="RustWindows11 · Rewrite the Windows desktop in Rust">
 <meta property="og:description" content="A Windows Server build converted to a desktop OS, with the Start menu, taskbar, file manager and Task Manager rewritten in Rust. Used only on the author’s own PC so far. Extensive testing is still needed.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://j0912hq7-labs.github.io/RustWindows11/en.html">
@@ -49,7 +49,7 @@
 <a class="brand" href="#main"><img width="40" height="40" alt="" src="venom-mark.png?v=flow27a">RustWindows11</a>
 <nav><a href="#desktop-os">Web OS</a><a href="#gallery">In action</a><a href="#build">Build</a><a href="#download">Download</a><a href="#report">Feedback</a></nav>
 <div class="tools">
-<button type="button" id="launcher" aria-label="Open command palette" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.7"/><path d="M16 16 21 21"/></svg><kbd>/</kbd></button><details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12h18"/></svg>English<i></i></summary><div class="languages"><a href="index.html" lang="zh-CN">中文</a><a href="en.html" lang="en" aria-current="page">English</a><a href="ko.html" lang="ko">한국어</a></div></details>
+<button type="button" id="launcher" aria-label="Open command palette" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.7"/><path d="M16 16 21 21"/></svg><kbd>/</kbd></button><details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12h18"/></svg>English<i></i></summary><div class="languages"><a href="zh.html" lang="zh-CN">中文</a><a href="en.html" lang="en" aria-current="page">English</a><a href="ko.html" lang="ko">한국어</a></div></details>
 <a href="https://github.com/j0912hq7-Labs/RustWindows11">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
 </div></header>
 <main id="main">
@@ -59,7 +59,7 @@
       <div class="sv-release">SV09 <i></i> 29716.1001</div>
       <h1>Windows <span>in Rust</span></h1>
       <p>Arke replaces the desktop, Start, taskbar and file manager. Argus replaces Task Manager. Both are built in Rust on a converted Windows Server image.</p>
-      <div class="go"><a class="btn btn-ember" href="a/?lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Launch Web OS</a><a class="btn hero-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download ISO</a></div>
+      <div class="go"><a class="btn btn-ember" href="./?lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Launch Web OS</a><a class="btn hero-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download ISO</a></div>
     </div>
     <div class="machine">
       <div class="orbital" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -81,7 +81,7 @@
 </section>
 <section class="sec" id="desktop-os"><div class="wrap">
 <div class="label"><span>01</span> ARKE &nbsp; + &nbsp; ARGUS</div>
-<div class="os-head"><h2>SV09 web desktop</h2><p><span class="wide">Start → All programs has 57 entries. Drag a window to pull the metal.</span><span class="narrow">Open Start → All programs to see all 57 entries.</span></p><a class="sv-pop" href="a/?lang=en" target="_blank" rel="noopener">Open desktop <span aria-hidden="true">↗</span></a></div>
+<div class="os-head"><h2>SV09 web desktop</h2><p><span class="wide">Start → All programs has 57 entries. Drag a window to pull the metal.</span><span class="narrow">Open Start → All programs to see all 57 entries.</span></p><a class="sv-pop" href="./?lang=en" target="_blank" rel="noopener">Open desktop <span aria-hidden="true">↗</span></a></div>
 <div id="os-mount" class="os-mount" data-locale="en"></div>
 <div class="sv-notes"><span>Right-click to create a folder. Drag a selection around files and drop them into it. This demo resets on reload.</span><a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/en.html">j0912hq7 · Creator ↗</a></div>
 </div></section>
@@ -125,7 +125,7 @@ sc.exe config luafv start= auto</pre></li></ol><p>After the restart, programs th
 <script src="flux.js?v=sv5" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=sv5" defer></script>
 <script src="files.js?v=sv09g1" defer></script>
 <script src="os-apps.js?v=sv5" defer></script>
-<script src="svargus.js?v=sv5" defer></script>
+<script src="svargus.js?v=sv6" defer></script>
 <script src="metal-wall.js?v=sv5" defer></script>
 <script src="svicons.js?v=sv5" defer></script>
 <script src="svtools.js?v=sv5" defer></script>
@@ -139,7 +139,7 @@ sc.exe config luafv start= auto</pre></li></ol><p>After the restart, programs th
 <script src="svcontacts.js?v=sv5" defer></script>
 <script src="os-shell.js?v=sv5a" defer></script>
 <script src="page.js?v=sv09g1" defer></script>
-<script src="entry.js?v=ag3" defer></script>
+<script src="entry.js?v=sv6" defer></script>
 <script src="demo-data.js?v=20261226v3" defer></script><script src="player.js?v=flow27a" defer></script>
 <script src="launch.js?v=flow27a" defer></script><script src="foundry.js?v=ag3" defer></script>
 </body></html>

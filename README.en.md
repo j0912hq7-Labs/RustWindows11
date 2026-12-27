@@ -2,9 +2,9 @@
 
 RustWindows11 turns a Windows Server preview build into a desktop system. Arke rewrites the desktop, taskbar, Start menu and file manager in Rust. Argus rewrites Task Manager. The kernel, drivers, Win32 and Settings come from Windows.
 
-**[Try the web desktop](https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en)** · [Download the SV09 ISO](#install) · [Get the source](#build)　|　[中文](README.md) · **English** · [한국어](README.ko.md)
+**[Try the web desktop](https://j0912hq7-labs.github.io/RustWindows11/?lang=en)** · [Download the SV09 ISO](#install) · [Get the source](#build)　|　[中文](README.md) · **English** · [한국어](README.ko.md)
 
-[![SV09 web desktop with the two-column Start menu open](docs/readme/sv09-desk.webp)](https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en)
+[![SV09 web desktop with the two-column Start menu open](docs/readme/sv09-desk.webp)](https://j0912hq7-labs.github.io/RustWindows11/?lang=en)
 
 [Desktop controls](#web) · [System layers](#architecture) · [Recordings](#footage) · [Changelog](CHANGES.en.md) · [Project website](https://j0912hq7-labs.github.io/RustWindows11/en.html) · [More by the author](https://j0912hq7-labs.github.io/j0912hq7-Labs/en.html)
 
@@ -20,7 +20,7 @@ RustWindows11 turns a Windows Server preview build into a desktop system. Arke r
 
 **All programs** lists the **57 entries** checked in the SV09 virtual machine. Right-click Notepad3, create a desktop shortcut and save a note. Then open the file again from Arke.
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><img src="docs/readme/sv09-motion.webp" width="846" alt="The SV09 web desktop with the task switcher over open windows and liquid-metal wallpaper"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en">Captured in the SV09 web desktop · Click to try it</a></sub></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/?lang=en"><img src="docs/readme/sv09-motion.webp" width="846" alt="The SV09 web desktop with the task switcher over open windows and liquid-metal wallpaper"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/?lang=en">Captured in the SV09 web desktop · Click to try it</a></sub></p>
 
 1. **Start and the taskbar.** Start shows eight frequent apps. Select **All programs** and press <kbd>Page Down</kbd> or search for `calc.exe`, `pwsh` or `mstsc`. Right-click an app to pin it to the taskbar.
 2. **Switch windows.** Hold <kbd>Alt</kbd> and press <kbd>Q</kbd> to change the selection. Release <kbd>Alt</kbd> to switch to that window.
@@ -78,7 +78,7 @@ These recordings show SV09 running Start, window switching, the file manager, Ta
 
 [Original liquid-metal cover](docs/readme/alloy.webp) · [Still image](docs/readme/alloy.png)
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#gallery"><b>Watch the full demo</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><b>Try the Interactive Web OS</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#gallery"><b>Watch the full demo</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/?lang=en"><b>Try the Interactive Web OS</b></a></p>
 
 <a id="changes"></a>
 

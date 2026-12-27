@@ -397,7 +397,7 @@
       + esc(tr(session.paused ? 'resume' : 'pause')) + '</button><p class="sva-soft">' + esc(tr('privacy')) + '</p></section>';
     return '<section class="sva-info"><h3>' + icon('argus') + 'Argus</h3><p>v0.9.2+r5 · SV09</p><p class="sva-soft">' + esc(tr('privacy')) + '</p>'
       + '<ul><li><a href="' + sourceUrl + '">' + esc(tr('source')) + '</a></li><li><a href="' + rootUrl
-      + (copy.index === 1 ? 'en.html' : copy.index === 2 ? 'ko.html' : '') + '#gallery">' + esc(tr('footage')) + '</a></li></ul></section>';
+      + (copy.index === 1 ? 'en.html' : copy.index === 2 ? 'ko.html' : 'zh.html') + '#gallery">' + esc(tr('footage')) + '</a></li></ul></section>';
   }
 
   function searchSpec(view) {

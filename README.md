@@ -2,11 +2,11 @@
 
 RustWindows11 将 Windows Server 预览版转为桌面系统。Arke 用 Rust 重写桌面、任务栏、开始菜单和文件管理器，Argus 重写任务管理器。内核、驱动、Win32 和系统设置沿用 Windows。
 
-**[体验网页桌面](https://j0912hq7-labs.github.io/RustWindows11/a/)** · [下载 SV09 ISO](#install) · [获取源码](#build)　|　**中文** · [English](README.en.md) · [한국어](README.ko.md)
+**[体验网页桌面](https://j0912hq7-labs.github.io/RustWindows11/)** · [下载 SV09 ISO](#install) · [获取源码](#build)　|　**中文** · [English](README.en.md) · [한국어](README.ko.md)
 
-[![SV09 网页桌面和展开的双栏开始菜单](docs/readme/sv09-desk.webp)](https://j0912hq7-labs.github.io/RustWindows11/a/)
+[![SV09 网页桌面和展开的双栏开始菜单](docs/readme/sv09-desk.webp)](https://j0912hq7-labs.github.io/RustWindows11/)
 
-[桌面操作](#web) · [系统分层](#architecture) · [实拍](#footage) · [更新记录](CHANGES.md) · [项目官网](https://j0912hq7-labs.github.io/RustWindows11/) · [作者项目](https://j0912hq7-labs.github.io/j0912hq7-Labs/)
+[桌面操作](#web) · [系统分层](#architecture) · [实拍](#footage) · [更新记录](CHANGES.md) · [项目官网](https://j0912hq7-labs.github.io/RustWindows11/zh.html) · [作者项目](https://j0912hq7-labs.github.io/j0912hq7-Labs/)
 
 [联网前四步](#safe) · [诊断](#getlogs) · [反馈与联络](#report) · [版权与许可](#license)
 
@@ -20,7 +20,7 @@ RustWindows11 将 Windows Server 预览版转为桌面系统。Arke 用 Rust 重
 
 网页桌面的“所有程序”列出了在 SV09 虚拟机里逐项核对过的 **57 个入口**。试试右键 Notepad3，创建桌面快捷方式，再把写好的文档保存到桌面，从 Arke 里重新打开。
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><img src="docs/readme/sv09-motion.webp" width="846" alt="SV09 网页桌面中打开了任务切换界面，叠在窗口和液态金属壁纸上"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/a/">SV09 网页桌面实录 · 点击进入体验</a></sub></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/"><img src="docs/readme/sv09-motion.webp" width="846" alt="SV09 网页桌面中打开了任务切换界面，叠在窗口和液态金属壁纸上"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/">SV09 网页桌面实录 · 点击进入体验</a></sub></p>
 
 1. **开始菜单和任务栏。** 首屏列出八个常用程序。点“所有程序”，用 <kbd>Page Down</kbd> 翻页，或直接输入 `calc.exe`、`pwsh`、`mstsc` 搜索。右键点程序可固定到任务栏。
 2. **切换窗口。** 按住 <kbd>Alt</kbd>，按 <kbd>Q</kbd> 切换选择，松开 <kbd>Alt</kbd> 进入选中的窗口。
@@ -43,7 +43,7 @@ Arke 的收藏区与纵向标签、Argus 的进程与性能视图也参照 SV09 
 - 也可以从窗口布局菜单选并排布局。
 - 按 <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> 开启虚拟桌面。用窗口标题栏上的菜单移动窗口。悬停在任务栏图标上可以预览窗口。
 - 用 Argus 结束模拟的 `explorer.exe`，观察桌面恢复，已开的应用窗口仍在。
-- [项目官网](https://j0912hq7-labs.github.io/RustWindows11/)的首屏金属也可以用鼠标吸附、拉开和融合。按 <kbd>/</kbd> 可在官网搜索应用或命令。
+- [项目官网](https://j0912hq7-labs.github.io/RustWindows11/zh.html)的首屏金属也可以用鼠标吸附、拉开和融合。按 <kbd>/</kbd> 可在官网搜索应用或命令。
 
 </details>
 
@@ -78,7 +78,7 @@ SV09 把 Rust 程序接到 Windows 的外壳与任务管理器入口。
 
 [原版金属封面](docs/readme/alloy.webp) · [静帧](docs/readme/alloy.png)
 
-<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/#gallery"><b>看完整实拍演示</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/a/"><b>在网页端直接体验交互系统</b></a></p>
+<p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/zh.html#gallery"><b>看完整实拍演示</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/"><b>在网页端直接体验交互系统</b></a></p>
 
 <a id="changes"></a>
 
@@ -234,7 +234,7 @@ e7cc37b4a9e3090b70d7c01adc7515809218ac06bbb89d2d13fb5c6a7cc5f752
 
 双击 `Collect-SV09.cmd` 并按 Y，桌面会生成 `S2C-Logs-*.log` 和同名 ZIP。用适合你的语言提交 Issue，写明故障时间、硬件、预期行为和复现步骤。需要附件时，先打开 `.log` 检查并删去私人信息。只附检查过的 `.log`，附件会公开。欢迎提供真机结果，也可以用微信直接联系。
 
-<p align="center"><a href="https://github.com/j0912hq7-Labs/RustWindows11/issues/new?template=zh.yml"><b>写一份报告</b></a> &nbsp;·&nbsp; <a href="https://github.com/j0912hq7-Labs/RustWindows11/releases/download/v29716.1001-sv09-iso/Collect-SV09.cmd">Collect-SV09.cmd</a> &nbsp;·&nbsp; <a href="NOTES.md">技术细节和十大问题</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/#contact">WeChat</a></p>
+<p align="center"><a href="https://github.com/j0912hq7-Labs/RustWindows11/issues/new?template=zh.yml"><b>写一份报告</b></a> &nbsp;·&nbsp; <a href="https://github.com/j0912hq7-Labs/RustWindows11/releases/download/v29716.1001-sv09-iso/Collect-SV09.cmd">Collect-SV09.cmd</a> &nbsp;·&nbsp; <a href="NOTES.md">技术细节和十大问题</a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/zh.html#contact">WeChat</a></p>
 
 <a id="license"></a>
 

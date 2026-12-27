@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RustWindows11 · Rust로 다시 쓰는 Windows 데스크톱</title>
 <meta name="description" content="Windows Server를 데스크톱 운영 체제로 전환하고 시작 메뉴, 작업 표시줄, 파일 관리자와 작업 관리자를 Rust로 다시 썼습니다. 현재까지 작성자의 PC에서만 사용했습니다. 더 많은 테스트가 필요합니다.">
-<link rel="canonical" href="https://j0912hq7-labs.github.io/RustWindows11/ko.html"><link rel="alternate" hreflang="zh-CN" href="https://j0912hq7-labs.github.io/RustWindows11/"><link rel="alternate" hreflang="en" href="https://j0912hq7-labs.github.io/RustWindows11/en.html"><link rel="alternate" hreflang="ko" href="https://j0912hq7-labs.github.io/RustWindows11/ko.html">
+<link rel="canonical" href="https://j0912hq7-labs.github.io/RustWindows11/ko.html"><link rel="alternate" hreflang="zh-CN" href="https://j0912hq7-labs.github.io/RustWindows11/zh.html"><link rel="alternate" hreflang="en" href="https://j0912hq7-labs.github.io/RustWindows11/en.html"><link rel="alternate" hreflang="ko" href="https://j0912hq7-labs.github.io/RustWindows11/ko.html">
 <meta property="og:title" content="RustWindows11 · Rust로 다시 쓰는 Windows 데스크톱">
 <meta property="og:description" content="Windows Server를 데스크톱 운영 체제로 전환하고 시작 메뉴, 작업 표시줄, 파일 관리자와 작업 관리자를 Rust로 다시 썼습니다. 현재까지 작성자의 PC에서만 사용했습니다. 더 많은 테스트가 필요합니다.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://j0912hq7-labs.github.io/RustWindows11/ko.html">
@@ -49,7 +49,7 @@
 <a class="brand" href="#main"><img width="40" height="40" alt="" src="venom-mark.png?v=flow27a">RustWindows11</a>
 <nav><a href="#desktop-os">웹 데스크톱</a><a href="#gallery">실제 화면</a><a href="#build">직접 만들기</a><a href="#download">다운로드</a><a href="#report">의견 보내기</a></nav>
 <div class="tools">
-<button type="button" id="launcher" aria-label="명령 팔레트 열기" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.7"/><path d="M16 16 21 21"/></svg><kbd>/</kbd></button><details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12h18"/></svg>한국어<i></i></summary><div class="languages"><a href="index.html" lang="zh-CN">中文</a><a href="en.html" lang="en">English</a><a href="ko.html" lang="ko" aria-current="page">한국어</a></div></details>
+<button type="button" id="launcher" aria-label="명령 팔레트 열기" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.7"/><path d="M16 16 21 21"/></svg><kbd>/</kbd></button><details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12h18"/></svg>한국어<i></i></summary><div class="languages"><a href="zh.html" lang="zh-CN">中文</a><a href="en.html" lang="en">English</a><a href="ko.html" lang="ko" aria-current="page">한국어</a></div></details>
 <a href="https://github.com/j0912hq7-Labs/RustWindows11">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
 </div></header>
 <main id="main">
@@ -59,7 +59,7 @@
       <div class="sv-release">SV09 <i></i> 29716.1001</div>
       <h1>Rust로 다시 쓰는<span>Windows 데스크톱</span></h1>
       <p>Windows Server를 데스크톱으로 전환했습니다. Rust로 만든 Arke가 바탕 화면과 시작 메뉴, 작업 표시줄, 파일 탐색기를 맡고 Argus가 작업 관리자를 맡습니다.</p>
-      <div class="go"><a class="btn btn-ember" href="a/?lang=ko"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>웹 데스크톱 체험</a><a class="btn hero-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>ISO 다운로드</a></div>
+      <div class="go"><a class="btn btn-ember" href="./?lang=ko"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>웹 데스크톱 체험</a><a class="btn hero-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>ISO 다운로드</a></div>
     </div>
     <div class="machine">
       <div class="orbital" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -81,7 +81,7 @@
 </section>
 <section class="sec" id="desktop-os"><div class="wrap">
 <div class="label"><span>01</span> ARKE &nbsp; + &nbsp; ARGUS</div>
-<div class="os-head"><h2>SV09 웹 데스크톱</h2><p><span class="wide">시작 → 모든 프로그램에서 57개 항목을 열어 보세요. 창을 끌면 금속이 늘어납니다.</span><span class="narrow">시작 → 모든 프로그램에서 57개 항목을 확인하세요.</span></p><a class="sv-pop" href="a/?lang=ko" target="_blank" rel="noopener">새 창에서 열기 <span aria-hidden="true">↗</span></a></div>
+<div class="os-head"><h2>SV09 웹 데스크톱</h2><p><span class="wide">시작 → 모든 프로그램에서 57개 항목을 열어 보세요. 창을 끌면 금속이 늘어납니다.</span><span class="narrow">시작 → 모든 프로그램에서 57개 항목을 확인하세요.</span></p><a class="sv-pop" href="./?lang=ko" target="_blank" rel="noopener">새 창에서 열기 <span aria-hidden="true">↗</span></a></div>
 <div id="os-mount" class="os-mount" data-locale="ko"></div>
 <div class="sv-notes"><span>우클릭으로 폴더를 만들고 여러 파일을 드래그해 넣어 보세요. 웹에서만 작동하며 새로고침하면 초기화됩니다.</span><a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/ko.html">j0912hq7 · 제작자 ↗</a></div>
 </div></section>
@@ -125,7 +125,7 @@ sc.exe config luafv start= auto</pre></li></ol><p>다시 시작한 뒤에는 관
 <script src="flux.js?v=sv5" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=sv5" defer></script>
 <script src="files.js?v=sv09g1" defer></script>
 <script src="os-apps.js?v=sv5" defer></script>
-<script src="svargus.js?v=sv5" defer></script>
+<script src="svargus.js?v=sv6" defer></script>
 <script src="metal-wall.js?v=sv5" defer></script>
 <script src="svicons.js?v=sv5" defer></script>
 <script src="svtools.js?v=sv5" defer></script>
@@ -139,7 +139,7 @@ sc.exe config luafv start= auto</pre></li></ol><p>다시 시작한 뒤에는 관
 <script src="svcontacts.js?v=sv5" defer></script>
 <script src="os-shell.js?v=sv5a" defer></script>
 <script src="page.js?v=sv09g1" defer></script>
-<script src="entry.js?v=ag3" defer></script>
+<script src="entry.js?v=sv6" defer></script>
 <script src="demo-data.js?v=20261226v3" defer></script><script src="player.js?v=flow27a" defer></script>
 <script src="launch.js?v=flow27a" defer></script><script src="foundry.js?v=ag3" defer></script>
 </body></html>
