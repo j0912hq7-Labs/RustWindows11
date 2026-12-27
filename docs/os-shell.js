@@ -14,8 +14,31 @@
     recycle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>',
     shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-3Z"/></svg>',
     file: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/></svg>',
-    win: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1"/><rect x="11" y="2.5" width="6.5" height="6.5" rx="1"/><rect x="2.5" y="11" width="6.5" height="6.5" rx="1"/><rect x="11" y="11" width="6.5" height="6.5" rx="1"/></svg>'
+    win: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1"/><rect x="11" y="2.5" width="6.5" height="6.5" rx="1"/><rect x="2.5" y="11" width="6.5" height="6.5" rx="1"/><rect x="11" y="11" width="6.5" height="6.5" rx="1"/></svg>',
+    layout: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>',
+    restore: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/></svg>'
   };
+
+  const LAYOUT_COPY = {
+    'zh-CN': {
+      title: '窗口布局', left: '左侧应用', right: '右侧应用', pair: '并排显示', restore: '恢复浮动窗口',
+      desktop: '显示桌面', resume: '还原窗口', switcher: '切换窗口',
+      hint: '拖动标题栏到左、右边缘贴靠，拖到顶部最大化。', compact: '宽屏桌面支持并排显示。'
+    },
+    en: {
+      title: 'Layouts', left: 'Left app', right: 'Right app', pair: 'Place side by side', restore: 'Restore floating windows',
+      desktop: 'Show desktop', resume: 'Restore windows', switcher: 'Switch windows',
+      hint: 'Drag a title bar to either side to snap, or to the top to maximize.', compact: 'Side-by-side layouts are available on wider desktops.'
+    },
+    ko: {
+      title: '창 배치', left: '왼쪽 앱', right: '오른쪽 앱', pair: '나란히 배치', restore: '창 크기 되돌리기',
+      desktop: '바탕 화면 보기', resume: '창 다시 표시', switcher: '창 전환',
+      hint: '제목 표시줄을 좌우 가장자리로 끌어 배치하거나 위로 끌어 최대화하세요.', compact: '넓은 화면에서는 창을 나란히 배치할 수 있습니다.'
+    }
+  };
+
+  const LAYOUT_SHORTCUT = 'Alt+Shift+L';
+  const DESKTOP_SHORTCUT = 'Alt+Shift+D';
 
   function esc(str) {
     return String(str ?? '')
@@ -26,7 +49,7 @@
   }
 
   function isMobileWidth(root) {
-    const w = root?.clientWidth || window.innerWidth;
+    const w = root?.querySelector('.rw-desktop-stage')?.clientWidth || root?.clientWidth || window.innerWidth;
     return w < 768 || window.innerWidth < 768;
   }
 
@@ -46,6 +69,8 @@
     let startOpen = false;
     let quickOpen = false;
     let switcherOpen = false;
+    let layoutsOpen = false;
+    let desktopShown = false;
     let contextMenu = null; // { x, y }
     let mobileWinPickerOpen = false;
     let cssFullscreen = false;
@@ -59,7 +84,9 @@
     let wallpaperRaf = 0;
     let venomUnsub = null;
     let stageObserver = null;
+    let workspaceObserver = null;
     let isStageVisible = true;
+    let cancelGesture = null;
 
     // Pinned desktop icons (base 8 + user pinned items from Arke)
     const baseDesktopIcons = [
@@ -142,6 +169,8 @@
       switcherOpen = false;
       contextMenu = null;
       mobileWinPickerOpen = false;
+      layoutsOpen = false;
+      cancelGesture?.();
 
       renderBezel();
       renderPopovers();
@@ -237,12 +266,53 @@
     /* -----------------------------------------------------------
        Window Management
        ----------------------------------------------------------- */
+    function windowForApp(appId) {
+      let win = windows.find((w) => w.appId === appId);
+      if (win) return win;
+      const { clientWidth: stageW, clientHeight: stageH } = stageEl;
+      const base = DEFAULT_GEOM[appId];
+      const w = Math.min(base.w, Math.max(360, (stageW || 1000) - base.x - 16));
+      const h = Math.min(base.h, Math.max(260, (stageH || 580) - 28));
+      const x = Math.min(base.x, Math.max(140, (stageW || 1000) - w - 12));
+      const y = Math.max(10, Math.min(base.y, (stageH || 580) - h - 10));
+      win = { id: 'win-' + appId, appId, x, y, w, h, minimized: false, maximized: false, snapped: null, z: 0 };
+      windows.push(win);
+      return win;
+    }
+
+    function windowIsVisible(win) {
+      return !desktopShown && !win.minimized && (!isMobileWidth(root) || activeWinId === win.id);
+    }
+
+    function topWindow() {
+      return windows.filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0];
+    }
+
+    function activateWindow(win) {
+      desktopShown = false;
+      win.minimized = false;
+      win.z = ++nextZ;
+      activeWinId = win.id;
+      if (isMobileWidth(root)) {
+        windows.forEach((w) => { if (w !== win) w.minimized = true; });
+      }
+    }
+
+    function renderWorkspace() {
+      renderWindows();
+      renderTaskbar();
+      renderPopovers();
+      renderMobileDock();
+    }
+
     function openApp(appId, opts = {}) {
+      if (appId !== 'paint' && !Object.hasOwn(DEFAULT_GEOM, appId)) return null;
       startOpen = false;
       quickOpen = false;
       switcherOpen = false;
       contextMenu = null;
       mobileWinPickerOpen = false;
+      layoutsOpen = false;
 
       let needsRerender = false;
       if (appId === 'paint') {
@@ -263,50 +333,16 @@
         }
       }
 
-      let win = windows.find((w) => w.appId === appId);
-      if (!win) {
-        const stage = root.querySelector('.rw-desktop-stage');
-        const stageW = stage?.clientWidth || 1000;
-        const stageH = stage?.clientHeight || 580;
-        const base = DEFAULT_GEOM[appId] || { x: 164, y: 36, w: 720, h: 420 };
-        const w = Math.min(base.w, Math.max(360, stageW - base.x - 16));
-        const h = Math.min(base.h, Math.max(260, stageH - 28));
-        const x = Math.min(base.x, Math.max(140, stageW - w - 12));
-        const y = Math.max(10, Math.min(base.y, Math.max(10, stageH - h - 10)));
-        win = {
-          id: 'win-' + appId,
-          appId,
-          x,
-          y,
-          w,
-          h,
-          minimized: false,
-          maximized: false,
-          z: ++nextZ
-        };
-        windows.push(win);
-      } else {
-        win.minimized = false;
-        win.z = ++nextZ;
-        if (needsRerender) win.needsRender = true;
-      }
-
-      // On mobile (< 768px), single-focus snapped workspace: minimize other windows cleanly
-      if (isMobileWidth(root)) {
-        windows.forEach((w) => {
-          if (w.id !== win.id) w.minimized = true;
-        });
-      }
-
-      activeWinId = win.id;
-      renderWindows();
-      renderTaskbar();
-      renderPopovers();
-      renderMobileDock();
+      const win = windowForApp(appId);
+      if (needsRerender) win.needsRender = true;
+      activateWindow(win);
+      renderWorkspace();
 
       if (appId === 'terminal') {
         const inp = root.querySelector(`.rw-win[data-win-id="${win.id}"] .rw-term-input`);
-        if (inp) setTimeout(() => inp.focus(), 20);
+        if (inp) setTimeout(() => {
+          if (activeWinId === win.id && windowIsVisible(win)) inp.focus({ preventScroll: true });
+        }, 20);
       }
       return win;
     }
@@ -314,57 +350,48 @@
     function focusWindow(winId) {
       const win = windows.find((w) => w.id === winId);
       if (!win) return;
-      win.minimized = false;
-      win.z = ++nextZ;
-      if (isMobileWidth(root)) {
-        windows.forEach((w) => {
-          if (w.id !== win.id) w.minimized = true;
-        });
-      }
-      activeWinId = win.id;
+      activateWindow(win);
       switcherOpen = false;
       mobileWinPickerOpen = false;
-      renderWindows();
-      renderTaskbar();
-      renderPopovers();
-      renderMobileDock();
+      layoutsOpen = false;
+      renderWorkspace();
     }
 
     function minimizeWindow(winId) {
       const win = windows.find((w) => w.id === winId);
       if (!win) return;
       win.minimized = true;
-      if (activeWinId === winId) {
-        const top = windows.filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0];
-        activeWinId = top ? top.id : null;
-      }
-      renderWindows();
-      renderTaskbar();
-      renderMobileDock();
+      if (activeWinId === winId) activeWinId = topWindow()?.id || null;
+      const hadFocus = document.activeElement?.closest('.rw-win')?.dataset.winId === winId;
+      renderWorkspace();
+      if (hadFocus) (root.querySelector('.rw-win.is-active') || root).focus({ preventScroll: true });
     }
 
-    function toggleMaximizeWindow(winId) {
-      const win = windows.find((w) => w.id === winId);
-      if (!win) return;
-      win.maximized = !win.maximized;
-      win.minimized = false;
-      win.z = ++nextZ;
-      activeWinId = win.id;
-      renderWindows();
-      renderTaskbar();
+    function setWindowLayout(win, layout) {
+      win.maximized = layout === 'max';
+      win.snapped = layout === 'left' || layout === 'right' ? layout : null;
+      if (win.snapped) {
+        for (const other of windows) {
+          if (other !== win && other.snapped === win.snapped) other.snapped = null;
+        }
+      }
+    }
+
+    function toggleMaximizeWindow(win) {
+      setWindowLayout(win, win.maximized ? null : 'max');
+      activateWindow(win);
+      renderWorkspace();
     }
 
     function closeWindow(winId) {
       const idx = windows.findIndex((w) => w.id === winId);
       if (idx === -1) return;
+      cancelGesture?.();
+      const hadFocus = document.activeElement?.closest('.rw-win')?.dataset.winId === winId;
       windows.splice(idx, 1);
-      if (activeWinId === winId) {
-        const top = windows.filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0];
-        activeWinId = top ? top.id : null;
-      }
-      renderWindows();
-      renderTaskbar();
-      renderMobileDock();
+      if (activeWinId === winId) activeWinId = topWindow()?.id || null;
+      renderWorkspace();
+      if (hadFocus) (root.querySelector('.rw-win.is-active') || root).focus({ preventScroll: true });
     }
 
     function toggleTaskbarApp(appId) {
@@ -373,7 +400,7 @@
         openApp(appId);
         return;
       }
-      if (existing.minimized) {
+      if (!windowIsVisible(existing)) {
         focusWindow(existing.id);
       } else if (activeWinId === existing.id && !isMobileWidth(root)) {
         minimizeWindow(existing.id);
@@ -394,6 +421,7 @@
             <span class="rw-sim-badge" data-role="bezel-sim"></span>
           </div>
           <div class="rw-bezel-actions">
+            <button type="button" class="rw-bezel-btn rw-wm-trigger" data-bezel="layouts" aria-expanded="false" aria-controls="rw-wm-layout-panel" aria-keyshortcuts="${LAYOUT_SHORTCUT}">${ICONS.layout}<span></span></button>
             <button type="button" class="rw-bezel-btn is-ember" data-bezel="crash"></button>
             <button type="button" class="rw-bezel-btn is-primary" data-bezel="fullscreen"></button>
           </div>
@@ -402,8 +430,9 @@
         <div class="rw-os-viewport">
           <div class="rw-desktop-stage" data-wallpaper="venom">
             <canvas class="rw-wallpaper-canvas" aria-hidden="true"></canvas>
-            <div class="rw-desktop-icons" role="list"></div>
+            <div class="rw-desktop-icons" role="group"></div>
             <div class="rw-windows-layer"></div>
+            <div class="rw-wm-snap-preview" hidden aria-hidden="true"></div>
             <canvas class="rw-shatter-canvas" aria-hidden="true"></canvas>
             <div class="rw-recovery-banner" hidden role="status" aria-live="assertive"></div>
             <div class="rw-toast" role="status" aria-live="polite"></div>
@@ -412,6 +441,7 @@
             <div class="rw-switcher-overlay" hidden></div>
             <div class="rw-context-menu" hidden></div>
             <div class="rw-mobile-winpicker" hidden></div>
+            <section id="rw-wm-layout-panel" class="rw-wm-panel" hidden></section>
           </div>
 
           <div class="rw-taskbar"></div>
@@ -425,6 +455,11 @@
       </div>
     `;
 
+    const stageEl = root.querySelector('.rw-desktop-stage');
+    const snapPreview = root.querySelector('.rw-wm-snap-preview');
+    const layoutButton = root.querySelector('[data-bezel="layouts"]');
+    const layoutsPanel = root.querySelector('.rw-wm-panel');
+
     function renderBezel() {
       const tt = t().bezel;
       const isFs = cssFullscreen || Boolean(document.fullscreenElement && root.contains(document.fullscreenElement));
@@ -432,10 +467,109 @@
 
       root.querySelector('.rw-bezel-title').textContent = tt.brand;
       root.querySelector('[data-role="bezel-sim"]').textContent = tt.simBadge;
+      const layoutsTitle = LAYOUT_COPY[locale].title;
+      layoutButton.querySelector('span').textContent = layoutsTitle;
+      layoutButton.title = `${layoutsTitle} (${LAYOUT_SHORTCUT})`;
+      layoutButton.disabled = shellStatus === 'recovering';
       root.querySelector('[data-bezel="crash"]').textContent = tt.crashTest;
       root.querySelector('[data-bezel="fullscreen"]').textContent = isFs ? tt.exitFullscreen : tt.fullscreen;
       root.querySelector('.rw-bezel-status').textContent = shellStatus === 'recovering' ? tt.statusRecovering : tt.statusRunning;
       root.querySelector('.rw-bezel-hint').textContent = tt.shortcutHint;
+    }
+
+    function toggleDesktop() {
+      cancelGesture?.();
+      if (desktopShown || windows.some(windowIsVisible)) desktopShown = !desktopShown;
+      startOpen = false;
+      quickOpen = false;
+      switcherOpen = false;
+      contextMenu = null;
+      mobileWinPickerOpen = false;
+      renderWorkspace();
+    }
+
+    function toggleLayouts() {
+      if (shellStatus === 'recovering') return;
+      layoutsOpen = !layoutsOpen;
+      startOpen = false;
+      quickOpen = false;
+      switcherOpen = false;
+      contextMenu = null;
+      mobileWinPickerOpen = false;
+      renderPopovers();
+      renderTaskbar();
+      renderMobileDock();
+      if (layoutsOpen) layoutsPanel.querySelector('select:enabled,button:enabled')?.focus({ preventScroll: true });
+      else layoutButton.focus({ preventScroll: true });
+    }
+
+    function renderLayouts() {
+      layoutButton.setAttribute('aria-expanded', String(layoutsOpen));
+      layoutsPanel.hidden = !layoutsOpen;
+      if (!layoutsOpen) return;
+      const copy = LAYOUT_COPY[locale];
+      const compact = isMobileWidth(root);
+      const apps = Object.keys(DEFAULT_GEOM);
+      const ordered = [...windows].sort((a, b) => b.z - a.z);
+      const snappedRight = ordered.find((w) => w.snapped === 'right')?.appId;
+      const left = ordered.find((w) => w.snapped === 'left')?.appId || ordered.find((w) => w.appId !== snappedRight)?.appId
+        || (snappedRight === 'arke' ? 'terminal' : 'arke');
+      const right = snappedRight || ordered.find((w) => w.appId !== left)?.appId
+        || (left === 'terminal' ? 'arke' : 'terminal');
+      const options = (selected) => apps.map((appId) => {
+        const label = getAppTitle({ appId });
+        return `<option value="${appId}"${appId === selected ? ' selected' : ''}>${esc(label)}</option>`;
+      }).join('');
+
+      layoutsPanel.setAttribute('aria-label', copy.title);
+      layoutsPanel.innerHTML = `
+        <header class="rw-wm-panel-head"><b>${esc(copy.title)}</b><kbd>${LAYOUT_SHORTCUT}</kbd></header>
+        ${compact ? '' : `
+          <div class="rw-wm-apps">
+            <label>${esc(copy.left)}<select data-wm-app="left">${options(left)}</select></label>
+            <label>${esc(copy.right)}<select data-wm-app="right">${options(right)}</select></label>
+          </div>
+          <button type="button" class="rw-wm-action is-primary" data-wm="pair">${ICONS.layout}<span>${esc(copy.pair)}</span></button>
+          <button type="button" class="rw-wm-action" data-wm="restore" ${windows.some((w) => w.maximized || w.snapped) ? '' : 'disabled'}>${ICONS.restore}<span>${esc(copy.restore)}</span></button>
+        `}
+        <button type="button" class="rw-wm-action" data-wm="desktop" aria-keyshortcuts="${DESKTOP_SHORTCUT}" ${desktopShown || windows.some(windowIsVisible) ? '' : 'disabled'}>${ICONS.thispc}<span>${esc(desktopShown ? copy.resume : copy.desktop)}</span><kbd>${DESKTOP_SHORTCUT}</kbd></button>
+        <button type="button" class="rw-wm-action" data-wm="switcher">${ICONS.arch}<span>${esc(copy.switcher)}</span><kbd>Alt+Q</kbd></button>
+        <p class="rw-wm-hint">${esc(compact ? copy.compact : copy.hint)}</p>
+      `;
+
+      const leftSelect = layoutsPanel.querySelector('[data-wm-app="left"]');
+      const rightSelect = layoutsPanel.querySelector('[data-wm-app="right"]');
+      const pairBtn = layoutsPanel.querySelector('[data-wm="pair"]');
+      layoutsPanel.onchange = () => {
+        if (pairBtn) pairBtn.disabled = leftSelect.value === rightSelect.value;
+      };
+      layoutsPanel.onclick = (e) => {
+        const action = e.target.closest('[data-wm]')?.dataset.wm;
+        if (action === 'pair' && leftSelect.value !== rightSelect.value && !isMobileWidth(root)) {
+          const leftWin = windowForApp(leftSelect.value);
+          const rightWin = windowForApp(rightSelect.value);
+          setWindowLayout(leftWin, 'left');
+          setWindowLayout(rightWin, 'right');
+          activateWindow(rightWin);
+          activateWindow(leftWin);
+          layoutsOpen = false;
+          renderWorkspace();
+          layoutButton.focus({ preventScroll: true });
+        } else if (action === 'restore') {
+          for (const win of windows) setWindowLayout(win, null);
+          layoutsOpen = false;
+          renderWorkspace();
+          layoutButton.focus({ preventScroll: true });
+        } else if (action === 'desktop') {
+          toggleDesktop();
+          layoutsPanel.querySelector('[data-wm="desktop"]').focus({ preventScroll: true });
+        } else if (action === 'switcher') {
+          layoutsOpen = false;
+          switcherOpen = true;
+          renderPopovers();
+          (root.querySelector('[data-sw-win]') || root).focus({ preventScroll: true });
+        }
+      };
     }
 
     function renderDesktopIcons() {
@@ -454,7 +588,7 @@
       ];
 
       layer.innerHTML = allIcons.map((ic) => `
-        <button type="button" class="rw-desk-icon ${selectedDesktopId === ic.id ? 'is-selected' : ''}" role="listitem" data-icon-id="${esc(ic.id)}" data-app-id="${esc(ic.appId)}" data-open-path="${esc(ic.openPath || '')}">
+        <button type="button" class="rw-desk-icon ${selectedDesktopId === ic.id ? 'is-selected' : ''}" data-icon-id="${esc(ic.id)}" data-app-id="${esc(ic.appId)}" data-open-path="${esc(ic.openPath || '')}">
           <span class="rw-desk-glyph">${ICONS[ic.icon] || ICONS.file}</span>
           <span class="rw-desk-label">${esc(ic.label)}</span>
         </button>
@@ -483,6 +617,36 @@
       });
     }
 
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function floatingBounds(win) {
+      const stageW = stageEl.clientWidth || 1000;
+      const stageH = stageEl.clientHeight || 580;
+      const w = Math.min(win.w, stageW);
+      const h = Math.min(win.h, stageH);
+      return { x: clamp(win.x, 0, stageW - w), y: clamp(win.y, 0, stageH - h), w, h };
+    }
+
+    function layoutBounds(layout) {
+      const w = stageEl.clientWidth;
+      const h = stageEl.clientHeight;
+      if (layout === 'max') return { x: 0, y: 0, w, h };
+      const gap = 6;
+      const leftW = Math.floor((w - gap * 3) / 2);
+      return layout === 'left'
+        ? { x: gap, y: gap, w: leftW, h: h - gap * 2 }
+        : { x: leftW + gap * 2, y: gap, w: w - leftW - gap * 3, h: h - gap * 2 };
+    }
+
+    function applyBounds(el, { x, y, w, h }) {
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+    }
+
     function renderWindows() {
       const layer = root.querySelector('.rw-windows-layer');
       const wc = t().winControls;
@@ -500,6 +664,7 @@
         if (!el) {
           el = document.createElement('section');
           el.className = 'rw-win';
+          el.tabIndex = -1;
           el.dataset.winId = win.id;
           el.dataset.appId = win.appId;
           el.setAttribute('role', 'dialog');
@@ -525,27 +690,26 @@
             <div class="rw-rh rw-rh-se" data-resize="se"></div>
             <div class="rw-rh rw-rh-sw" data-resize="sw"></div>
           `;
+          if (!reducedMotion) {
+            el.classList.add('rw-wm-opening');
+            el.addEventListener('animationend', () => el.classList.remove('rw-wm-opening'), { once: true });
+          }
           layer.appendChild(el);
           bindWindowInteractions(el, win);
         }
 
         const title = getAppTitle(win);
         el.setAttribute('aria-label', title);
-        el.classList.toggle('is-active', activeWinId === win.id && !win.minimized);
-        el.classList.toggle('is-minimized', win.minimized);
+        const visible = windowIsVisible(win);
+        const settled = win.maximized || win.snapped;
+        el.classList.toggle('is-active', activeWinId === win.id && visible);
+        el.classList.toggle('is-minimized', !visible);
         el.classList.toggle('is-maximized', win.maximized);
+        el.classList.toggle('rw-wm-snapped', Boolean(win.snapped));
+        el.inert = !visible;
+        el.setAttribute('aria-hidden', String(!visible));
         el.style.zIndex = String(win.z);
-        if (!win.maximized) {
-          el.style.left = `${win.x}px`;
-          el.style.top = `${win.y}px`;
-          el.style.width = `${win.w}px`;
-          el.style.height = `${win.h}px`;
-        } else {
-          el.style.left = '';
-          el.style.top = '';
-          el.style.width = '';
-          el.style.height = '';
-        }
+        applyBounds(el, settled ? layoutBounds(win.maximized ? 'max' : win.snapped) : floatingBounds(win));
 
         el.querySelector('.rw-win-glyph').innerHTML = ICONS[win.appId === 'arch' && state.arch.tab === 'paint' ? 'paint' : win.appId] || ICONS.arke;
         el.querySelector('.rw-win-name').textContent = title;
@@ -569,115 +733,148 @@
       });
     }
 
+    function stagePoint(e) {
+      const rect = stageEl.getBoundingClientRect();
+      const w = stageEl.clientWidth;
+      const h = stageEl.clientHeight;
+      return { x: (e.clientX - rect.left) * w / (rect.width || 1), y: (e.clientY - rect.top) * h / (rect.height || 1), w, h };
+    }
+
+    function snapAt({ x, y, w, h }) {
+      if (y < -28 || y > h + 12 || x < -36 || x > w + 36) return null;
+      if (y <= 20) return 'max';
+      if (x <= 24) return 'left';
+      if (x >= w - 24) return 'right';
+      return null;
+    }
+
+    function trackWindowPointer(e, target, move, end) {
+      const pointerId = e.pointerId;
+      const onMove = (ev) => { if (ev.pointerId === pointerId) move(ev); };
+      const onUp = (ev) => { if (ev.pointerId === pointerId) finish(ev); };
+      const onCancel = (ev) => { if (ev.pointerId === pointerId) finish(); };
+      function finish(ev) {
+        cancelGesture = null;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        window.removeEventListener('blur', cancel);
+        target.removeEventListener('lostpointercapture', onCancel);
+        if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId);
+        end(ev);
+      }
+      const cancel = () => finish();
+      cancelGesture = cancel;
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onCancel);
+      window.addEventListener('blur', cancel);
+      target.addEventListener('lostpointercapture', onCancel);
+      try { target.setPointerCapture(pointerId); } catch {}
+    }
+
     function bindWindowInteractions(el, win) {
-      el.onpointerdown = () => {
-        if (activeWinId !== win.id) {
-          focusWindow(win.id);
-        }
+      const bringForward = () => {
+        if (activeWinId !== win.id && windowIsVisible(win)) focusWindow(win.id);
       };
+      el.onpointerdown = bringForward;
+      el.onfocusin = bringForward;
 
       el.querySelectorAll('[data-wc]').forEach((btn) => {
         btn.onclick = (e) => {
           e.stopPropagation();
           const act = btn.dataset.wc;
           if (act === 'min') minimizeWindow(win.id);
-          else if (act === 'max') toggleMaximizeWindow(win.id);
+          else if (act === 'max') toggleMaximizeWindow(win);
           else if (act === 'close') closeWindow(win.id);
         };
       });
 
       const bar = el.querySelector('.rw-win-bar');
+      let lastDragEnd = -Infinity;
       bar.ondblclick = (e) => {
-        if (e.target.closest('button')) return;
-        toggleMaximizeWindow(win.id);
+        if (e.target.closest('button') || isMobileWidth(root) || performance.now() - lastDragEnd < 280) return;
+        toggleMaximizeWindow(win);
       };
 
       bar.onpointerdown = (e) => {
-        if (e.target.closest('button') || win.maximized || isMobileWidth(root)) return;
-        e.preventDefault();
-        focusWindow(win.id);
-        const stage = root.querySelector('.rw-desktop-stage');
-        const startX = e.clientX;
-        const startY = e.clientY;
-        const origX = win.x;
-        const origY = win.y;
+        if (e.button !== 0 || e.target.closest('button') || isMobileWidth(root) || cancelGesture) return;
+        bringForward();
+        const origin = stagePoint(e);
+        const layout = win.maximized ? 'max' : win.snapped;
+        const start = layout ? layoutBounds(layout) : floatingBounds(win);
+        const previousBounds = { x: win.x, y: win.y, w: win.w, h: win.h };
+        const free = floatingBounds(win);
+        const offsetX = layout ? clamp((origin.x - start.x) / Math.max(1, start.w), 0, 1) * free.w : origin.x - start.x;
+        const offsetY = clamp(origin.y - start.y, 0, 32);
+        let dragging = false;
+        let candidate = null;
 
-        const onMove = (ev) => {
-          const sw = stage?.clientWidth || 1000;
-          const sh = stage?.clientHeight || 580;
-          const maxX = Math.max(0, sw - win.w);
-          const maxY = Math.max(0, sh - 44);
-          win.x = Math.max(0, Math.min(maxX, origX + (ev.clientX - startX)));
-          win.y = Math.max(0, Math.min(maxY, origY + (ev.clientY - startY)));
-          el.style.left = `${win.x}px`;
-          el.style.top = `${win.y}px`;
-          if (stage) {
-            const sr = stage.getBoundingClientRect();
-            pushWake((ev.clientX - sr.left) / Math.max(1, sr.width), (ev.clientY - sr.top) / Math.max(1, sr.height), 0.72);
+        const move = (ev) => {
+          const point = stagePoint(ev);
+          if (!dragging && Math.hypot(point.x - origin.x, point.y - origin.y) < 5) return;
+          if (!dragging) {
+            dragging = true;
+            setWindowLayout(win, null);
+            el.classList.add('rw-wm-dragging');
+            renderWindows();
           }
+          Object.assign(win, {
+            x: clamp(point.x - offsetX, 0, point.w - free.w),
+            y: clamp(point.y - offsetY, 0, point.h - free.h),
+            w: free.w,
+            h: free.h
+          });
+          applyBounds(el, win);
+          const nextCandidate = snapAt(point);
+          if (candidate !== nextCandidate) {
+            candidate = nextCandidate;
+            snapPreview.hidden = !candidate;
+            if (candidate) applyBounds(snapPreview, layoutBounds(candidate));
+          }
+          pushWake(point.x / Math.max(1, point.w), point.y / Math.max(1, point.h), 0.72);
         };
-        const onUp = () => {
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerup', onUp);
-        };
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', onUp);
+        trackWindowPointer(e, bar, move, (drop) => {
+          if (drop) move(drop);
+          snapPreview.hidden = true;
+          el.classList.remove('rw-wm-dragging');
+          if (!dragging) return;
+          lastDragEnd = performance.now();
+          if (!drop || candidate) Object.assign(win, previousBounds);
+          setWindowLayout(win, drop ? candidate : layout);
+          renderWindows();
+        });
       };
 
       el.querySelectorAll('[data-resize]').forEach((handle) => {
         handle.onpointerdown = (e) => {
-          if (win.maximized || isMobileWidth(root)) return;
+          if (e.button !== 0 || win.maximized || win.snapped || isMobileWidth(root) || cancelGesture) return;
           e.preventDefault();
           e.stopPropagation();
-          focusWindow(win.id);
+          bringForward();
           const dir = handle.dataset.resize;
-          const stage = root.querySelector('.rw-desktop-stage');
-          const sw = stage?.clientWidth || 1000;
-          const sh = stage?.clientHeight || 580;
-          const startX = e.clientX;
-          const startY = e.clientY;
-          const ox = win.x;
-          const oy = win.y;
-          const ow = win.w;
-          const oh = win.h;
-          const minW = 360;
-          const minH = 260;
-
-          const onMove = (ev) => {
-            const dx = ev.clientX - startX;
-            const dy = ev.clientY - startY;
-            let nx = ox;
-            let ny = oy;
-            let nw = ow;
-            let nh = oh;
-
-            if (dir.includes('e')) nw = Math.max(minW, Math.min(sw - ox, ow + dx));
-            if (dir.includes('s')) nh = Math.max(minH, Math.min(sh - oy, oh + dy));
-            if (dir.includes('w')) {
-              const clampedDx = Math.min(ow - minW, Math.max(-ox, dx));
-              nx = ox + clampedDx;
-              nw = ow - clampedDx;
-            }
-            if (dir.includes('n')) {
-              const clampedDy = Math.min(oh - minH, Math.max(-oy, dy));
-              ny = oy + clampedDy;
-              nh = oh - clampedDy;
-            }
-            win.x = nx;
-            win.y = ny;
-            win.w = nw;
-            win.h = nh;
-            el.style.left = `${nx}px`;
-            el.style.top = `${ny}px`;
-            el.style.width = `${nw}px`;
-            el.style.height = `${nh}px`;
-          };
-          const onUp = () => {
-            window.removeEventListener('pointermove', onMove);
-            window.removeEventListener('pointerup', onUp);
-          };
-          window.addEventListener('pointermove', onMove);
-          window.addEventListener('pointerup', onUp);
+          const origin = stagePoint(e);
+          const previousBounds = { x: win.x, y: win.y, w: win.w, h: win.h };
+          const start = floatingBounds(win);
+          const right = start.x + start.w;
+          const bottom = start.y + start.h;
+          const minW = Math.min(360, start.w);
+          const minH = Math.min(260, start.h);
+          trackWindowPointer(e, handle, (ev) => {
+            const point = stagePoint(ev);
+            const dx = point.x - origin.x;
+            const dy = point.y - origin.y;
+            const x = dir.includes('w') ? clamp(start.x + dx, 0, right - minW) : start.x;
+            const y = dir.includes('n') ? clamp(start.y + dy, 0, bottom - minH) : start.y;
+            const r = dir.includes('e') ? clamp(right + dx, x + minW, point.w) : right;
+            const b = dir.includes('s') ? clamp(bottom + dy, y + minH, point.h) : bottom;
+            Object.assign(win, { x, y, w: r - x, h: b - y });
+            applyBounds(el, win);
+          }, (drop) => {
+            if (drop) return;
+            Object.assign(win, previousBounds);
+            applyBounds(el, floatingBounds(win));
+          });
         };
       });
     }
@@ -704,7 +901,7 @@
         <div class="rw-tb-apps">
           ${pinnedIds.map((appId) => {
             const win = windows.find((w) => w.appId === appId);
-            const isActive = win && activeWinId === win.id && !win.minimized;
+            const isActive = win && activeWinId === win.id && windowIsVisible(win);
             const isOpen = Boolean(win);
             const label = appId === 'arch' && state.arch.tab === 'paint' ? tt.startMenu.items.paint.name : tt.apps[appId].title;
             const shortLabel = appId === 'footage'
@@ -776,11 +973,12 @@
       const tt = t().mobileDock;
       const dock = root.querySelector('.rw-mobile-dock');
       const hasOpen = windows.length > 0;
-      const anyVisible = windows.some((w) => !w.minimized);
+      const anyVisible = windows.some(windowIsVisible);
+      const desktopLabel = desktopShown ? LAYOUT_COPY[locale].resume : tt.desktop;
 
       dock.innerHTML = `
-        <button type="button" class="rw-dock-btn ${!anyVisible && !startOpen && !quickOpen ? 'is-active' : ''}" data-dock="desktop">
-          ${ICONS.thispc}<span>${esc(tt.desktop)}</span>
+        <button type="button" class="rw-dock-btn ${!anyVisible && !startOpen && !quickOpen ? 'is-active' : ''}" data-dock="desktop" aria-pressed="${desktopShown}">
+          ${ICONS.thispc}<span>${esc(desktopLabel)}</span>
         </button>
         <button type="button" class="rw-dock-btn ${startOpen ? 'is-active' : ''}" data-dock="start">
           ${ICONS.win}<span>${esc(tt.start)}</span>
@@ -798,14 +996,9 @@
         if (!btn) return;
         const mode = btn.dataset.dock;
         if (mode === 'desktop') {
-          startOpen = false;
-          quickOpen = false;
-          mobileWinPickerOpen = false;
-          windows.forEach((w) => { w.minimized = true; });
-          renderWindows();
-          renderPopovers();
-          renderTaskbar();
-          renderMobileDock();
+          layoutsOpen = false;
+          toggleDesktop();
+          dock.querySelector('[data-dock="desktop"]').focus({ preventScroll: true });
         } else if (mode === 'start') {
           startOpen = !startOpen;
           quickOpen = false;
@@ -1013,10 +1206,10 @@
           ${sorted.length ? `
             <div class="rw-switcher-grid">
               ${sorted.map((win) => `
-                <button type="button" class="rw-switcher-item ${activeWinId === win.id && !win.minimized ? 'is-active' : ''}" data-sw-win="${esc(win.id)}">
+                <button type="button" class="rw-switcher-item ${activeWinId === win.id && windowIsVisible(win) ? 'is-active' : ''}" data-sw-win="${esc(win.id)}">
                   <span class="rw-switcher-glyph">${ICONS[win.appId === 'arch' && state.arch.tab === 'paint' ? 'paint' : win.appId]}</span>
                   <b>${esc(getAppTitle(win))}</b>
-                  <small>${esc(win.minimized ? sw.minimized : sw.active)}</small>
+                  <small>${esc(windowIsVisible(win) ? sw.active : sw.minimized)}</small>
                 </button>
               `).join('')}
             </div>
@@ -1038,8 +1231,8 @@
         <div class="rw-switcher-hd"><b>${esc(t().mobileDock.windows)}</b></div>
         <div class="rw-mobile-winlist">
           ${windows.map((w) => `
-            <button type="button" class="rw-btn-sm ${activeWinId === w.id && !w.minimized ? 'is-accent' : ''}" data-mp-win="${esc(w.id)}">
-              ${esc(getAppTitle(w))} (${esc(w.minimized ? sw.minimized : sw.active)})
+            <button type="button" class="rw-btn-sm ${activeWinId === w.id && windowIsVisible(w) ? 'is-accent' : ''}" data-mp-win="${esc(w.id)}">
+              ${esc(getAppTitle(w))} (${esc(windowIsVisible(w) ? sw.active : sw.minimized)})
             </button>
           `).join('')}
         </div>
@@ -1111,6 +1304,7 @@
       renderSwitcher();
       renderContextMenu();
       renderMobileWinPicker();
+      renderLayouts();
     }
 
     /* -----------------------------------------------------------
@@ -1168,10 +1362,11 @@
         triggerRecovery();
       } else if (act === 'fullscreen') {
         toggleFullscreen();
+      } else if (act === 'layouts') {
+        toggleLayouts();
       }
     };
 
-    const stageEl = root.querySelector('.rw-desktop-stage');
     stageEl.onpointermove = (e) => {
       const sr = stageEl.getBoundingClientRect();
       if (!sr.width || !sr.height) return;
@@ -1215,7 +1410,7 @@
     };
 
     stageEl.oncontextmenu = (e) => {
-      if (e.target.closest('.rw-win') || e.target.closest('.rw-start-popover') || e.target.closest('.rw-quick-popover')) return;
+      if (e.target.closest('.rw-win, .rw-start-popover, .rw-quick-popover, .rw-wm-panel')) return;
       e.preventDefault();
       const rect = stageEl.getBoundingClientRect();
       const x = Math.min(Math.max(8, e.clientX - rect.left), Math.max(8, rect.width - 210));
@@ -1223,6 +1418,13 @@
       contextMenu = { x, y };
       renderContextMenu();
     };
+
+    root.addEventListener('pointerdown', (e) => {
+      if (layoutsOpen && !e.target.closest('.rw-wm-panel, [data-bezel="layouts"]')) {
+        layoutsOpen = false;
+        renderLayouts();
+      }
+    });
 
     // Keep keyboard focus inside #desktop-os after clicks or inner app re-renders
     root.addEventListener('click', () => {
@@ -1234,13 +1436,38 @@
     // Focus-scoped keyboard shortcuts on #desktop-os / rw-os-root (never hijacks global page scroll)
     const onRootKeydown = (e) => {
       const hasFocus = root.contains(document.activeElement) || document.activeElement === root || cssFullscreen;
-      if (!hasFocus) return;
+      if (!hasFocus || e.defaultPrevented || e.isComposing) return;
 
-      if ((e.ctrlKey && e.code === 'Space') || (e.altKey && (e.code === 'KeyS' || e.key.toLowerCase() === 's'))) {
+      if (e.key === 'Escape' && cancelGesture) {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelGesture();
+        return;
+      }
+
+      const editing = e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+      if (shellStatus === 'running' && (!editing || layoutsPanel.contains(e.target)) && e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {
+        if (e.code === 'KeyL' || e.code === 'KeyD') {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (e.code === 'KeyL') toggleLayouts();
+          else {
+            toggleDesktop();
+            if (layoutsOpen) layoutsPanel.querySelector('button[data-wm="desktop"]:enabled, button[data-wm="switcher"]')?.focus({ preventScroll: true });
+            else root.focus({ preventScroll: true });
+          }
+          return;
+        }
+      }
+
+      const altOnly = e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey;
+      const ctrlSpace = e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey && e.code === 'Space';
+      if (ctrlSpace || (altOnly && e.code === 'KeyS')) {
         e.preventDefault();
         startOpen = !startOpen;
         quickOpen = false;
         switcherOpen = false;
+        layoutsOpen = false;
         renderPopovers();
         renderTaskbar();
         renderMobileDock();
@@ -1251,11 +1478,12 @@
         return;
       }
 
-      if (e.altKey && (e.code === 'KeyQ' || e.key.toLowerCase() === 'q')) {
+      if (altOnly && e.code === 'KeyQ') {
         e.preventDefault();
         switcherOpen = !switcherOpen;
         startOpen = false;
         quickOpen = false;
+        layoutsOpen = false;
         renderPopovers();
         renderTaskbar();
         renderMobileDock();
@@ -1263,17 +1491,20 @@
       }
 
       if (e.key === 'Escape') {
-        if (switcherOpen || startOpen || quickOpen || contextMenu || mobileWinPickerOpen) {
+        if (switcherOpen || startOpen || quickOpen || contextMenu || mobileWinPickerOpen || layoutsOpen) {
           e.preventDefault();
           e.stopPropagation();
+          const hadLayouts = layoutsOpen;
           switcherOpen = false;
           startOpen = false;
           quickOpen = false;
           contextMenu = null;
           mobileWinPickerOpen = false;
+          layoutsOpen = false;
           renderPopovers();
           renderTaskbar();
           renderMobileDock();
+          if (hadLayouts) layoutButton.focus({ preventScroll: true });
         } else if (cssFullscreen) {
           e.preventDefault();
           e.stopPropagation();
@@ -1296,11 +1527,37 @@
     const onFsChange = () => renderBezel();
     document.addEventListener('fullscreenchange', onFsChange);
 
+    function syncWorkspaceSize() {
+      const compact = isMobileWidth(root);
+      const changed = compact !== root.classList.contains('rw-wm-compact');
+      root.classList.toggle('rw-wm-compact', compact);
+      cancelGesture?.();
+      renderWindows();
+      if (changed) {
+        renderTaskbar();
+        renderPopovers();
+        renderMobileDock();
+      }
+    }
+    if ('ResizeObserver' in window) {
+      workspaceObserver = new ResizeObserver(syncWorkspaceSize);
+      workspaceObserver.observe(stageEl);
+    } else {
+      window.addEventListener('resize', syncWorkspaceSize);
+    }
+
     /* -----------------------------------------------------------
        Reactive Non-Newtonian Liquid-Metal Wallpaper + Shatter FX
        ----------------------------------------------------------- */
     const wpCanvas = root.querySelector('.rw-wallpaper-canvas');
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+    function onMotionChange(e) {
+      reducedMotion = motionQuery.matches || !!e.detail;
+      if (reducedMotion) root.querySelectorAll('.rw-footage-video').forEach(v => v.pause());
+      scheduleWallpaper();
+    }
+    document.addEventListener('metal-pause', onMotionChange);
     const WP_W = 480;
     const WP_H = 270;
     let wpTime = 0;
@@ -1504,10 +1761,17 @@
       }
     }
 
+    function scheduleWallpaper() {
+      if (wallpaperRaf) cancelAnimationFrame(wallpaperRaf);
+      wallpaperRaf = 0;
+      lastWpFrameTs = 0;
+      if (root.isConnected && !document.hidden && isStageVisible && !reducedMotion) {
+        wallpaperRaf = requestAnimationFrame(stepWallpaper);
+      }
+    }
     function stepWallpaper(now) {
-      if (!root.isConnected) return;
+      if (!root.isConnected || document.hidden || !isStageVisible || reducedMotion) return;
       wallpaperRaf = requestAnimationFrame(stepWallpaper);
-      if (document.hidden || !isStageVisible || reducedMotion) return;
       if (now - lastWpFrameTs < 33.3) return; // Cap at 30 fps
       const dt = lastWpFrameTs ? Math.min(0.08, (now - lastWpFrameTs) / 1000) : 0.033;
       lastWpFrameTs = now;
@@ -1542,18 +1806,18 @@
       const targetObs = root.closest('#desktop-os') || root;
       stageObserver = new IntersectionObserver((entries) => {
         isStageVisible = entries.some((en) => en.isIntersecting);
+        scheduleWallpaper();
       }, { threshold: 0.05 });
       stageObserver.observe(targetObs);
     }
 
     drawWallpaper();
-    if (!reducedMotion) {
-      wallpaperRaf = requestAnimationFrame(stepWallpaper);
-    }
+    document.addEventListener('visibilitychange', scheduleWallpaper);
+    scheduleWallpaper();
 
     argusTimer = setInterval(() => {
       if (document.hidden) return;
-      const argusWin = windows.find((w) => w.appId === 'argus' && !w.minimized);
+      const argusWin = windows.find((w) => w.appId === 'argus' && windowIsVisible(w));
       if (argusWin) {
         const body = root.querySelector(`.rw-win[data-win-id="${argusWin.id}"] .rw-win-body`);
         if (body) appsMod.tickArgus(body, appApi);
@@ -1572,11 +1836,13 @@
     renderDesktopIcons();
     renderTaskbar();
     renderMobileDock();
+    syncWorkspaceSize();
     if (!isMobileWidth(root)) {
       openApp('arke', { path: 'windows' });
     }
 
     function destroy() {
+      cancelGesture?.();
       clearTimeout(recoveryTimer);
       clearTimeout(toastTimer);
       clearInterval(argusTimer);
@@ -1591,19 +1857,26 @@
         try { stageObserver.disconnect(); } catch {}
         stageObserver = null;
       }
+      workspaceObserver?.disconnect();
+      window.removeEventListener('resize', syncWorkspaceSize);
+      document.removeEventListener('visibilitychange', scheduleWallpaper);
+      document.removeEventListener('metal-pause', onMotionChange);
       root.removeEventListener('keydown', onRootKeydown);
       document.removeEventListener('keydown', onDocEscapeForCssFs);
       document.removeEventListener('fullscreenchange', onFsChange);
-      hostContainer.innerHTML = '';
+      if (hostContainer.rwInstance === instance) delete hostContainer.rwInstance;
+      root.remove();
     }
 
-    return {
+    const instance = {
       setLocale,
       openApp,
       triggerRecovery,
       setFirewall,
       destroy
     };
+    hostContainer.rwInstance = instance;
+    return instance;
   }
 
   let activeInstance = null;

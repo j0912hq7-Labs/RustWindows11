@@ -2,7 +2,7 @@
 
 <p align="center">RustWindows11 turns a Windows Server preview into a Windows client system and rewrites the desktop and Task Manager in Rust. The kernel, drivers, Win32 and Settings still come from Windows.</p>
 
-<p align="center">The showcase site features a real-time <b>Living Obsidian Liquid Metal · Non-Newtonian Fluid · Rare Metals</b> WebGL2 engine and a live <b><a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#desktop-os">Interactive RustWindows11 Web OS</a></b>.</p>
+<p align="center">Drag the <a href="https://j0912hq7-labs.github.io/RustWindows11/en.html">liquid metal</a> and try four finishes. Open two apps side by side or simulate shell recovery on the <a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#desktop-os"><b>web desktop</b></a>.</p>
 
 <p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/en.html#desktop-os"><b>Launch Web OS</b></a> &nbsp;·&nbsp; <a href="#install"><b>Get the ISO</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/en.html">Website</a> &nbsp;·&nbsp; <a href="#build">Read the source</a> &nbsp;·&nbsp; <a href="CHANGES.en.md">What changed</a></p>
 

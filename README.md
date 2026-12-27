@@ -2,7 +2,7 @@
 
 <p align="center">RustWindows11 把 Windows Server 预览版转成客户端系统，再用 Rust 重写了桌面和任务管理器。内核、驱动、Win32 和系统设置仍是 Windows 的。</p>
 
-<p align="center">官网已升级为 <b>活体黑曜液态金属 · 非牛顿流体 · 稀有金属</b> 实时渲染展示，并内置 <b><a href="https://j0912hq7-labs.github.io/RustWindows11/#desktop-os">可交互 RustWindows11 网页系统</a></b>。</p>
+<p align="center">拖动<a href="https://j0912hq7-labs.github.io/RustWindows11/">官网</a>上的液态金属，试试四种材质。进入 <a href="https://j0912hq7-labs.github.io/RustWindows11/#desktop-os"><b>网页桌面</b></a>，把两个应用并排打开，或模拟一次桌面自愈。</p>
 
 <p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/#desktop-os"><b>体验交互系统</b></a> &nbsp;·&nbsp; <a href="#install"><b>下载 ISO</b></a> &nbsp;·&nbsp; <a href="https://j0912hq7-labs.github.io/RustWindows11/">项目官网</a> &nbsp;·&nbsp; <a href="#build">看源码</a> &nbsp;·&nbsp; <a href="CHANGES.md">更新说明</a></p>
 

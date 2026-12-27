@@ -150,6 +150,8 @@
 
   if (navigator.connection?.saveData || Q.has('plain')) return;
 
+  if (!Q.has('spines') && window.IridiumSurface?.({ canvas, physics, stateInfo, notifySubscribers, still })) return;
+
   const VS = `#version 300 es
   void main() {
     vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
@@ -245,7 +247,7 @@
     float g = max(1.0 - h, 0.0);
     // Plateau-Rayleigh neck pinch near h ~ 0.68 when neckAmp (c.w) increases
     float neckAmp = clamp(c.w, 0.0, 0.85);
-    float neckProfile = exp(-pow((h - 0.68) / 0.16, 2.0));
+    float neckCoord = (h - 0.68) / 0.16; float neckProfile = exp(-neckCoord*neckCoord);
     float neckFactor = 1.0 - neckAmp * neckProfile;
 
     float rTip = b.z;

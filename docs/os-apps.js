@@ -1104,7 +1104,7 @@
 
           <div class="rw-footage-stage">
             <div class="rw-footage-video-wrap">
-              <video class="rw-footage-video" controls autoplay muted loop playsinline preload="metadata" poster="media/${esc(clip)}.webp${V}" src="media/${esc(clip)}.mp4${V}"></video>
+              <video class="rw-footage-video" controls muted loop playsinline preload="metadata" poster="media/${esc(clip)}.webp${V}" src="media/${esc(clip)}.mp4${V}"></video>
             </div>
             <p class="rw-footage-desc">${esc(clipInfo.desc)}</p>
             <div class="rw-footage-telemetry">
@@ -1124,7 +1124,7 @@
     `;
 
     const videoEl = container.querySelector('.rw-footage-video');
-    if (videoEl) {
+    if (videoEl && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.querySelector('.pause.paused')) {
       videoEl.play().catch(() => {});
     }
 

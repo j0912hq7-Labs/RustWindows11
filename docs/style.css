@@ -12,7 +12,7 @@ svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:rou
 :focus-visible{outline:2px solid var(--hot);outline-offset:5px}
 .sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}.skip:focus{position:fixed;z-index:99;top:12px;left:12px;background:#161a21;padding:10px}
 .wrap{margin-inline:auto;width:min(calc(100% - 2 * var(--gut)),1420px)}
-header{position:absolute;top:0;left:0;right:0;z-index:3}
+.sitebar{position:absolute;top:0;left:0;right:0;z-index:3}
 .nav,.brand,.tools,.tools a,.tools summary,nav,.go,.btn,.eyebrow,.baseline,.baseline a,.label{display:flex;align-items:center}
 .nav{min-height:88px;justify-content:space-between;color:#c6cad3;font-size:14px;gap:24px;border-bottom:1px solid #ffffff16}
 .brand{font-size:20px;color:var(--ink);font-weight:700;letter-spacing:-.05em;gap:11px}.brand img{width:38px;height:38px}
