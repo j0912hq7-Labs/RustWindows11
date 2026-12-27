@@ -170,8 +170,8 @@
             winlogon: 'Windows 登录与生命周期管理'
           },
           perf: {
-            cpuTitle: 'CPU · 8 核 16 线程 (x64)',
-            memTitle: '内存 · 16.0 GB DDR5',
+            cpuTitle: 'CPU · 4 核 4 线程 (x64)',
+            memTitle: '内存 · 4.0 GB',
             gpuTitle: 'WebGL2 GPU · 帧耗时与调度',
             utilization: '利用率 (演示采样)',
             committed: '已提交 (演示采样)',
@@ -491,8 +491,8 @@
             winlogon: 'Windows Logon Session'
           },
           perf: {
-            cpuTitle: 'CPU · 8C 16T (x64)',
-            memTitle: 'Memory · 16.0 GB DDR5',
+            cpuTitle: 'CPU · 4C 4T (x64)',
+            memTitle: 'Memory · 4.0 GB',
             gpuTitle: 'WebGL2 GPU · Frame Timing',
             utilization: 'Utilization (Simulated)',
             committed: 'Committed (Simulated)',
@@ -812,8 +812,8 @@
             winlogon: 'Windows 로그온 세션'
           },
           perf: {
-            cpuTitle: 'CPU · 8코어 16스레드 (x64)',
-            memTitle: '메모리 · 16.0 GB DDR5',
+            cpuTitle: 'CPU · 4코어 4스레드 (x64)',
+            memTitle: '메모리 · 4.0 GB',
             gpuTitle: 'WebGL2 GPU · 프레임 시간',
             utilization: '사용률 (시뮬레이션)',
             committed: '커밋됨 (시뮬레이션)',

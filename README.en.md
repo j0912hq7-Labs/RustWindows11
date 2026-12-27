@@ -18,14 +18,16 @@ RustWindows11 turns a Windows Server preview build into a desktop system. Arke r
 
 ## Use the SV09 desktop in your browser
 
-The web desktop follows the SV09 source and virtual-machine recordings. Open two windows on a wide screen before trying the switcher and edge snapping.
+**All programs** lists the **57 entries** checked in the SV09 virtual machine. Right-click Notepad3, create a desktop shortcut and save a note. Then open the file again from Arke.
 
 <p align="center"><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en"><img src="docs/readme/sv09-motion.webp" width="846" alt="The SV09 web desktop with the task switcher over open windows and liquid-metal wallpaper"></a><br><sub><a href="https://j0912hq7-labs.github.io/RustWindows11/a/?lang=en">Captured in the SV09 web desktop · Click to try it</a></sub></p>
 
-1. **Start and the taskbar.** Open the two-column Start menu to find eight frequently used apps (Arke File Explorer, Argus Task Manager, Notepad, Windows PowerShell, Command Prompt, Event Viewer, Paint and Snipping Tool). Click a taskbar icon to return to an app, or right-click it to pin or unpin it.
+1. **Start and the taskbar.** Start shows eight frequent apps. Select **All programs** and press <kbd>Page Down</kbd> or search for `calc.exe`, `pwsh` or `mstsc`. Right-click an app to pin it to the taskbar.
 2. **Switch windows.** Hold <kbd>Alt</kbd> and press <kbd>Q</kbd> to change the selection. Release <kbd>Alt</kbd> to switch to that window.
 3. **Snap side by side.** Drag a window by its title bar to the left or right edge, then release it when the layout preview appears.
-4. **Drag through liquid metal.** The metal draws into strands along the window edges. Try dragging at different speeds and changing direction to see how the metal flows back after release.
+4. **Liquid metal.** Hold the pointer still and watch the wallpaper divide and merge. Drag a window slowly to make the metal cling to its edges. Flick it sideways to stretch the strands further before they flow back.
+
+The web desktop recreates selected actions from the SV09 source and recordings. The terminal, device, service and registry tools run as browser simulations. They cannot execute commands on your computer or change its settings.
 
 <details>
 <summary>File operations, virtual desktops and shell recovery</summary>

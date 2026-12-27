@@ -1,0 +1,10 @@
+.rw-win-body .sv-wab{height:100%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:16px 14px 10px;background:#f0f0f0;color:#111;color-scheme:light;font:13px/1.48 "Segoe UI","Microsoft YaHei UI",sans-serif;text-align:left;overflow-wrap:anywhere}
+.sv-wab p{margin:0}
+.sv-wab :is(select,textarea){padding:4px;border:1px solid #888;background:white;color:#111;min-height:106px;flex:1;min-width:0;max-width:100%;font:inherit}
+.sv-wab textarea{resize:none;font-family:Consolas,monospace}
+.sv-wab .wab-message{color:#8d2e19;font-size:12px}
+.sv-wab footer{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:auto}
+.sv-wab footer button{background:white;color:#131416;border:1px solid #aaa;border-radius:4px;padding:6px 13px;font-size:12px;min-width:72px}
+.sv-wab footer button:first-child{background:transparent;color:#005dbb;text-decoration:underline;border:0;padding-left:0;margin-right:auto}
+.sv-wab footer button:is(:hover,:focus-visible):enabled{background:#deeeff;border-color:#0067c0}
+.sv-wab footer button:disabled{opacity:.56}

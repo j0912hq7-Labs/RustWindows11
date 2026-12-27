@@ -215,6 +215,7 @@
       return '<svg class="sv-photo" aria-hidden="true" viewBox="' + x + ' ' + y + ' 158 98"><image width="1920" height="1080" href="assets/pictures.webp"/></svg>';
     };
     const fileIcon = (item, big = false) => {
+      if (item.svAppId && window.SV09Icon) return '<span class="rw-arke-file-icon sv-link-icon">' + window.SV09Icon(item.svAppId,'apps') + '</span>';
       if (big && item.frame) return photo(item);
       if (big && item.preview) return '<img class="rw-arke-thumbnail" src="' + esc(item.preview) + '" alt="" draggable="false">';
       return '<span class="rw-arke-file-icon" data-kind="' + esc(item.icon) + '">' + arkeIcon(fs.pathOf(item) ? (item.icon === 'drive' ? 'thispc' : 'folder') : item.icon === 'image' ? 'pictures' : 'documents') + '</span>';
@@ -371,6 +372,12 @@
             + esc(typeLabel(item)) + '</td><td>' + esc(item.size) + '</td></tr>').join('') + '</tbody></table>';
       }
       updateSelection();
+      if (activeTab.selectedId && path === 'Programs') {
+        const current = region.querySelector('[aria-selected="true"]');
+        if (current) requestAnimationFrame(() => {
+          if (current.isConnected) region.scrollTop = Math.max(0, current.getBoundingClientRect().top - region.getBoundingClientRect().top + region.scrollTop - region.clientHeight / 2);
+        });
+      }
     }
 
     function navigate(next, record = true) {
@@ -863,7 +870,7 @@
               <canvas class="rw-spark" data-spark="cpu" width="300" height="90"></canvas>
             </div>
             <div class="rw-perf-card">
-              <div class="rw-perf-head"><span>${esc(t.perf.memTitle)}</span><b class="rw-mono" data-perf="mem">${(st.history.mem[st.history.mem.length - 1] * 0.16).toFixed(1)} GB</b></div>
+              <div class="rw-perf-head"><span>${esc(t.perf.memTitle)}</span><b class="rw-mono" data-perf="mem">${(st.history.mem[st.history.mem.length - 1] * 0.04).toFixed(1)} GB</b></div>
               <div class="rw-perf-sub">${esc(t.perf.committed)}</div>
               <canvas class="rw-spark" data-spark="mem" width="300" height="90"></canvas>
             </div>
@@ -981,7 +988,7 @@
       const memLbl = container.querySelector('[data-perf="mem"]');
       const gpuLbl = container.querySelector('[data-perf="gpu"]');
       if (cpuLbl) cpuLbl.textContent = `${nextCpu}%`;
-      if (memLbl) memLbl.textContent = `${(nextMem * 0.16).toFixed(1)} GB`;
+      if (memLbl) memLbl.textContent = `${(nextMem * 0.04).toFixed(1)} GB`;
       if (gpuLbl) gpuLbl.textContent = `${nextGpu.toFixed(1)} ms`;
       drawSparkline(container.querySelector('[data-spark="cpu"]'), st.history.cpu, '#b1a4ff', 'rgba(177,164,255,0.16)');
       drawSparkline(container.querySelector('[data-spark="mem"]'), st.history.mem, '#9fc6e9', 'rgba(159,198,233,0.14)');

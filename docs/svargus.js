@@ -29,7 +29,7 @@
     mem: ui('内存', 'Memory', '메모리'),
     disk: ui('存储', 'Storage', '저장소'),
     net: ui('以太网', 'Ethernet', '이더넷'),
-    cores: ui('6 核 · 6 线程 · 基准 3.69 GHz', '6 cores · 6 threads · 3.69 GHz base', '6코어 · 6스레드 · 기본 3.69 GHz'),
+    cores: ui('4 核 · 4 线程 · 基准 3.69 GHz', '4 cores · 4 threads · 3.69 GHz base', '4코어 · 4스레드 · 기본 3.69 GHz'),
     slots: ui('1 / 1 插槽 · DIMM', '1 / 1 slots · DIMM', '1 / 1 슬롯 · DIMM'),
     noResults: ui('没有匹配项目', 'No matching items', '일치하는 항목 없음'),
     list: ui('紧凑列表', 'Compact list', '간결한 목록'),
@@ -77,7 +77,7 @@
   const colors = { cpu: '#74cfff', mem: '#bba8f6', disk: '#e2ba79', net: '#e49dbb' };
   const hardware = {
     cpu: 'QEMU Virtual CPU version 2.5+',
-    mem: '6 GB',
+    mem: '4 GB',
     disk: 'QEMU NVMe Ctrl',
     net: 'Intel(R) 82574L Gigabit Network Connection'
   };
@@ -221,7 +221,7 @@
   function metricSummary(key, value, copy) {
     const percent = Math.round(value) + '%';
     if (key === 'cpu') return percent + ' · 3.69 GHz';
-    if (key === 'mem') return (6 * value / 100).toFixed(1) + ' / 6.0 GB (' + percent + ')';
+    if (key === 'mem') return (4 * value / 100).toFixed(1) + ' / 4.0 GB (' + percent + ')';
     if (key === 'disk') return 'SSD (NVMe) · ' + percent;
     return copy.text('receive') + ' ' + Math.round(value * 10) + ' KB/s';
   }
@@ -242,7 +242,7 @@
 
   function configHtml(copy) {
     const { text: tr } = copy;
-    const notes = { cpu: tr('cores'), mem: tr('slots'), disk: '64 GB · SSD (NVMe) · C:', net: '1 Gbps' };
+    const notes = { cpu: tr('cores'), mem: tr('slots'), disk: '120 GB · SSD (NVMe) · C:', net: '1 Gbps' };
     return '<aside class="sva-config" aria-label="' + esc(tr('configuration')) + '">'
       + '<h3>' + icon('monitor') + esc(tr('configuration')) + '</h3><p>' + esc(tr('configNote')) + '</p>'
       + '<dl>' + metricKeys.map(key => '<div class="sva-config-item" data-metric="' + key + '">'
@@ -352,11 +352,11 @@
       [tr('cpu'), '<small>' + esc(tr('cores')) + '</small>']
     ];
     if (key === 'mem') return [
-      [tr('used'), '<output data-sva-large="mem">' + (value * .06).toFixed(1) + ' GB</output>'],
-      [tr('available'), '<output data-sva-free>' + ((100 - value) * .06).toFixed(1) + ' GB</output>'],
-      [tr('capacity'), '6.0 GB']
+      [tr('used'), '<output data-sva-large="mem">' + (value * .04).toFixed(1) + ' GB</output>'],
+      [tr('available'), '<output data-sva-free>' + ((100 - value) * .04).toFixed(1) + ' GB</output>'],
+      [tr('capacity'), '4.0 GB']
     ];
-    if (key === 'disk') return [[tr('usage'), '<output data-sva-large="disk">' + Math.round(value) + '%</output>'], [tr('capacity'), '64 GB'], [tr('disk'), 'SSD (NVMe)']];
+    if (key === 'disk') return [[tr('usage'), '<output data-sva-large="disk">' + Math.round(value) + '%</output>'], [tr('capacity'), '120 GB'], [tr('disk'), 'SSD (NVMe)']];
     return [[tr('receive'), '<output data-sva-large="net">' + Math.round(value * 10) + ' KB/s</output>'], [tr('send'), '0 KB/s'], [tr('speed'), '1 Gbps']];
   }
 
@@ -638,10 +638,10 @@
     if (large) {
       const key = large.dataset.svaLarge;
       const value = currentValue(session, key);
-      large.textContent = key === 'mem' ? (value * .06).toFixed(1) + ' GB'
+      large.textContent = key === 'mem' ? (value * .04).toFixed(1) + ' GB'
         : key === 'net' ? Math.round(value * 10) + ' KB/s' : Math.round(value) + '%';
       const free = root.querySelector('[data-sva-free]');
-      if (free) free.textContent = ((100 - value) * .06).toFixed(1) + ' GB';
+      if (free) free.textContent = ((100 - value) * .04).toFixed(1) + ' GB';
     }
   }
 

@@ -7,7 +7,7 @@
 <meta property="og:title" content="RustWindows11 · 用 Rust 重写 Windows 桌面">
 <meta property="og:description" content="从 Windows Server 转为桌面系统，用 Rust 重写开始菜单、任务栏、文件管理器和任务管理器。 目前只在作者自己的电脑上用过，还需要大量测试。">
 <meta property="og:type" content="website"><meta property="og:url" content="https://j0912hq7-labs.github.io/RustWindows11/">
-<meta property="og:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv4"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv4">
+<meta property="og:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv5"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv5">
 <meta name="theme-color" content="#050608"><link rel="icon" href="favicon.svg?v=flow27a" type="image/svg+xml"><link rel="icon" href="venom-mark.png?v=flow27a" type="image/png">
 <link rel="preload" href="fonts/geist-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=flow27a"><link rel="stylesheet" href="os.css?v=flow27a">
@@ -20,20 +20,27 @@
 <link rel="stylesheet" href="svargus.css?v=sv09g1">
 <link rel="stylesheet" href="svbar.css?v=ag3">
 <link rel="stylesheet" href="specimen.css?v=ag3">
-<link rel="preload" href="readme/sv09-liquid.webp?v=sv4" as="image">
+<link rel="preload" href="readme/sv09-liquid.webp?v=sv5" as="image">
 
 <link rel="stylesheet" href="svcycle.css?v=ag3">
 <link rel="stylesheet" href="svsnap.css?v=ag3">
 <link rel="stylesheet" href="svpaint.css?v=ag3">
 <link rel="stylesheet" href="edition.css?v=ag3">
-<link rel="stylesheet" href="atelier.css?v=sv4">
-<link rel="stylesheet" href="svicons.css?v=sv4">
-<link rel="stylesheet" href="svtools.css?v=sv4">
-<link rel="stylesheet" href="svpanel.css?v=sv4">
-<link rel="stylesheet" href="svcontext.css?v=sv4">
-<link rel="stylesheet" href="svtray.css?v=sv4">
-<link rel="stylesheet" href="svstart.css?v=sv4">
-<link rel="stylesheet" href="svshell.css?v=sv4">
+<link rel="stylesheet" href="atelier.css?v=sv5">
+<link rel="stylesheet" href="svicons.css?v=sv5">
+<link rel="stylesheet" href="svtools.css?v=sv5">
+<link rel="stylesheet" href="svpanel.css?v=sv5">
+<link rel="stylesheet" href="svcontext.css?v=sv5">
+<link rel="stylesheet" href="svtray.css?v=sv5">
+<link rel="stylesheet" href="svstart.css?v=sv5">
+<link rel="stylesheet" href="svadmin.css?v=sv5">
+<link rel="stylesheet" href="svutility.css?v=sv5">
+<link rel="stylesheet" href="svaccess.css?v=sv5">
+<link rel="stylesheet" href="svmedia.css?v=sv5">
+<link rel="stylesheet" href="svconsole.css?v=sv5">
+<link rel="stylesheet" href="svcontacts.css?v=sv5">
+<link rel="stylesheet" href="svnative.css?v=sv5">
+<link rel="stylesheet" href="svshell.css?v=sv5">
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -57,7 +64,7 @@
     <div class="machine">
       <div class="orbital" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="sculpture" aria-hidden="true">
-        <img src="readme/sv09-liquid.webp?v=sv4" alt="" fetchpriority="high" width="1052" height="877">
+        <img src="readme/sv09-liquid.webp?v=sv5" alt="" fetchpriority="high" width="1052" height="877">
         <canvas id="venom-canvas"></canvas>
       </div>
       <div class="hero-metal-tools">
@@ -74,7 +81,7 @@
 </section>
 <section class="sec" id="desktop-os"><div class="wrap">
 <div class="label"><span>01</span> ARKE &nbsp; + &nbsp; ARGUS</div>
-<div class="os-head"><h2>SV09 网页桌面</h2><p><span class="wide">打开左下角的 Arke，拖动标题栏，看金属沿窗边拉丝。</span><span class="narrow">轻点图标启动应用，用任务栏切换窗口。</span></p><a class="sv-pop" href="a/" target="_blank" rel="noopener">独立打开桌面 <span aria-hidden="true">↗</span></a></div>
+<div class="os-head"><h2>SV09 网页桌面</h2><p><span class="wide">开始 → 所有程序，试用 57 个入口。拖动窗口，看金属沿窗边拉丝。</span><span class="narrow">点开始 → 所有程序，浏览 57 个入口。</span></p><a class="sv-pop" href="a/" target="_blank" rel="noopener">独立打开桌面 <span aria-hidden="true">↗</span></a></div>
 <div id="os-mount" class="os-mount" data-locale="zh-CN"></div>
 <div class="sv-notes"><span>右键新建文件夹，框选多个文件后一起拖入。文件只在本页模拟，刷新后重置。</span><a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/index.html">j0912hq7 · 作者主页 ↗</a></div>
 </div></section>
@@ -115,15 +122,22 @@ sc.exe config luafv start= auto</pre></li></ol><p>重启后，需要管理员权
 </main>
 <script type="application/json" id="clips">{"list": [["start", "开始菜单", "按一下 Win 键，打拼音找到画图，回车就打开。"], ["switch", "切换窗口", "Alt+Tab 和 Win+Tab 都带缩略图，鼠标也能点。"], ["arke", "文件管理器", "开标签页、切标签页，把照片直接拖到桌面。"], ["argus", "任务管理器", "看进程、看性能，开机启动项可以关掉，也可以再打开。"], ["recover", "桌面自己回来", "强行结束桌面程序，约一秒后任务栏和图标自己回来，开着的窗口还在。"], ["firewall", "一条命令开防火墙", "防火墙默认是关的。敲一条命令，约 3 秒后红盾变绿盾。"], ["boot", "开机到桌面", "从开机画面到桌面。"]], "keys": []}</script>
 <script src="silver.js?v=ag3" defer></script>
-<script src="flux.js?v=sv4" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=ag3" defer></script>
+<script src="flux.js?v=sv5" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=sv5" defer></script>
 <script src="files.js?v=sv09g1" defer></script>
-<script src="os-apps.js?v=sv4" defer></script>
-<script src="svargus.js?v=sv09g1" defer></script>
-<script src="metal-wall.js?v=sv4" defer></script>
-<script src="svicons.js?v=sv4" defer></script>
-<script src="svtools.js?v=sv4" defer></script>
-<script src="svpanel.js?v=sv4" defer></script>
-<script src="os-shell.js?v=sv4" defer></script>
+<script src="os-apps.js?v=sv5" defer></script>
+<script src="svargus.js?v=sv5" defer></script>
+<script src="metal-wall.js?v=sv5" defer></script>
+<script src="svicons.js?v=sv5" defer></script>
+<script src="svtools.js?v=sv5" defer></script>
+<script src="svpanel.js?v=sv5" defer></script>
+<script src="svcatalog.js?v=sv5" defer></script>
+<script src="svadmin.js?v=sv5" defer></script>
+<script src="svutility.js?v=sv5" defer></script>
+<script src="svaccess.js?v=sv5" defer></script>
+<script src="svmedia.js?v=sv5" defer></script>
+<script src="svconsole.js?v=sv5" defer></script>
+<script src="svcontacts.js?v=sv5" defer></script>
+<script src="os-shell.js?v=sv5" defer></script>
 <script src="page.js?v=sv09g1" defer></script>
 <script src="entry.js?v=ag3" defer></script>
 <script src="demo-data.js?v=20261226v3" defer></script><script src="player.js?v=flow27a" defer></script>

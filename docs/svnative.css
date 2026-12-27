@@ -1,0 +1,94 @@
+/* K10 start menu, nine rows and one row of overlap when paging. */
+.rw-os-root .rw-start-popover .rw-start-results {max-height:306px;scrollbar-width:thin;scroll-behavior:auto}
+.rw-os-root .rw-start-popover .rw-start-program {min-height:34px;flex:0 0 34px}
+.rw-os-root .rw-start-popover .rw-start-program .rw-start-item {font-size:13px;font-weight:400}
+.rw-os-root .rw-start-popover .rw-start-program .rw-start-meta {min-width:0}
+.rw-os-root .rw-start-popover .rw-start-program .rw-start-meta b {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.rw-os-root .rw-start-popover .rw-start-program .rw-start-item:focus-visible {outline:none}
+.rw-os-root .rw-sv-bar-popup.rw-sv-start-popup:not(.rw-sv-start-power-popup) {
+  box-sizing:border-box; width:max-content; min-width:min(206px,calc(100% - 12px));
+  max-width:calc(100% - 12px); padding:2px; background:#2b2b2b;border:1px solid #858585;
+  border-radius:0;box-shadow:3px 4px 9px #0005;
+}
+.rw-os-root .rw-sv-start-popup:not(.rw-sv-start-power-popup) .rw-sv-menu-row {
+  box-sizing:border-box; border:0; border-radius:0; padding:2px 14px 2px 34px;
+  grid-template-columns:minmax(0,1fr);font-size:12px; min-height:22px; color:#fff;
+}
+.rw-os-root .rw-sv-start-popup:not(.rw-sv-start-power-popup) .rw-sv-menu-glyph {display:none}
+.rw-os-root .rw-sv-start-popup:not(.rw-sv-start-power-popup) hr {margin:4px 6px;border:0;border-top:1px solid #434343;height:0}
+.rw-os-root .rw-arke-file-icon.sv-link-icon .sv09-icon {width:100%;height:100%}
+@media(pointer:coarse) {
+  .rw-os-root .rw-start-popover .rw-start-program {flex-basis:38px}
+  .rw-os-root .rw-start-popover .rw-start-results {max-height:342px}
+  .rw-os-root .rw-sv-start-popup:not(.rw-sv-start-power-popup) .rw-sv-menu-row {min-height:34px}
+}
+#os-mount .rw-os-root .rw-win:is([data-app-id="notepad3"],[data-app-id="charmap"],[data-app-id="calculator"],[data-app-id="wabmig"],[data-app-id="wmp"],[data-app-id="wmplegacy"]) {
+  border-radius:1px;
+}
+#os-mount .rw-os-root .rw-win.is-active:is([data-app-id="notepad3"],[data-app-id="charmap"],[data-app-id="calculator"],[data-app-id="wabmig"],[data-app-id="wmp"],[data-app-id="wmplegacy"]) .rw-win-bar {
+  background:#0479cd;color:white;
+}
+.sv-tool-notepad3 {background:#111;color:#e8e9ed}
+.sv-tool-notepad3 .sv-tool-bar{background:#161616;gap:2px;padding:3px 4px;min-height:31px;border-bottom:1px solid #333}
+.sv-tool-notepad3 .sv-tool-bar button,.sv-tool-notepad3 .np3-search button{border:1px solid transparent;border-radius:1px;padding:3px 8px;min-height:24px;background:transparent;font-size:12px}
+.sv-tool-notepad3 .sv-tool-bar button:hover,.sv-tool-notepad3 .np3-search button:hover,.sv-tool-notepad3 .sv-tool-bar button[aria-pressed=true]{background:#334353;border-color:#587b9c}
+.sv-tool-notepad3 .sv-note-name{display:none}
+.np3-page {min-height:0;position:relative;display:flex;flex:1;overflow:hidden;background:#151515}
+.np3-page .np3-gutter {flex:0 0 40px;height:100%;min-height:100%;background:#464646;color:#d3d3d3;text-align:right;margin:0;padding:7px 8px 0 0;font:14px/21px Consolas,monospace;user-select:none}
+.np3-page.np3-hide .np3-gutter{display:none}
+.np3-page textarea.sv-note-editor {letter-spacing:0;line-height:21px;background:linear-gradient(to bottom,transparent var(--np-line),#403d202e var(--np-line),#58531f77 calc(var(--np-line) + 21px),transparent calc(var(--np-line) + 21px));padding:7px 9px;color:#fff;white-space:pre;outline:none;tab-size:4;scrollbar-width:thin;font:14px/21px Consolas,monospace}
+.np3-page textarea[wrap=soft]{white-space:pre-wrap}
+.sv-tool-notepad3 .sv-tool-status{background:#343434;color:#d4d2cc;white-space:pre-wrap;padding:3px 6px;font-size:11px}
+.np3-search{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:3px 6px}
+.np3-search input{min-width:0;flex:1;background:#222;color:white;border:1px solid #5c789f;padding:3px 6px}
+.np3-list{max-height:150px;overflow:auto;display:grid;gap:4px}
+.np3-list button{overflow-wrap:anywhere;text-align:left}
+/* Let classic utilities keep their own foreground on light panels. */
+.rw-os-root .svu {--os-soft:var(--svu-text)}
+.rw-os-root .svadm {--os-soft:var(--svadm-ink)}
+.rw-os-root .svm-app {--os-soft:var(--svm-fg)}
+.rw-os-root .sv-access {--os-soft:var(--sva-dim)}
+.rw-os-root .sv-wab {--os-soft:#181818}
+.sv-tool-notepad3 .sv-note-editor:focus-visible{outline:none}
+.sv-tool-notepad3 .np3-gutter {height:max-content}
+.sv-tool-notepad3 .np3-page textarea[wrap=soft]{overflow-wrap:anywhere}
+.rw-os-root .sv-info{overflow:auto;overflow-wrap:anywhere}
+/* The native menu uses larger CJK fallback glyphs within the same 34px line. */
+@font-face {
+  font-family:SV09Menu;
+  src:local("Microsoft YaHei UI"),local("Microsoft YaHei"),local("PingFang SC");
+  size-adjust:116%;
+  unicode-range:U+3400-9FFF,U+F900-FAFF;
+}
+:lang(zh) .rw-start-popover :is(.rw-start-program .rw-start-meta b,.rw-start-places button span,.rw-start-all span,.rw-start-powerbar button,.rw-start-search) {
+  font-family:SV09Menu,"Segoe UI","Microsoft YaHei UI",sans-serif;
+}
+.rw-os-root .rw-start-popover .rw-start-apps:focus-within .rw-start-searchbox {border-color:#54ccff}
+@media(hover:hover) and (pointer:fine) {
+  .rw-start-popover .rw-start-program:not(:hover) .rw-start-more:not(:focus-visible) {opacity:0}
+}
+#os-mount .sv-prefs nav {display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:2px}
+#os-mount .sv-prefs nav button {margin:1px;padding:6px 10px;flex:0 0 auto;white-space:nowrap;background:transparent;border-color:transparent}
+#os-mount .sv-prefs nav button:hover {background:#ffffff12}
+#os-mount .sv-prefs nav button[aria-pressed=true] {background:#344456}
+#os-mount .np3-menu {display:flex;justify-content:flex-start;align-items:center;gap:0;flex-wrap:wrap;flex:none;min-height:20px;padding:0 2px;background:#090909}
+.sv-tool-notepad3 .np3-menu button,.sv-tool-notepad3 .np3-popup button {border:0;border-radius:0;background:transparent;font-size:12px;padding:1px 7px;min-height:20px}
+.sv-tool-notepad3 .np3-menu button:hover,.sv-tool-notepad3 .np3-menu button[aria-expanded=true],.sv-tool-notepad3 .np3-popup button:is(:hover,:focus-visible) {background:#354a62;outline:0}
+.sv-tool-notepad3 .np3-popup {position:absolute;z-index:5;display:flex;flex-direction:column;min-width:min(198px,100%);max-width:100%;max-height:calc(100% - 44px);overflow:auto;padding:3px;border:1px solid #777;background:#282828;box-shadow:1px 4px 9px #0007}
+.sv-tool-notepad3 .np3-popup button {justify-content:space-between;gap:15px;padding:4px 12px;min-height:25px}
+.sv-tool-notepad3 .np3-popup kbd,.np3-keys kbd {background:none;color:#c9cbce;padding:0;border:none;font:12px "Segoe UI",sans-serif}
+.np3-keys {display:grid;grid-template-columns:auto auto;gap:1px 14px}
+.sv-tool-notepad3 .sv-tool-bar {gap:0;padding:2px;background:#131313;min-height:26px}
+.sv-tool-notepad3 .sv-tool-bar button[aria-label] {padding:2px 3px;min-height:21px;min-width:23px}
+.sv-tool-notepad3 .sv-tool-bar .np3-divider {margin-left:5px;box-shadow:-3px 0 #131313,-4px 0 #404040}
+.sv-tool-notepad3 .np3-page {--np-height:21px;--np-size:14px;--np-active:#3b3b16}
+.sv-tool-notepad3 .np3-page.np3-light {background:#fcfcff;--np-active:#fff4d6}
+.sv-tool-notepad3 .np3-page.np3-plain {--np-active:transparent}
+.sv-tool-notepad3 .np3-page textarea.sv-note-editor,.sv-tool-notepad3 .np3-gutter {font-size:var(--np-size);line-height:var(--np-height)}
+.sv-tool-notepad3 .np3-page textarea.sv-note-editor {background:linear-gradient(to bottom,transparent var(--np-line),var(--np-active) var(--np-line),var(--np-active) calc(var(--np-line) + var(--np-height)),transparent calc(var(--np-line) + var(--np-height)));border:0;border-radius:0}
+.sv-tool-notepad3 .np3-page.np3-light textarea.sv-note-editor {color:#191919}
+.sv-tool-notepad3 .np3-page.np3-light .np3-gutter {background:#dadce1;color:#40424b}
+.sv-tool-notepad3 [hidden] {display:none!important}
+@media(pointer:coarse) {
+  .sv-tool-notepad3 .np3-menu button,.sv-tool-notepad3 .np3-popup button,.sv-tool-notepad3 .sv-tool-bar button[aria-label]{min-height:32px;min-width:32px}
+}

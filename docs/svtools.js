@@ -62,11 +62,11 @@
     wt: 'terminal', terminal: 'terminal', control: 'control', optionalfeatures: 'features',
     devmgmt: 'devmgr', regedit: 'registry'
   });
-  const examples = 'notepad · powershell · cmd · eventvwr · snippingtool · explorer · taskmgr · ms-settings · mspaint · wt';
+  const examples = 'calc · notepad3 · charmap · pwsh · wt · msinfo32 · services.msc · mstsc · mspaint';
 
   function appId(input) {
     const name = input.trim().toLowerCase().replace(/^(["'])(.*)\1$/, '$2').replace(/(?:\.(?:exe|msc)|:)$/, '');
-    return Object.hasOwn(aliases, name) ? aliases[name] : null;
+    return window.SV09Catalog?.resolve(name) || (Object.hasOwn(aliases, name) ? aliases[name] : null);
   }
 
   function element(parent, tag, className, content) {
@@ -105,6 +105,7 @@
     const current = locateFile(fs, note.id);
     const path = current?.path ?? 'desktop';
     if (!writable(path) || current?.entry.fixed) return { error: 'readOnly' };
+    if (current && (current.entry.textContent ?? '') !== note.savedText) return {error:'externalChange'};
     const destination = fs[path];
     let entry = current?.entry;
     if (destination.some((file) => file !== entry && file.name.toLowerCase() === name.toLowerCase())) return { error: 'exists' };
@@ -125,14 +126,21 @@
     const notes = session.notes ??= new Map();
     const editor = session.editor ??= { id: null, name: '', text: '', savedText: '', wrap: true };
     const note = editor;
+    let refreshDetails = () => {};
+    function stashDraft() {
+      if (note.text !== note.savedText) notes.set(note.id, { text:note.text, savedText:note.savedText });
+      else notes.delete(note.id);
+    }
     const requested = api.options?.fileId;
     if (requested && note.lastOptions !== api.options) {
       note.lastOptions = api.options;
       const file = findFile(fs, requested);
-      if (file?.typeKey === 'text' && note.id !== file.id) {
+      if (file?.typeKey === 'text' && (note.id !== file.id || note.text === note.savedText)) {
         const content = file.textContent ?? '';
-        if (note.text !== note.savedText) notes.set(note.id, note.text);
-        Object.assign(note, { id: file.id, name: file.name, text: notes.get(file.id) ?? content, savedText: content });
+        stashDraft();
+        const draft=notes.get(file.id);
+        Object.assign(note, { id: file.id, name: file.name, text: draft?.text ?? content, savedText: draft?.savedText ?? content });
+        notes.delete(file.id);
       }
     }
 
@@ -156,6 +164,7 @@
       area.value = note.text;
       area.wrap = note.wrap ? 'soft' : 'off';
       repaint();
+      refreshDetails();
     }
     area.addEventListener('input', () => {
       note.text = area.value;
@@ -172,6 +181,10 @@
       const result = saveNote(session, fs, note, value, keepName, writable);
       if (result.error) {
         note.id = oldId;
+        if (result.error === 'externalChange') {
+          saveAs(true,L('文件已被其他窗口更新。请另存为副本。','File changed in another window. Save a copy.','다른 창에서 변경되었습니다. 복사본을 저장하세요.'));
+          return;
+        }
         if (target) target.textContent = t[result.error];
         else if (result.error === 'readOnly' && oldId) saveAs(true, t.readOnly);
         else api.notify(t[result.error]);
@@ -180,6 +193,7 @@
       notes.delete(oldId);
       hidePrompt();
       repaint();
+      if (typeof host.insertBefore==='function')status();
       api.refresh();
       api.notify(t.saved + ' · ' + result.entry.name);
       area.focus();
@@ -218,10 +232,10 @@
     }
     function restoreDraft() {
       if (note.id === null || !notes.has(null)) return;
-      if (note.text !== note.savedText) notes.set(note.id, note.text);
+      stashDraft();
       const draft = notes.get(null);
       notes.delete(null);
-      Object.assign(note, { id: null, name: '', text: draft, savedText: '' });
+      Object.assign(note, { id: null, name: '', text: draft.text, savedText: draft.savedText });
       hidePrompt();
       fill();
       area.focus();
@@ -258,6 +272,227 @@
       else saveCurrent();
     });
     fill();
+    if (typeof host.insertBefore!=='function')return;
+    // Notepad3 shares the virtual file service with Arke. No browser file handles.
+    const L=(zh,en,ko)=>api.lang==='ko'?ko:api.lang==='en'?en:zh;
+    const frame=element(host,'div','np3-page');
+    host.insertBefore(frame,area);
+    const gutter=element(frame,'pre','np3-gutter');
+    gutter.setAttribute('aria-hidden','true');
+    frame.append(area);
+    const status=()=>{
+      const source=area.value, pos=area.selectionStart;
+      const lines=source.split('\n');
+      if (gutter.dataset.rows!==String(lines.length)) {
+        gutter.textContent=lines.map((_,index)=>index+1).join('\n');
+        gutter.dataset.rows=String(lines.length);
+      }
+      const prefix=source.slice(0,pos), line=prefix.split('\n').length, col=pos-prefix.lastIndexOf('\n');
+      foot.textContent=L('行','Ln','줄')+' '+line+' / '+lines.length+'     '+L('列','Col','열')+' '+col+'     '+L('选区','Sel','선택')+' '+(area.selectionEnd-pos)+'     '+source.length+' '+t.characters+'     Unicode (UTF-8)     CR+LF     INS';
+      frame.style.setProperty('--np-line', ((line-1)*((note.size||14)+7)+7-area.scrollTop)+'px');
+      gutter.style.transform='translateY('+(-area.scrollTop)+'px)';
+      api.setTitle?.((note.text!==note.savedText?'* ':'')+(note.name||L('未命名','Untitled','제목 없음'))+' - Notepad3');
+    };
+    refreshDetails=status;
+    for(const type of ['input','select','scroll','keyup','click','focus'])area.addEventListener(type,status);
+    const findText=L('查找','Find','찾기');
+    const findBar=element(host,'div','np3-search');
+    host.insertBefore(findBar,frame);
+    const needle=element(findBar,'input');
+    needle.placeholder=findText;needle.setAttribute('aria-label',findText);
+    const answer=element(findBar,'span');
+    function nextHit(){
+      const s=area.value.toLowerCase(),q=needle.value.toLowerCase();
+      if(!q)return;
+      let from=s.indexOf(q,area.selectionEnd);
+      if(from===-1)from=s.indexOf(q);
+      if(from===-1){answer.textContent=L('没有匹配项','No matches','일치 없음');return;}
+      answer.textContent=String(s.split(q).length-1)+' '+L('处','matches','개');
+      area.focus();area.setSelectionRange(from,from+q.length);
+      area.scrollTop=Math.max(0,(s.slice(0,from).split('\n').length-2)*((note.size||14)+7));
+      status();
+    }
+    const toggleSearch=(show)=>{findBar.hidden=!show;if(show){needle.focus();needle.select();}else area.focus();};
+    button(findBar,L('查找下一个','Find next','다음 찾기'),nextHit);
+    button(findBar,'×',()=>toggleSearch(false));
+    needle.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();nextHit();}};
+    findBar.hidden=true;
+    function openFile(){
+      prompt.replaceChildren();prompt.hidden=false;
+      const card=element(prompt,'div','sv-note-card');
+      element(card,'b','',L('打开文本文件','Open text file','텍스트 파일 열기'));
+      const list=element(card,'div','np3-list');
+      let any=false;
+      for(const [path,rows] of Object.entries(fs)){
+        if (!api.files?.writable(path) || !Array.isArray(rows)) continue;
+        for (const file of rows.filter(item=>item.typeKey==='text'&&!item.fixed)) {
+          any=true;
+          button(list,api.files.name(path)+'  /  '+file.name,()=>{
+            hidePrompt();api.open('notepad3',{fileId:file.id});
+          });
+        }
+      }
+      if(!any) element(list,'p','',L('尚无文本文件','No text files','텍스트 파일 없음'));
+      button(card,t.cancel,()=>{hidePrompt();area.focus();});
+    }
+    const pick=button(bar,L('打开','Open','열기'),openFile);
+    bar.insertBefore(pick,bar.children[1]);
+    button(bar,findText,()=>toggleSearch(findBar.hidden));
+    button(bar,L('全选','Select all','모두 선택'),()=>{area.focus();area.select();});
+    const showLines=button(bar,L('行号','Lines','줄 번호'),()=>{
+      frame.classList.toggle('np3-hide');
+      showLines.setAttribute('aria-pressed',String(!frame.classList.contains('np3-hide')));
+    });
+    showLines.setAttribute('aria-pressed','true');
+    host.addEventListener('keydown',e=>{
+      if(!prompt.hidden||e.isComposing)return;
+      const k=e.key.toLowerCase();
+      if(k==='escape'&&!findBar.hidden) {e.preventDefault();e.stopPropagation();toggleSearch(false);return;}
+      if(!(e.ctrlKey||e.metaKey)||!['f','o'].includes(k))return;
+      e.preventDefault();e.stopPropagation();
+      if(k==='f') toggleSearch(true); else openFile();
+    });
+    // The text menus and the compact tool strip invoke the same actions.
+    const menu=element(host,'nav','np3-menu');
+    host.insertBefore(menu,bar);
+    const popup=element(host,'div','np3-popup');
+    popup.hidden=true;
+    popup.setAttribute('role','menu');
+    const [create,load,store,saveCopy,recover,wordWrap,search,selectAll,lines]=bar.children;
+    const click=(b,key='')=>[b.textContent,()=>b.click(),key];
+    const actions={
+      create:click(create), load:click(load,'Ctrl+O'), save:click(store,'Ctrl+S'),
+      saveAs:click(saveCopy,'Ctrl+Shift+S'), wrap:click(wordWrap), find:click(search,'Ctrl+F'),
+      lines:click(lines), select:click(selectAll,'Ctrl+A'),
+      undo:[L('撤销','Undo','실행 취소'),()=>edit('undo'),'Ctrl+Z'],
+      redo:[L('重做','Redo','다시 실행'),()=>edit('redo'),'Ctrl+Y'],
+      copy:[L('复制','Copy','복사'),()=>edit('copy'),'Ctrl+C'],
+      cut:[L('剪切','Cut','잘라내기'),()=>edit('cut'),'Ctrl+X'],
+      grow:[L('放大','Zoom in','확대'),()=>zoom(1)],
+      shrink:[L('缩小','Zoom out','축소'),()=>zoom(-1)],
+      reset:[L('重置字号','Reset zoom','확대/축소 원래대로'),()=>zoom(0)],
+      top:[L('文档开头','Go to start','문서 처음'),()=>jump(0),'Ctrl+Home'],
+      end:[L('文档末尾','Go to end','문서 끝'),()=>jump(area.value.length),'Ctrl+End'],
+      status:[L('状态栏','Status bar','상태 표시줄'),()=>{foot.hidden=!foot.hidden;}],
+      strip:[L('工具栏','Toolbar','도구 모음'),()=>{bar.hidden=!bar.hidden;}],
+      tint:[L('突出显示当前行','Highlight current line','현재 줄 강조'),()=>frame.classList.toggle('np3-plain')],
+      light:[L('浅色编辑区','Light editor','밝은 편집기'),()=>frame.classList.add('np3-light')],
+      dark:[L('深色编辑区','Dark editor','어두운 편집기'),()=>frame.classList.remove('np3-light')],
+      exit:[L('关闭','Close','닫기'),api.close],
+      help:[L('键盘快捷键','Keyboard shortcuts','바로 가기 키'),help]
+    };
+    function edit(cmd){
+      area.focus();
+      if(['copy','cut'].includes(cmd)&&area.selectionStart===area.selectionEnd)
+        return api.notify(L('请先选择文本','Select some text first','먼저 텍스트를 선택하세요'));
+      const ok=area.ownerDocument.execCommand(cmd);
+      if(!ok&&['copy','cut'].includes(cmd))api.notify(cmd==='cut'?'Ctrl+X':'Ctrl+C');
+      status();
+    }
+    function zoom(step){
+      note.size=step?Math.min(26,Math.max(10,(note.size||14)+step)):14;
+      frame.style.setProperty('--np-size',note.size+'px');
+      frame.style.setProperty('--np-height',(note.size+7)+'px');
+      status();
+    }
+    function jump(pos){
+      area.focus();area.setSelectionRange(pos,pos);
+      area.scrollTop=pos?area.scrollHeight:0;status();
+    }
+    function help(){
+      prompt.replaceChildren();prompt.hidden=false;
+      const card=element(prompt,'div','sv-note-card');
+      element(card,'b','','Notepad3 · '+actions.help[0]);
+      const sheet=element(card,'div','np3-keys');
+      for(const [name,run,key] of Object.values(actions))if(key){
+        element(sheet,'span','',name);element(sheet,'kbd','',key);
+      }
+      button(card,t.ok,()=>{hidePrompt();area.focus();}).focus();
+    }
+    const groups=[
+      [L('文件(F)','File','파일(F)'),['create','load','save','saveAs','exit']],
+      [L('编辑(E)','Edit','편집(E)'),['undo','redo','cut','copy','select']],
+      [L('查找(R)','Search','검색(R)'),['find','top','end']],
+      [L('查看(V)','View','보기(V)'),['lines','grow','shrink','reset','status','strip']],
+      [L('外观(P)','Appearance','모양(P)'),['dark','light','tint']],
+      [L('设置(S)','Settings','설정(S)'),['wrap','lines','tint']],
+      [L('帮助(H)','Help','도움말(H)'),['help']]
+    ];
+    let active=null;
+    function dismiss(){
+      active?.setAttribute('aria-expanded','false');
+      active=null;popup.hidden=true;popup.replaceChildren();
+    }
+    function openGroup(trigger,keys){
+      if(active===trigger){dismiss();return;}
+      dismiss();
+      active=trigger;trigger.setAttribute('aria-expanded','true');
+      for(const key of keys){
+        const [name,run,hotkey]=actions[key];
+        const item=button(popup,name,()=>{dismiss();area.focus();run();});
+        item.setAttribute('role','menuitem');
+        if(hotkey)element(item,'kbd','',hotkey);
+      }
+      popup.hidden=false;
+      const pos=trigger.getBoundingClientRect(), bounds=host.getBoundingClientRect();
+      popup.style.top=Math.round(pos.bottom-bounds.top)+'px';
+      popup.style.left=Math.max(0,Math.min(pos.left-bounds.left,bounds.width-popup.offsetWidth-2))+'px';
+      popup.firstElementChild.focus({preventScroll:true});
+    }
+    groups.forEach(([name,keys])=>{
+      const trigger=button(menu,name,()=>openGroup(trigger,keys));
+      trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','false');
+      trigger.addEventListener('mouseenter',()=>{if(active&&active!==trigger)openGroup(trigger,keys);});
+    });
+    host.addEventListener('pointerdown',ev=>{
+      if(active&&!menu.contains(ev.target)&&!popup.contains(ev.target))dismiss();
+    },true);
+    host.addEventListener('focusout',ev=>{
+      if(active&&ev.relatedTarget&&!host.contains(ev.relatedTarget))dismiss();
+    });
+    host.addEventListener('keydown',ev=>{
+      if(!active)return;
+      if(ev.key==='Escape'||ev.key==='Tab'){ev.preventDefault();ev.stopPropagation();dismiss();area.focus();return;}
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key))return;
+      ev.preventDefault();ev.stopPropagation();
+      const horizontal=ev.key==='ArrowLeft'||ev.key==='ArrowRight';
+      const choices=Array.from((horizontal?menu:popup).children);
+      const index=choices.indexOf(horizontal?active:ev.target);
+      const candidate=choices[(index+(ev.key==='ArrowLeft'||ev.key==='ArrowUp'?-1:1)+choices.length)%choices.length];
+      if(horizontal)candidate.click();else candidate.focus();
+    });
+    const art={
+      create:'<path d="M3 1h6l4 4v10H3Z" fill="#dce8ee"/><path d="M9 1v5h4" fill="#929fa8"/>',
+      load:'<path d="M1 3h6l1 2h7v9H1Z" fill="#ae7c32"/><path d="M2 6h13l-1 7H1Z" fill="#f8d780"/>',
+      save:'<path d="M2 1h10l2 2v12H2Z" fill="#699fd3"/><path d="M4 1h7v5H4ZM4 9h8v6H4Z" fill="#eaf2ff"/><path d="M9 2v3" stroke="#304963"/>',
+      saveAs:'<path d="M1 1h11v12H1Z" fill="#c18c4b"/><path d="M3 1h6v4H3ZM3 8h7v5H3Z" fill="#ffebae"/><path d="m8 15 7-7" stroke="#e7efff" stroke-width="2.5"/>',
+      undo:'<path d="M1 7 6 2v3q9 0 9 9-3-6-9-6v4Z" fill="#bec7d3"/>',
+      redo:'<path d="M15 7 10 2v3q-9 0-9 9 3-6 9-6v4Z" fill="#bec7d3"/>',
+      copy:'<path d="M1 1h8v11H1Z" fill="#9099a8"/><path d="M6 4h8v11H6Z" stroke="#323b43" fill="#e1e7f0"/>',
+      cut:'<g fill="none" stroke="#d1d7dd" stroke-width="1.3"><circle cx="4" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><path d="M5 10 13 1M11 10 3 1"/></g>',
+      select:'<path fill="none" stroke="#c5daff" stroke-dasharray="2 1" d="M1.5 2.5h13v10h-13Z"/><path fill="#8dbefa" d="M4 5h8v5H4Z"/>',
+      find:'<circle cx="6" cy="6" r="4.5" fill="#152836" stroke="#d6e4ee" stroke-width="2"/><path d="m9 9 6 6" stroke="#9fc6f1" stroke-width="2.5"/>',
+      wrap:'<path d="M2 3h12M2 7h9a2.5 2.5 0 0 1 0 5H6m2.5-2.5L6 12l2.5 2.5" fill="none" stroke="#cfe4ff" stroke-width="1.6"/>',
+      lines:'<path d="M2 3h2M2 8h2M2 13h2M6 3h8M6 8h8M6 13h8" stroke="#cde3ff" stroke-width="1.5"/>',
+      grow:'<circle cx="6" cy="6" r="5.4" fill="#8dbffb"/><path d="m10 10 5 5" stroke="#b1caff" stroke-width="2.5"/><path d="M3 6h6M6 3v6" stroke="#162465" stroke-width="1.5"/>',
+      shrink:'<circle cx="6" cy="6" r="5.4" fill="#8dbffb"/><path d="m10 10 5 5" stroke="#b1caff" stroke-width="2.5"/><path d="M3 6h6" stroke="#162465" stroke-width="1.5"/>'
+    };
+    const existing={create,load,save:store,saveAs:saveCopy,find:search,wrap:wordWrap,lines,select:selectAll};
+    for(const [key,svg] of Object.entries(art)){
+      const [name,run,shortcut]=actions[key];
+      const b=existing[key]||button(bar,name,run);
+      b.title=name+(shortcut?' ('+shortcut+')':'');
+      b.setAttribute('aria-label',name);
+      b.innerHTML='<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">'+svg+'</svg>';
+      if(['undo','copy','find','wrap','grow'].includes(key))b.classList.add('np3-divider');
+      bar.append(b);
+    }
+    bar.append(recover);
+    if(note.size){
+      frame.style.setProperty('--np-size',note.size+'px');
+      frame.style.setProperty('--np-height',(note.size+7)+'px');
+    }
+    status();
   }
 
   function virtualLocation(fs, path) {
@@ -266,12 +501,22 @@
       music: 'Music', videos: 'Videos', windows: 'Windows', source: 'source\\Arke', shelf: 'Shelf'
     };
     const requested = String(path ?? '').trim();
-    const shortPath = requested.replace(/^C:\\(?:Users\\SV09\\)?/i, '');
+    const shortPath = requested.replace(/^C:\\(?:Users\\(?:SV09|Administrator)\\)?/i, '');
     const key = Object.hasOwn(fs, requested) ? requested
       : Object.keys(standard).find((id) => standard[id].toLowerCase() === shortPath.toLowerCase()) ?? 'desktop';
     const owner = Object.values(fs).flat().find((file) => file.path === key);
-    const directory = key === 'windows' || key === 'source' ? 'C:\\' : 'C:\\Users\\SV09\\';
-    return { key, name: directory + (standard[key] ?? owner?.name ?? key) };
+    if (key==='profile') return { key, name:'C:\\Users\\Administrator' };
+    let parent=key;
+    const pieces=[], seen=new Set();
+    while(!Object.hasOwn(standard,parent)&&!seen.has(parent)) {
+      seen.add(parent);
+      const found=Object.entries(fs).find(([,items])=>items.some(item=>item.path===parent&&!item.fixed));
+      if(!found)break;
+      pieces.unshift(found[1].find(item=>item.path===parent).name);
+      parent=found[0];
+    }
+    const directory = parent === 'windows' || parent === 'source' ? 'C:\\' : 'C:\\Users\\Administrator\\';
+    return { key, name: directory + [standard[parent]??owner?.name??key,...pieces].join('\\') };
   }
 
   function terminal(id, host, api, session, t) {
@@ -801,7 +1046,7 @@
     return stopSelection;
   }
 
-  const mounts = { notepad, powershell: terminal.bind(null, 'powershell'), cmd: terminal.bind(null, 'cmd'), events, snip, run };
+  const mounts = { notepad, notepad3: notepad, powershell: terminal.bind(null, 'powershell'), cmd: terminal.bind(null, 'cmd'), events, snip, run };
   function mount(id, body, api) {
     if (!Object.hasOwn(mounts, id)) return undefined;
     const session = sessions.get(api.state) ?? { nextNote: 0 };

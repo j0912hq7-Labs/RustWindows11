@@ -7,7 +7,7 @@
 <meta property="og:title" content="RustWindows11 · Rust로 다시 쓰는 Windows 데스크톱">
 <meta property="og:description" content="Windows Server를 데스크톱 운영 체제로 전환하고 시작 메뉴, 작업 표시줄, 파일 관리자와 작업 관리자를 Rust로 다시 썼습니다. 현재까지 작성자의 PC에서만 사용했습니다. 더 많은 테스트가 필요합니다.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://j0912hq7-labs.github.io/RustWindows11/ko.html">
-<meta property="og:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv4"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv4">
+<meta property="og:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv5"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://j0912hq7-labs.github.io/RustWindows11/readme/sv09-liquid.webp?v=sv5">
 <meta name="theme-color" content="#050608"><link rel="icon" href="favicon.svg?v=flow27a" type="image/svg+xml"><link rel="icon" href="venom-mark.png?v=flow27a" type="image/png">
 <link rel="preload" href="fonts/geist-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=flow27a"><link rel="stylesheet" href="os.css?v=flow27a">
@@ -20,20 +20,27 @@
 <link rel="stylesheet" href="svargus.css?v=sv09g1">
 <link rel="stylesheet" href="svbar.css?v=ag3">
 <link rel="stylesheet" href="specimen.css?v=ag3">
-<link rel="preload" href="readme/sv09-liquid.webp?v=sv4" as="image">
+<link rel="preload" href="readme/sv09-liquid.webp?v=sv5" as="image">
 
 <link rel="stylesheet" href="svcycle.css?v=ag3">
 <link rel="stylesheet" href="svsnap.css?v=ag3">
 <link rel="stylesheet" href="svpaint.css?v=ag3">
 <link rel="stylesheet" href="edition.css?v=ag3">
-<link rel="stylesheet" href="atelier.css?v=sv4">
-<link rel="stylesheet" href="svicons.css?v=sv4">
-<link rel="stylesheet" href="svtools.css?v=sv4">
-<link rel="stylesheet" href="svpanel.css?v=sv4">
-<link rel="stylesheet" href="svcontext.css?v=sv4">
-<link rel="stylesheet" href="svtray.css?v=sv4">
-<link rel="stylesheet" href="svstart.css?v=sv4">
-<link rel="stylesheet" href="svshell.css?v=sv4">
+<link rel="stylesheet" href="atelier.css?v=sv5">
+<link rel="stylesheet" href="svicons.css?v=sv5">
+<link rel="stylesheet" href="svtools.css?v=sv5">
+<link rel="stylesheet" href="svpanel.css?v=sv5">
+<link rel="stylesheet" href="svcontext.css?v=sv5">
+<link rel="stylesheet" href="svtray.css?v=sv5">
+<link rel="stylesheet" href="svstart.css?v=sv5">
+<link rel="stylesheet" href="svadmin.css?v=sv5">
+<link rel="stylesheet" href="svutility.css?v=sv5">
+<link rel="stylesheet" href="svaccess.css?v=sv5">
+<link rel="stylesheet" href="svmedia.css?v=sv5">
+<link rel="stylesheet" href="svconsole.css?v=sv5">
+<link rel="stylesheet" href="svcontacts.css?v=sv5">
+<link rel="stylesheet" href="svnative.css?v=sv5">
+<link rel="stylesheet" href="svshell.css?v=sv5">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -57,7 +64,7 @@
     <div class="machine">
       <div class="orbital" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="sculpture" aria-hidden="true">
-        <img src="readme/sv09-liquid.webp?v=sv4" alt="" fetchpriority="high" width="1052" height="877">
+        <img src="readme/sv09-liquid.webp?v=sv5" alt="" fetchpriority="high" width="1052" height="877">
         <canvas id="venom-canvas"></canvas>
       </div>
       <div class="hero-metal-tools">
@@ -74,7 +81,7 @@
 </section>
 <section class="sec" id="desktop-os"><div class="wrap">
 <div class="label"><span>01</span> ARKE &nbsp; + &nbsp; ARGUS</div>
-<div class="os-head"><h2>SV09 웹 데스크톱</h2><p><span class="wide">왼쪽 아래 Arke를 열고 제목 표시줄을 끌면 금속이 창을 따라 늘어납니다.</span><span class="narrow">아이콘을 눌러 앱을 열고 작업 표시줄에서 전환하세요.</span></p><a class="sv-pop" href="a/?lang=ko" target="_blank" rel="noopener">새 창에서 열기 <span aria-hidden="true">↗</span></a></div>
+<div class="os-head"><h2>SV09 웹 데스크톱</h2><p><span class="wide">시작 → 모든 프로그램에서 57개 항목을 열어 보세요. 창을 끌면 금속이 늘어납니다.</span><span class="narrow">시작 → 모든 프로그램에서 57개 항목을 확인하세요.</span></p><a class="sv-pop" href="a/?lang=ko" target="_blank" rel="noopener">새 창에서 열기 <span aria-hidden="true">↗</span></a></div>
 <div id="os-mount" class="os-mount" data-locale="ko"></div>
 <div class="sv-notes"><span>우클릭으로 폴더를 만들고 여러 파일을 드래그해 넣어 보세요. 웹에서만 작동하며 새로고침하면 초기화됩니다.</span><a href="https://j0912hq7-labs.github.io/j0912hq7-Labs/ko.html">j0912hq7 · 제작자 ↗</a></div>
 </div></section>
@@ -115,15 +122,22 @@ sc.exe config luafv start= auto</pre></li></ol><p>다시 시작한 뒤에는 관
 </main>
 <script type="application/json" id="clips">{"list": [["start", "시작 메뉴", "Win 키를 누르고 병음으로 그림판을 찾아 Enter로 엽니다."], ["switch", "창 전환", "Alt+Tab과 Win+Tab 모두 미리 보기를 보여 주고, 마우스로도 고를 수 있습니다."], ["arke", "파일 관리자", "탭을 열고 바꾸고, 사진을 바탕 화면으로 바로 끌어다 놓습니다."], ["argus", "작업 관리자", "프로세스와 성능을 보고, 시작 프로그램을 껐다가 다시 켤 수 있습니다."], ["recover", "스스로 돌아오는 데스크톱", "데스크톱 프로세스를 강제로 끝내도 약 1초 뒤 작업 표시줄과 아이콘이 돌아옵니다. 열어 둔 창은 그대로입니다."], ["firewall", "명령 한 줄로 방화벽 켜기", "방화벽은 기본으로 꺼져 있습니다. 명령 한 줄이면 약 3초 뒤 빨간 방패가 초록으로 바뀝니다."], ["boot", "부팅", "부팅 화면에서 바탕 화면까지."]], "keys": [["输入 huatu", "huatu 입력"], ["空格", "스페이스"]]}</script>
 <script src="silver.js?v=ag3" defer></script>
-<script src="flux.js?v=sv4" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=ag3" defer></script>
+<script src="flux.js?v=sv5" defer></script><script src="venom.js?v=flow27a" defer></script><script src="os-i18n.js?v=sv5" defer></script>
 <script src="files.js?v=sv09g1" defer></script>
-<script src="os-apps.js?v=sv4" defer></script>
-<script src="svargus.js?v=sv09g1" defer></script>
-<script src="metal-wall.js?v=sv4" defer></script>
-<script src="svicons.js?v=sv4" defer></script>
-<script src="svtools.js?v=sv4" defer></script>
-<script src="svpanel.js?v=sv4" defer></script>
-<script src="os-shell.js?v=sv4" defer></script>
+<script src="os-apps.js?v=sv5" defer></script>
+<script src="svargus.js?v=sv5" defer></script>
+<script src="metal-wall.js?v=sv5" defer></script>
+<script src="svicons.js?v=sv5" defer></script>
+<script src="svtools.js?v=sv5" defer></script>
+<script src="svpanel.js?v=sv5" defer></script>
+<script src="svcatalog.js?v=sv5" defer></script>
+<script src="svadmin.js?v=sv5" defer></script>
+<script src="svutility.js?v=sv5" defer></script>
+<script src="svaccess.js?v=sv5" defer></script>
+<script src="svmedia.js?v=sv5" defer></script>
+<script src="svconsole.js?v=sv5" defer></script>
+<script src="svcontacts.js?v=sv5" defer></script>
+<script src="os-shell.js?v=sv5" defer></script>
 <script src="page.js?v=sv09g1" defer></script>
 <script src="entry.js?v=ag3" defer></script>
 <script src="demo-data.js?v=20261226v3" defer></script><script src="player.js?v=flow27a" defer></script>

@@ -214,6 +214,7 @@
     let venomUnsub = null;
     let stageObserver = null;
     let workspaceObserver = null;
+    let workspaceResize = 0;
     let isStageVisible = true;
     let cancelGesture = null;
     let desktopIconGesture = false;
@@ -221,6 +222,7 @@
     let dropTargetEl = null;
 
     const svText=(zh,en,ko)=>locale==='ko'?ko:locale==='en'?en:zh;
+    const catalog=window.SV09Catalog;
     const svPrograms={
       arke:['文件资源管理器','File Explorer','파일 탐색기','explorer.exe'],
       argus:['任务管理器','Task Manager','작업 관리자','Taskmgr.exe'],
@@ -239,21 +241,40 @@
       registry:['注册表编辑器','Registry Editor','레지스트리 편집기','regedit.exe'],
       run:['运行','Run','실행'],terminal:['PowerShell 7','PowerShell 7','PowerShell 7','pwsh.exe'],
       arch:['系统架构','Architecture','시스템 구조'],footage:['SV09 实录','SV09 recordings','SV09 녹화'],
-      info:['属性','Properties','속성']
+      info:['属性','Properties','속성'],
+      ...catalog.programs
     };
     const svName=id=>Object.hasOwn(svPrograms,id)?svText(...svPrograms[id]):t().apps[id]?.title||String(id||'');
-    const svIcon=id=>window.SV09Icon?.(id)||ICONS[id]||ICONS.file;
+    const svIcon=id=>window.SV09Icon?.(id,'apps')||ICONS[id]||ICONS.file;
+    const placeIcon=id=>window.SV09Icon?.(id)||svIcon(id);
     const svEvents=[];
     function svLog(text){
       svEvents.push({time:new Date(),text});
       if(svEvents.length>250)svEvents.shift();
     }
     svLog(svText('已启动 Arke 桌面','Arke desktop started','Arke 바탕 화면 시작'));
-    const toolIds=['notepad','powershell','cmd','events','snip','run'];
+    const toolIds=['notepad'];
     const panelIds=['control','features','devices','devmgr','registry'];
     const svSizes={
       notepad:[674,430],powershell:[705,414],cmd:[698,399],events:[834,518],snip:[550,332],run:[434,243],
-      control:[779,499],features:[525,478],devices:[736,483],devmgr:[681,510],registry:[806,495],info:[430,380]
+      control:[779,499],features:[525,478],devices:[736,483],devmgr:[681,510],registry:[806,495],info:[456,398],...catalog.sizes
+    };
+    // The desktop, Arke and the management tools share one virtual volume.
+    const drive={
+      reclaimed:0,
+      listeners:new Set(),
+      watch(update){this.listeners.add(update);return ()=>this.listeners.delete(update);},
+      get used(){return (48.2-this.reclaimed/1000).toFixed(1);},
+      get free(){return (120-Number(this.used)).toFixed(1);},
+      clean(total){
+        this.reclaimed=total;
+        const volume=files.get('c_drive');
+        if(volume)volume.size=this.used+' GB / 120 GB';
+        const settings=windows.find(w=>w.appId==='settings' && w.svOptions?.section==='disks');
+        if(settings)settings.needsRender=true;
+        svRefresh();
+        for(const update of this.listeners)update();
+      }
     };
     let svSeq=0;
     function svRefresh(){
@@ -264,6 +285,8 @@
     }
     function openVirtualItem(item){
       if(!item)return false;
+      if (/\.ps1$/i.test(item.name) && item.typeKey==='text'){openApp('ise',{fileId:item.id});return true;}
+      if (item.svContact){openApp('wabmig',{contactId:item.id});return true;}
       if(item.svAppId){
         if(['network','thispc'].includes(item.svAppId))openApp('arke',{path:item.svAppId});
         else launchFromBar(item.svAppId);
@@ -317,7 +340,7 @@
       const live=desk.wallpaper==='venom';
       const level=state.quick.volume;
       const info={
-        disks:'<p>Disk 0　·　NTFS　·　120 GB</p><meter min="0" max="120" value="48.2" style="width:100%;height:32px;filter:grayscale(1)"></meter><p>C:　48.2 GB / 120 GB</p>'+btn('drive',L('打开 C 盘','Open C drive','C 드라이브 열기'))+btn('storage',svName('devmgr')),
+        disks:'<p>Disk 0　·　NTFS　·　120 GB</p><meter min="0" max="120" value="'+drive.used+'" style="width:100%;height:32px;filter:grayscale(1)"></meter><p>C:　'+drive.used+' GB / 120 GB</p>'+btn('drive',L('打开 C 盘','Open C drive','C 드라이브 열기'))+btn('storage',svName('devmgr')),
         system:'SV09 · 29716.1001 &nbsp; / &nbsp; Arke + Argus',
         display:stageEl.clientWidth+' × '+stageEl.clientHeight+' px <br>'+L('桌面图标','Desktop icons','바탕 화면 아이콘')+' '+opts({small:desktopCopy().small,medium:desktopCopy().medium,large:desktopCopy().large},desk.iconSize),
         personalize:opts({venom:t().desktop.wallpaperVenom,classic:t().desktop.wallpaperClassic},desk.wallpaper),
@@ -365,9 +388,31 @@
     function mountSVApp(win,body){
       win.svDispose?.();win.svDispose=null;
       const id=win.appId;
-      const api={lang:locale.slice(0,2),state,root,files,events:svEvents,options:win.svOptions||{},
+      const api={lang:locale.slice(0,2),state,root,files,drive,events:svEvents,options:win.svOptions||{},
         open:openApp,close:()=>closeWindow(win.id),refresh:svRefresh,notify:showToast,
-        icon:svIcon,name:svName,captureFrame:()=>drawWallpaper()};
+        icon:svIcon,name:svName,captureFrame:()=>drawWallpaper(),catalog:catalog.ids,setFirewall};
+      api.setTitle = value => {
+        if(win.svTitle===value)return;
+        win.svTitle=value;
+        const title=getAppTitle(win);
+        const el=body.closest('.rw-win');
+        if(el){
+          el.setAttribute('aria-label',title);
+          el.querySelector('.rw-win-name').textContent=title;
+        }
+        const task=root.querySelector('[data-tb-app="'+id+'"]');
+        if(task) {
+          task.title=title;
+          task.setAttribute('aria-label',title);
+          const text=task.querySelector('.rw-tb-app-txt');
+          if(text)text.textContent=title;
+        }
+      };
+      const module=catalog.renderers[id];
+      if(module) {
+        win.svDispose=window[module].mount(id,body,api);
+        return;
+      }
       if(toolIds.includes(id))win.svDispose=window.SV09Tools.mount(id,body,api);
       else if(panelIds.includes(id))win.svDispose=window.SV09Panel.mount(id,body,api);
       else if(id==='info')svInfo(body,win);
@@ -483,6 +528,8 @@
     }
     function appTitle(win) {
       if (win.appId === 'argus') return 'Argus';
+      if (win.appId === 'wabmig') return svText('导入 Windows 联系人','Import Windows Contacts','Windows 연락처 가져오기');
+      if (win.appId === 'notepad3') return win.svTitle || svText('未命名','Untitled','제목 없음')+' - Notepad3';
       if (win.appId === 'settings') return svName('settings');
       if (win.appId === 'arke') {
         const tab = state.arke.tabs.find(x => x.id === state.arke.activeTabId);
@@ -698,6 +745,10 @@
       const x = Math.min(base.x, Math.max(140, (stageW || 1000) - w - 12));
       const y = Math.max(10, Math.min(base.y, (stageH || 580) - h - 10));
       win = { id: 'win-' + appId, appId, x, y, w, h, desktop: currentDesktop, minimized: false, maximized: false, snapped: null, z: 0 };
+      if(appId==='tabtip'||appId==='osk'){
+        win.x=Math.round((stageW-w)/2);
+        win.y=Math.max(0,stageH-h-8);
+      }
       windows.push(win);
       return win;
     }
@@ -755,6 +806,11 @@
     }
 
     function openApp(appId, opts = {}) {
+      if (appId === 'notepad') appId='notepad3';
+      if (appId === 'wab') {
+        state.arke.fs.Contacts ??= [];
+        return openApp('arke',{...opts,path:'Contacts'});
+      }
       if (appId !== 'paint' && !Object.hasOwn(DEFAULT_GEOM, appId)) return null;
       startOpen = false;
       quickOpen = false;
@@ -766,6 +822,12 @@
       hideTaskPreview();
 
       let needsRerender = false;
+      if(appId==='argus' && ['processes','startup','performance','services'].includes(opts.tab)){
+        state.argus.activeTab=opts.tab;needsRerender=true;
+      }
+      if(appId==='footage' && state.footage.clips.includes(opts.clip)){
+        state.footage.activeClip=opts.clip;needsRerender=true;
+      }
       if (appId === 'paint') {
         appsMod.preparePaint?.(state, opts.image);
         state.arch.tab = 'paint';
@@ -789,7 +851,7 @@
       }
 
       const win = windowForApp(appId);
-      if(Object.keys(opts).length||!win.svOptions||appId==='settings'||appId==='events'||win.svOptions.elevated){
+      if(Object.keys(opts).length||!win.svOptions||appId==='settings'||appId==='events'||(appId==='wabmig'&&win.svOptions.contactId)||win.svOptions.elevated){
         win.svOptions={...opts};
         if(Object.hasOwn(svSizes,appId)||appId==='settings')needsRerender=true;
       }
@@ -998,7 +1060,9 @@
     function focusFrontSurface() {
       const active = currentDesktop.showingDesktop ? null :
         root.querySelector('.rw-windows-layer > .rw-win.is-active:not(.is-minimized)');
-      (active || root).focus({ preventScroll: true });
+      if (active && active.contains(document.activeElement) && document.activeElement.matches('textarea,input,select,[contenteditable=true]')) return;
+      const entry = active?.querySelector('.svdc-ise-area') || active?.querySelector('.sv-run-input,.sv-note-editor,.sv-console-input,.sv-wab select,.rw-term-input');
+      (entry || active || root).focus({ preventScroll: true });
     }
 
     function toggleDesktop() {
@@ -1039,7 +1103,7 @@
       if (!layoutsOpen) return;
       const copy = LAYOUT_COPY[locale];
       const compact = isMobileWidth(root);
-      const apps = Object.keys(DEFAULT_GEOM).filter(id=>id!=='info');
+      const apps = Object.keys(DEFAULT_GEOM).filter(id=>!['info','notepad','wab'].includes(id));
       const local = desktopWindows();
       const ordered = local.sort((a, b) => b.z - a.z);
       const snappedRight = ordered.find((w) => w.snapped === 'right')?.appId;
@@ -2204,7 +2268,7 @@
     };
 
     function pinIdentity(id) {
-      return id === 'paint' ? 'arch' : id;
+      return id === 'paint' ? 'arch' : id === 'notepad' ? 'notepad3' : id;
     }
 
     function appPinned(id) {
@@ -3159,8 +3223,8 @@
         frequent: '常用程序', all: '所有程序', back: '返回常用程序', search: '搜索程序、设置和文件…', results: '搜索结果',
         account: '本地管理员', mem: '内存', disk: '磁盘', net: '网络', pin: '固定到任务栏', unpin: '从任务栏取消固定',
         settings: '设置', run: '运行…', power: '电源选项', shutdown: '关机', restart: '重启', sleep: '睡眠', lock: '锁定',
-        signout: '注销', switchUser: '切换用户', more: '更多操作', admin: '以管理员身份运行', shortcut: '发送到桌面（创建快捷方式）',
-        location: '打开文件位置', permissions: 'NTFS 权限', properties: '属性'
+        signout: '注销', switchUser: '切换用户', more: '更多操作', admin: '以管理员身份运行', shortcut: '发送到桌面快捷方式',
+        location: '打开文件位置', permissions: 'NTFS 权限管理', properties: '属性'
       },
       en: {
         frequent: 'Frequently used', all: 'All programs', back: 'Back to frequently used', search: 'Search programs, settings, and files…', results: 'Search results',
@@ -3179,8 +3243,9 @@
     };
     const START_FREQUENT = ['arke', 'argus', 'notepad', 'powershell', 'cmd', 'events', 'paint', 'snip'];
     const START_PLACES = ['thispc', 'network', 'settings', 'control', 'features', 'devices', 'devmgr', 'registry', 'run'];
-    const START_APPS = [...START_FREQUENT, ...START_PLACES.slice(2), 'terminal', 'arch', 'footage'];
-    const START_EXECUTABLES = new Set(['argus', 'notepad', 'powershell', 'cmd', 'events', 'paint', 'snip', 'settings', 'control', 'features', 'devmgr', 'registry']);
+    const START_APPS = catalog.ids;
+    const pinnableIds=new Set([...START_APPS, ...START_FREQUENT, 'terminal','arch','footage','features','devices','devmgr']);
+    const START_EXECUTABLES = new Set([...START_APPS.filter(id=>!catalog.packaged(id)), 'notepad','features','devmgr']);
     const START_ALIASES = {
       arke: 'wenjian ziyuanguanliqi wj wjzyglq files file explorer.exe',
       argus: 'renwuguanliqi rwglq argus taskmgr taskmgr.exe',
@@ -3209,7 +3274,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(TASKBAR_PINS_KEY) || 'null');
       if (Array.isArray(saved?.pins)) {
-        saved.pins.filter((id) => id !== 'paint' && START_APPS.includes(id)).forEach((id) => taskbarPins.add(id));
+        saved.pins.filter((id) => id !== 'paint' && pinnableIds.has(id)).forEach((id) => taskbarPins.add(pinIdentity(id)));
       }
       if (saved?.arch === 'paint') preferredArchApp = 'paint';
     } catch {
@@ -3222,8 +3287,8 @@
 
     function getStartCatalog() {
       const items = t().startMenu.items;
-      return [...new Set([...START_APPS, ...START_PLACES])].map((id) => ({
-        ...items[id], id, title: svName(id), aliases: START_ALIASES[id] || '', frequent: START_FREQUENT.includes(id)
+      return [...new Set([...START_FREQUENT, ...START_APPS, ...START_PLACES])].map((id) => ({
+        ...items[id], id, title: svName(id), aliases: [START_ALIASES[id],catalog.terms[id]].filter(Boolean).join(' '), frequent: START_FREQUENT.includes(id)
       }));
     }
 
@@ -3232,25 +3297,41 @@
     }
 
     function getStartMatches(q) {
-      const catalog = getStartCatalog();
+      const items = getStartCatalog();
       const norm = normalizeStartQuery(q);
       if (!norm) {
-        return startAllApps
-          ? catalog.filter(({ id }) => START_APPS.includes(id)).sort((a, b) => a.title.localeCompare(b.title, locale, { numeric: true }))
-          : catalog.filter(({ frequent }) => frequent);
+        const byId = new Map(items.map(item => [item.id, item]));
+        if (startAllApps) {
+          const list = START_APPS.map(id => byId.get(id));
+          if (locale !== 'zh-CN') list.sort((a,b) => {
+            const l=a.title.toLowerCase(),r=b.title.toLowerCase();
+            return l < r ? -1 : l > r ? 1 : 0;
+          });
+          return list;
+        }
+        return items.filter(item => item.frequent).map(item => item.id === 'powershell'
+          ? {...item, title:'Windows PowerShell'} : item);
       }
-      const tokens = norm.split(' ');
-      const compact = norm.replace(/\s+/g, '');
-      const matched = [];
-      for (const item of catalog) {
+      const matched = [], tokens = norm.split(' ');
+      const command = catalog.resolve(norm);
+      for (const item of items) {
+        if (item.id === 'notepad') continue;
         const title = normalizeStartQuery(item.title);
-        const names = normalizeStartQuery(`${item.name || ''} ${item.id} ${item.aliases}`);
-        const haystack = normalizeStartQuery(`${title} ${names} ${item.keywords || ''} ${item.desc || ''}`);
-        if (title === norm || item.id === norm || names.split(' ').includes(compact)) matched.push({ item, rank: 0 });
-        else if (title.startsWith(norm)) matched.push({ item, rank: 1 });
-        else if (tokens.every((token) => haystack.includes(token))) matched.push({ item, rank: 2 });
+        const haystack = normalizeStartQuery([title, item.aliases, item.name, item.keywords].filter(Boolean).join(' '));
+        if (item.id===command || tokens.every(token => haystack.includes(token))) {
+          matched.push({ item, rank:title===norm ? 0 : item.id===command ? 1 : title.startsWith(norm) ? 2 : 3 });
+        }
       }
-      return matched.sort((a, b) => a.rank - b.rank).map(({ item }) => item);
+      return matched.sort((a,b) => a.rank-b.rank).map(({item}) => item);
+    }
+
+    function inRecycleBin(folder) {
+      const visited = new Set();
+      for (let path=folder; path && !visited.has(path); path=files.parent(path)) {
+        if (path==='recycle') return true;
+        visited.add(path);
+      }
+      return false;
     }
 
     function getStartFiles(q) {
@@ -3258,7 +3339,7 @@
       if (!norm) return [];
       const tokens = norm.split(' ');
       return Object.entries(state.arke.fs || {}).flatMap(([path, items]) => {
-        if (path === 'recycle' || !Array.isArray(items)) return [];
+        if (!Array.isArray(items) || inRecycleBin(path)) return [];
         return items.filter((item) => !item.fixed && !item.shortcutApp && tokens.every((token) => normalizeStartQuery(item.name).includes(token)))
           .map((item) => ({ item, path }));
       }).slice(0, 25);
@@ -3305,7 +3386,7 @@
       const hist = state.argus.history;
       const idleDisk = [2, 2, 5, 2, 2, 3, 2, 38, 4, 3, 2, 3, 2, 86, 5, 2, 2, 4];
       const values = {
-        cpu: (v) => `${Math.round(v)}%`, mem: (v) => `${(6 * v / 100).toFixed(1)}/6G`,
+        cpu: (v) => `${Math.round(v)}%`, mem: (v) => `${(4 * v / 100).toFixed(1)}/4G`,
         disk: (v) => `${Math.round(v)} KB/s`, net: (v) => `${Math.round(v)} KB/s`
       };
       for (const key of ['cpu', 'mem', 'disk', 'net']) {
@@ -3375,14 +3456,14 @@
       const title = id === 'profile' ? files.name(id) : svName(id);
       const commands = [{ label: BAR_COPY[locale].open, glyph: startArtwork(id), run: () => launchStartApp(id) }];
       const action = (key, glyph) => ({ label: copy[key], glyph, run: () => {
-        if (key !== 'shortcut') closeStartMenu();
+        closeStartMenu();
         svAction(id, key);
       } });
       if (START_EXECUTABLES.has(id)) {
         commands.push({ label: copy.admin, glyph: startLineIcon('M12 3 5 6v5c0 5 3.5 8 7 10 3.5-2 7-5 7-10V6z'),
           run: () => launchStartApp(id, { elevated: true }) });
       }
-      if (id !== 'arke' && START_APPS.includes(id)) {
+      if (pinnableIds.has(id)) {
         commands.push(null, { label: appPinned(id) ? copy.unpin : copy.pin, glyph: START_ICONS.pin, run: () => toggleAppPin(id) },
           action('shortcut', startLineIcon('M4 5h16v11H4zM8 20h8m-4-4v4m-3-10 4-3v5')));
       }
@@ -3460,7 +3541,7 @@
             ${START_PLACES.map((id) => {
               const label = id === 'run' ? copy.run : svName(id);
               return `<button type="button" data-start-place="${id}" title="${esc(label)}"
-                aria-keyshortcuts="Shift+F10">${svIcon(id === 'settings' ? 'settings-line' : id)}<span>${esc(label)}</span></button>`;
+                aria-keyshortcuts="Shift+F10">${placeIcon(id === 'settings' ? 'settings-line' : id)}<span>${esc(label)}</span></button>`;
             }).join('')}
           </div>
           <div class="rw-start-powerbar">
@@ -3493,6 +3574,22 @@
         if (item?.typeKey === 'text') return openApp('notepad', { fileId: id });
         if (item) return openApp('arke', { path: item.path || button.dataset.startPath, fileId: item.path ? undefined : id });
       }
+      const positionResult = (node, scroll=true) => {
+        if (!node) return;
+        node.focus({ preventScroll:true });
+        const list=node.closest('.rw-start-results');
+        if (!list || !scroll) return;
+        const rect=node.getBoundingClientRect(), view=list.getBoundingClientRect();
+        if(rect.top<view.top) list.scrollTop+=rect.top-view.top;
+        if(rect.bottom>view.bottom) list.scrollTop+=rect.bottom-view.bottom;
+      };
+      pop.onwheel = event => {
+        const list=event.target.closest('.rw-start-results');
+        if(!list || !event.deltaY || event.ctrlKey || list.scrollHeight<=list.clientHeight)return;
+        event.preventDefault();
+        const row=list.querySelector('.rw-start-program')?.offsetHeight||34;
+        list.scrollTop+=event.deltaMode||Math.abs(event.deltaY)>=48 ? Math.sign(event.deltaY)*row*2 : event.deltaY;
+      };
       search.oninput = () => {
         startQuery = search.value;
         renderStartResults(pop);
@@ -3512,7 +3609,8 @@
           startAllApps = !startAllApps;
           search.value = startQuery = '';
           renderStartResults(pop);
-          (startAllApps ? pop.querySelector(fileOrApp) : button)?.focus({ preventScroll: true });
+          const entries = pop.querySelectorAll(fileOrApp);
+          positionResult(startAllApps ? entries[Math.min(8,entries.length-1)] : button, false);
         } else if (button.hasAttribute('data-start-power')) showStartPower(button, event);
         else if (button.hasAttribute('data-start-shutdown')) svPower('shutdown');
         else if (button.dataset.startPlace) launchStartApp(button.dataset.startPlace);
@@ -3537,18 +3635,28 @@
         if (!results.length) return;
         const fromField = event.target === search;
         const index = results.indexOf(event.target.closest(fileOrApp));
+        if(!fromField && ((event.key.length===1 && event.key!==' ') || event.key==='Backspace')){
+          event.preventDefault();
+          event.stopPropagation();
+          search.focus({preventScroll:true});
+          startQuery=event.key==='Backspace' ? Array.from(search.value).slice(0,-1).join('') : search.value+event.key;
+          search.value=startQuery;
+          renderStartResults(pop);
+          return;
+        }
         if (fromField && event.key === 'Enter') {
           event.preventDefault();
           launchResult(results[0]);
-        } else if (index >= 0 && (event.key === 'Home' || event.key === 'End')) {
+        } else if (index >= 0 && ['Home','End','PageUp','PageDown'].includes(event.key)) {
           event.preventDefault();
-          results[event.key === 'Home' ? 0 : results.length - 1].focus();
+          event.stopPropagation();
+          const dest = {Home:0,End:results.length-1,PageDown:index+8,PageUp:index-8}[event.key];
+          positionResult(results[clamp(dest,0,results.length-1)]);
         } else if ((fromField || index >= 0) && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
           event.preventDefault();
           const step = event.key === 'ArrowDown' ? 1 : -1;
           const next = results[fromField ? (step === 1 ? 0 : results.length - 1) : index + step] || search;
-          next.focus({ preventScroll: true });
-          if (next !== search) next.scrollIntoView({ block: 'nearest' });
+          positionResult(next);
         }
       };
       if (opening && !isMobileWidth(root)) {
@@ -4016,13 +4124,10 @@
       const target = files.get(shortcut.svTargetId);
       if (!target) return showToast(contextCopy().missing);
       const parent = Object.keys(state.arke.fs).find((path) => files.list(path).includes(target));
-      for (let path = parent; path; path = files.parent(path)) {
-        if (path === 'recycle') return showToast(contextCopy().missing);
-      }
+      if (inRecycleBin(parent)) return showToast(contextCopy().missing);
       if (target.path) return openApp('arke', { path: target.path });
       if (target.frame) return openApp('paint', { image: target });
-      if (target.typeKey === 'text') return openApp('notepad', { fileId: target.id });
-      if (target.svAppId) return openApp(target.svAppId);
+      if (openVirtualItem(target))return;
       openApp('arke', { path: parent, fileId: target.id });
     }
 
@@ -4111,7 +4216,7 @@
       const recycle = itemId === 'recycle';
       const isText = target?.typeKey === 'text';
       const appShortcut = target?.svAppId;
-      const pinnable = appShortcut && appShortcut !== 'arke' && START_APPS.includes(appShortcut);
+      const pinnable = appShortcut && pinnableIds.has(appShortcut);
       const shellShortcut = appShortcut === 'cmd' || appShortcut === 'powershell';
       const startLabels = START_COPY[locale] || START_COPY.en;
       const sep = '<div class="rw-context-separator" role="separator"></div>';
@@ -4287,7 +4392,8 @@
         } else if (action === 'delete') {
           files.remove(selected);
         } else if (action === 'cmd' || action === 'cmd-admin' || action === 'ps-admin') {
-          openApp(action === 'ps-admin' ? 'powershell' : 'cmd', { directory, elevated: action !== 'cmd' });
+          const key=target?.path || place || 'desktop';
+          openApp(action === 'ps-admin' ? 'powershell' : 'cmd', { directory:key, path:key, cwd:key, elevated: action !== 'cmd' });
         } else if (action === 'display' || action === 'personalize') {
           openApp('settings', { section: action });
         } else if (action === 'notepad' && target) {
@@ -4780,7 +4886,10 @@
       }
     }
     if ('ResizeObserver' in window) {
-      workspaceObserver = new ResizeObserver(syncWorkspaceSize);
+      workspaceObserver = new ResizeObserver(() => {
+        cancelAnimationFrame(workspaceResize);
+        workspaceResize=requestAnimationFrame(syncWorkspaceSize);
+      });
       workspaceObserver.observe(stageEl);
     } else {
       window.addEventListener('resize', syncWorkspaceSize);
@@ -4972,6 +5081,7 @@
         stageObserver = null;
       }
       workspaceObserver?.disconnect();
+      cancelAnimationFrame(workspaceResize);
       surfaceObserver.disconnect();
       alloy.dispose();
       window.removeEventListener('resize', syncWorkspaceSize);

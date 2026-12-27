@@ -1,5 +1,4 @@
-// A shallow liquid surface with a circulating capillary wave and a separate
-// meniscus for direct contact.
+// Four liquid panes with traveling surface waves and a shared meniscus.
 window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,still}) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'default'});
   if(!gl||!window.SVStudio)return false;
@@ -19,112 +18,186 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
     float meld(float a,float b,float k){
       float d=max(k-abs(a-b),0.);return min(a,b)-.25*d*d/k;
     }
-    float folds(vec2 p,float clock){
-      vec2 w=p+vec2(.105*sin(3.8*p.y-1.23*clock)+.039*cos(6.*p.x+.92*clock),
-                    .092*cos(3.5*p.x+.94*clock)+.035*sin(5.*p.y-1.36*clock));
-      float rad=sqrt(dot(w,w)+.003);
-      vec2 k=w*mat2(.996,.089,-.089,.996);
-      vec2 tile=sqrt(k*k+.0019)-vec2(.325,.3);
-      vec2 square=tile*tile;
-      float r=sqrt(sqrt(dot(square,square)+.000018));
-      float panel=.36-sqrt(r*r+.001);
-      float a=cos(14.4*rad-1.9*clock+.55*sin(5.*w.x+3.*w.y));
-      float b=cos(7.8*k.x+.19*sin(clock))*cos(8.2*k.y+.25*cos(clock));
-      float rip=cos(23.*r-clock*1.24);
-      float veins=sin(27.*rad-clock*1.8+.68*b);
-      return .016*a+.015*b+.009*rip+.0038*veins+.059*panel+.017*sin(4.*w.y-.4*clock);
+    vec2 liquidPane(vec2 p,vec2 center,float seed,float pullAway) {
+      float drift=t*.48+seed;
+      vec2 q=p-center;
+      q+=vec2(.054*sin(3.7*q.y+1.1*drift)+.033*sin(5.1*q.x-.81*drift),
+              .050*sin(4.6*q.x-drift)+.025*cos(4.7*q.y+1.24*drift));
+      float slant=.17*sin(drift)+.09*cos(1.7*seed);
+      q=vec2(q.x+slant*q.y,q.y-.63*slant*q.x);
+      vec2 span=vec2(.335+.035*sin(.77*drift),.305+.028*cos(.93*drift));
+      span-=pullAway*vec2(.012,.017);
+      vec2 u=q/span;
+      vec2 u2=u*u;
+      float d=.295*(sqrt(sqrt(dot(u2,u2)+.00012))-1.);
+      return vec2(d,q.x*.055-q.y*.105);
     }
-    float capillary(vec2 p,float swell){
-      vec2 crossCurrent=vec2(-tide.y,tide.x);
-      float along=dot(p,tide.xy),across=dot(p,crossCurrent);
-      float span=min(.973,.814/max(abs(tide.x),abs(tide.y)));
-      float center=mix(.49,span,swell);
-      float side=.057*sin(t*.87);
-      float lobe=length(vec2((along-center)*.90,(across-side)*1.09))-(.121+.044*swell);
-      float s=clamp((along-.43)/(center-.43),0.,1.);
-      float bend=side*s+(.09+.025*sin(t))*sin(3.14159*s);
-      float ends=2.*s-1.;
-      float neck=mix(.135,.021,swell)+.084*ends*ends;
-      float outside=max(max(.43-along,along-center),0.);
-      float bridge=length(vec2(across-bend,outside))-neck+.157*smoothstep(.72,.99,swell);
-      return meld(lobe,bridge,.042);
+    float weld(vec2 p,vec2 start,vec2 end,float bend,float waist,float ends) {
+      vec2 tangent=end-start;
+      float len=length(tangent);
+      tangent/=max(len,.001);
+      vec2 other=vec2(-tangent.y,tangent.x);
+      float along=dot(p-start,tangent);
+      float u=clamp(along/max(len,.001),0.,1.);
+      float bow=4.*u*(1.-u);
+      float across=dot(p-start,other)-bend*bow;
+      float past=max(max(-along,along-len),0.);
+      return length(vec2(across,past))-waist-ends*(1.-bow);
     }
-    void main(){
-      vec2 uv=gl_FragCoord.xy/size;
-      vec2 p=uv*2.-1.;
-      float narrow=1.-smoothstep(.84,1.6,size.x/size.y);
-      p.y*=mix(1.,1.32,narrow);
+    float travelingDrop(vec2 p,vec2 source,float swell) {
+      vec2 heading=normalize(vec2(tide.x,.64+.19*tide.y));
+      vec2 wing=vec2(-heading.y,heading.x);
+      float slide=.010*sin(.91*t);
+      float departure=smoothstep(.04,1.,swell);
+      vec2 center=source+heading*mix(.105,.55,departure)+wing*slide;
+      vec2 delta=p-center;
+      float drop=length(vec2(dot(delta,heading)*mix(.82,.99,departure),
+                             dot(delta,wing)*mix(1.25,.99,departure)));
+      drop-=.079+.015*swell;
+      float pinch=smoothstep(.55,.87,swell);
+      float neck=mix(.067,.007,smoothstep(.15,.60,swell))-.060*pinch;
+      float strand=weld(p,source,center,.042*sin(t*.94)+.032,neck,.055);
+      strand+=.065*pinch;
+      float pearl=length(p-(center-heading*.135+wing*(.017+slide)))-.017;
+      pearl+=.087*(1.-bell(swell,.82,.17));
+      return meld(meld(drop,strand,.026),pearl,.013);
+    }
+    float surfaceWaves(vec2 p) {
+      vec2 q=p+vec2(.075*sin(3.8*p.y-.71*t),.083*cos(3.4*p.x+.57*t));
+      float bend=sin(4.4*q.y+2.15*q.x-.61*t);
+      float surge=5.4*q.x-4.7*q.y+1.14*bend+.74*t;
+      float basin=6.1*q.y+3.7*q.x+.85*cos(5.2*q.x+.58*t);
+      float curl=length(q*vec2(1.08,.91)+vec2(.17*sin(.68*t),.18*cos(.45*t)));
+      return .038*cos(surge)+.028*cos(basin-.64*t)
+           +.012*cos(13.2*curl-1.28*t+1.3*bend)
+           +.0031*sin(25.1*curl-1.15*t+.82*sin(surge));
+    }
+    vec3 reflectAlloy(vec3 eye,vec3 normal,vec2 p,float d,float aa) {
+      vec3 ray=reflect(-eye,normal);
+      float u=ray.x+.19*ray.y-.19*ray.z;
+      float v=ray.y-.19*ray.x+.17*ray.z;
+      float horizon=v-.09*sin(2.4*u+.27)+.045*p.y;
+      float key=boxLight(horizon,.19,.75,.16)*boxLight(u,-.93,.54,.25);
+      float keyEdge=boxLight(horizon,.27,.49,.060)*boxLight(u,-.76,.17,.23);
+      float bounce=boxLight(horizon,-.94,-.56,.13)*(.42+.58*bell(u,.17,.62));
+      float card=boxLight(u,.55,.78,.102)*bell(horizon,-.26,.48);
+      float bounceLine=bell(horizon,-.50,.095)*bell(u,-.32,.51);
+      float topLine=bell(horizon,.79+.049*u,.057)*bell(u,-.26,.60);
+      float dark=.034+.085*bell(horizon,-.19,.34)+.108*bell(u+.29*ray.z,-.43,.38);
+      dark+=.060*bell(horizon+.62*u,.035,.14)*smoothstep(.12,.68,ray.z);
+      dark+=.032*bell(ray.z,.13,.23);
+      dark+=.059*bell(horizon-.042*sin(3.7*u),-.30,.105)*bell(u,.13,.62);
+      dark+=.035*bell(horizon+.34*u,.10,.066)*bell(ray.z,.70,.30);
+      vec3 steel=vec3(.934,.960,1.)*alloy.x+vec3(.989,.991,1.)*alloy.y
+                +vec3(1.,.941,.837)*alloy.z+vec3(.918,.941,1.)*alloy.w;
+      float stripe=boxLight(horizon+.11*u,.015,.083,.042)*bell(u,-.19,.66);
+      float stage=dark+.70*key+.39*keyEdge+.50*bounce+.80*card+.21*bounceLine+.39*topLine+.22*stripe;
+      float exposure=1.+.18*alloy.y+.03*alloy.z-.09*alloy.w;
+      vec3 reflected=steel*pow(stage*exposure,1.11-.13*alloy.y+.10*alloy.w);
+      float grazing=1.-clamp(dot(eye,normal),0.,1.);
+      reflected+=.087*steel*grazing*grazing;
+      float seam=exp(-pow(d/max(.012,2.1*aa),2.));
+      float edgeLight=.022+.22*bell(horizon,.30,.36)*bell(u,-.24,.80)+.21*bell(u,-.62,.24);
+      reflected+=steel*seam*edgeLight;
+      float warm=alloy.z*ember*.18*bell(horizon,-.43,.066)*bell(u,.31,.51);
+      reflected+=warm*vec3(1.,.55,.27);
+      return reflected/(.88+.27*reflected);
+    }
+    vec2 sampleLiquid(vec2 p,vec2 stageScale){
       float cut=gesture.w,force=gesture.z;
-      vec2 tip=gesture.xy*vec2(1.,1.+.32*narrow);
-      vec2 a=normalize(axis.xy+vec2(.00001,.00003));
+      vec2 tip=gesture.xy*stageScale;
+      vec2 a=normalize(axis.xy*stageScale+vec2(.00001,.00003));
       vec2 ortho=vec2(-a.y,a.x);
-      float along=dot(p,a),across=dot(p,ortho);
       float speed=axis.z;
       vec2 delta=p-tip;
       float hand=length(delta);
-      float idle=1.-smoothstep(.015,.72,cut);
+      float idle=1.-smoothstep(.10,.61,cut);
       float swell=tide.z;
-      vec2 q=p+cut*.276*a;
-      q+=(.13+.14*speed)*force*(1.-cut)*delta*exp(-5.8*hand*hand);
-      q+=idle*(.086*swell*tide.xy+vec2(.026*sin(t*.67),.024*cos(t*.81)));
-      vec2 warp=vec2(sin(3.6*q.y-1.12*t+.61*sin(2.6*q.x+.71*t)),
-                     sin(3.35*q.x+1.04*t+.45*cos(3.*q.y-1.19*t)));
-      q+=(.024+.071*idle)*warp;
-      q+=cut*.37*dot(q,a)*a;
-      float radius=.878+idle*(.021*cos(t*.82)-.164*swell)-.245*cut;
-      // A skewed four-way fold: currents meet on offset axes and the
-      // four leaves trade volume. Keep direct drags in pointer space.
-      vec2 zeta=q;
-      zeta.y+=idle*(.118*q.x+.078*sin(2.9*q.x-.85*t));
-      zeta.x+=idle*(.089*sin(3.*q.y+.71*t)-.067*q.y);
-      vec2 seams=zeta+idle*vec2(.09*sin(.91*t+3.1*q.y),.12*cos(t*.63+3.3*q.x));
-      vec2 tile=sqrt(seams*seams+.0014);
-      vec2 edge=tile-vec2(.352,.34);
-      vec2 fourth=edge*edge;fourth*=fourth;
-      float rounded=pow(dot(fourth,vec2(1.))+.000035,.25);
-      float corner=rounded-.342+.102*swell-.046*sin(4.*q.x+1.55*t)*cos(4.*q.y+.68*t);
-      float join=length(zeta*vec2(.95,1.27))-.277+.156*cos(1.06*t);
-      float d=mix(length(q*vec2(1.,1.03))-radius,meld(corner,join,.12),idle);
-      if(idle>.001){
-        float lobe=capillary(p,swell)+(1.-idle)*.58;
-        d=meld(d,lobe,.048);
-      }
-      float h=folds(q+.065*warp,t);
+      vec2 q=p+cut*.27*a;
+      q+=(.15+.15*speed)*force*(1.-cut)*delta*exp(-5.8*hand*hand);
+      q+=idle*(.042*swell*tide.xy+vec2(.020*sin(t*.67),.021*cos(t*.81)));
+      q+=cut*.38*dot(q,a)*a;
+      vec2 panel=vec2(q.x+.10*q.y-.028,q.y-.245*q.x);
+      float breath=sin(.71*t-.88);
+      float sweep=sin(.46*t+.39);
+      float opening=.039*cos(.82*t-1.23);
+      vec2 upperLeft=vec2(-.397-.047*breath-opening,.325+.030*sweep+opening);
+      vec2 upperRight=vec2(.361+.043*breath+opening,.385-.030*sweep+opening);
+      vec2 lowerLeft=vec2(-.364+.043*breath-opening,-.359-.023*sweep-opening);
+      vec2 lowerRight=vec2(.386-.036*breath+opening,-.350+.029*sweep-opening);
+      vec2 paneA=liquidPane(panel,upperLeft,.8,swell);
+      vec2 paneB=liquidPane(panel,upperRight,3.2,swell);
+      vec2 paneC=liquidPane(panel,lowerLeft,4.4,swell);
+      vec2 paneD=liquidPane(panel,lowerRight,6.4,swell);
+      float upper=meld(paneA.x,paneB.x,.085);
+      float lower=meld(paneC.x,paneD.x,.085);
+      float panes=meld(upper,lower,.086);
+      vec2 source=mix(upperLeft,upperRight,smoothstep(-.43,.43,tide.x));
+      vec2 gathering=q+vec2(.064*cos(4.9*q.y+.57*t),.042*sin(5.6*q.x-.79*t));
+      float body=sqrt(dot(gathering,gathering*vec2(1.,1.10))+.031)-.637;
+      float d=mix(body,meld(panes,travelingDrop(panel,source,swell),.033),idle);
+      float lightTilt=mix(mix(paneA.y,paneB.y,(1.-smoothstep(-.048,.048,paneB.x-paneA.x))),
+                          mix(paneC.y,paneD.y,(1.-smoothstep(-.048,.048,paneD.x-paneC.x))),
+                          (1.-smoothstep(-.048,.048,lower-upper)));
+      float h=surfaceWaves(q)+lightTilt*idle;
       if(force>.001||cut>.001){
         float metric=sqrt(delta.x*delta.x+delta.y*delta.y*.52+.0009);
         float contact=force*exp(-metric*metric*14.);
-        h+=contact*(.14+.035*cos(27.*metric-t*4.));
-        float radius=mix(.04,.243,smoothstep(.08,.72,cut));
-        d=meld(d,hand-radius,.08+.13*(1.-cut));
+        h+=contact*(.11+.019*cos(20.*metric-t*3.));
+        float radius=mix(.038,.224,smoothstep(.08,.72,cut));
+        vec2 drop=vec2(dot(delta,a),dot(delta,ortho));
+        drop.y+=cut*(.022*sin(11.*drop.x+.81*t)+.042*drop.x);
+        drop*=vec2(mix(.85,.96,cut),1.07);
+        d=meld(d,sqrt(dot(drop,drop)+.0013)-radius,.092+.102*(1.-cut));
         if(cut>.09){
-          float foot=dot(tip,a);
-          float s=clamp((along+.16)/max(.1,foot+.16),0.,1.);
+          float take=smoothstep(.16,.38,cut);
+          float thinning=1.-.64*smoothstep(.31,.73,cut);
+          float pinch=smoothstep(.66,.94,cut);
           for(int j=0;j<3;j++){
             float i=float(j)-1.;
-            float bend=(.06+.06*speed)*sin(3.14159*s)*sin(t*2.+i+.5);
-            float ends=2.*s-1.;
-            float neck=.018+.084*ends*ends;
-            float center=mix(i*.23,dot(tip,ortho)+i*radius*.37,s)+bend;
-            float strand=length(vec2(across-center,max(max(-.16-along,along-foot),0.)))-neck*(1.-.43*abs(i));
-            strand+=.6*(1.-smoothstep(.12,.3,cut))+.26*smoothstep(.67,.95,cut);
-            d=meld(d,strand,.054);
+            float bend=.044*i+(.052+.041*speed)*sin(1.38*t+1.49*i);
+            vec2 root=a*(.13-.28*cut)+ortho*(.157*i);
+            vec2 end=tip-a*(radius*.67)+ortho*(i*radius*.48);
+            float gauge=(.034+.012*speed)*thinning*(1.-.29*abs(i));
+            float strand=weld(p,root,end,bend,gauge,.036);
+            strand+=.40*(1.-take)+.21*pinch;
+            d=meld(d,strand,.048);
             vec2 bead=p-(a*(.32+.088*i+.02*sin(2.*t+i))+ortho*(i*.146+.038*cos(i+t)));
-            d=meld(d,length(bead)-(.008+.021*abs(i))*cut+.6*(1.-cut),.013);
+            d=meld(d,length(bead)-(.009+.016*abs(i))*cut+.6*(1.-cut),.015);
           }
         }
       }
-      float wet=smoothstep(.0,.14,-d);
-      float z=.211*sqrt(max(0.,-d))+.052*(1.-exp(min(0.,d)*47.))+h*wet;
-      z+=.007*bell(d,-.022,.017);
-      vec2 slope=vec2(dFdx(z)*size.x,dFdy(z)*size.y);
-      vec3 n=normalize(vec3(-slope*vec2(.49,.61),1.));
-      vec3 eye=normalize(vec3(-.12*p.x,-.55-.07*p.y,.9));
-      vec3 silver=castSilver(eye,n,p,t,alloy,ember);
-      silver+=vec3(.85,.32,.05)*bell(d,-.011,.0034)*smoothstep(-.75,1.,p.y-.41*p.x);
-      silver+=vec3(.6,.68,.76)*bell(d,-.003,.002);
-      silver+=.037*filmGrain(gl_FragCoord.xy);
-      float aa=max(.0011,.56*fwidth(d));
-      color=vec4(silver*(1.-smoothstep(-aa,aa,d)),1.);
+      float depth=max(0.,-d);
+      // Extend the meniscus a little outside the silhouette so that fragments
+      // underneath its antialiased edge see the same normal as the surface.
+      float curved=clamp(-d,-.027,.50);
+      float metal=.226*(sqrt(curved+.048)-sqrt(.048))+.025*(1.-exp(-13.*curved));
+      metal+=h*smoothstep(-.014,.135,depth);
+      return vec2(d,metal);
+    }
+    void main(){
+      float aspect=size.x/size.y;
+      // Leave room above the panes for the rising droplets at any aspect.
+      vec2 stageScale=vec2(max(1.,aspect/1.55),1.18+.14*(1.-smoothstep(.75,1.32,aspect)));
+      vec2 p=(gl_FragCoord.xy/size*2.-1.)*stageScale;
+      float d=sampleLiquid(p,stageScale).x;
+      float aa=max(.0015,.94*length(vec2(dFdx(d),dFdy(d))));
+      if(d>aa) {
+        color=vec4(0.,0.,0.,1.);
+        return;
+      }
+      // A small, centered sample triangle keeps the bevel reflections
+      // continuous across pixels even when the silhouette is moving.
+      float e=clamp(2.2/min(size.x,size.y),.0032,.007);
+      float north=sampleLiquid(p+vec2(0.,e),stageScale).y;
+      float east=sampleLiquid(p+vec2(.866,-.5)*e,stageScale).y;
+      float west=sampleLiquid(p+vec2(-.866,-.5)*e,stageScale).y;
+      vec2 slope=vec2(1.155*(east-west),1.333*(north-.5*(east+west)))/e;
+      vec3 n=normalize(vec3(-slope*vec2(.74,.76),1.));
+      vec3 eye=normalize(vec3(-.13*p.x,-.29-.08*p.y,.96));
+      vec3 silver=reflectAlloy(eye,n,p,d,aa);
+      silver+=.008*filmGrain(gl_FragCoord.xy);
+      color=vec4(max(silver,vec3(0.))*(1.-smoothstep(-aa,aa,d)),1.);
     }`;
   const program=gl.createProgram(),loc={};
   for(const [kind,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
@@ -151,7 +224,7 @@ window.IridiumSurface = function({canvas,physics,stateInfo,notifySubscribers,sti
   let demoTime=-1,quality=1,stable=0,slow=0;
   const alloy=[1,0,0,0];
   function render(){
-    // The swelling front holds briefly at full stretch before flowing back.
+    // Each current pulls one upper pane into a droplet, then returns it.
     const rounds=t/8.3;
     const cycle=rounds%1;
     const swell=ramp((cycle-.08)/.42)*(1-ramp((cycle-.58)/.36));
