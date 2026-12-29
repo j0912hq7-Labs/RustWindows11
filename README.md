@@ -8,7 +8,7 @@ RustWindows11 将 Windows Server 预览版转为桌面系统。Arke 用 Rust 重
 
 [桌面操作](#web) · [系统分层](#architecture) · [实拍](#footage) · [更新记录](CHANGES.md) · [项目官网](https://j0912hq7-labs.github.io/RustWindows11/) · [作者项目](https://j0912hq7-labs.github.io/j0912hq7-Labs/)
 
-[联网前四步](#safe) · [诊断](#getlogs) · [反馈与联络](#report) · [版权与许可](#license)
+[联网前四步](#safe) · [诊断](#getlogs) · [反馈与联络](#report) · [原创部分 MIT 与第三方许可](#license)
 
 <a id="testing"></a>
 
@@ -239,5 +239,7 @@ e7cc37b4a9e3090b70d7c01adc7515809218ac06bbb89d2d13fb5c6a7cc5f752
 <a id="license"></a>
 
 ## 版权与许可
+
+[MIT 许可证](LICENSE) 仅适用于 j0912hq7-Labs 享有版权且可单独授权的原创部分。本授权不涵盖整个仓库或 ISO。修改后的 Arke 和 Argus 仍适用各自的 AGPL 条款，Windows 及其他第三方材料保留原有许可和声明。
 
 感谢 <a href="https://github.com/Koimsurai/Arke">Koimsurai</a>、<a href="https://github.com/Ray-lea/Argus">Ray-lea</a>、WinRust 的贡献者（<a href="https://github.com/Lemxy/WinRust">Lemxy</a>、<a href="https://github.com/HuhDept/WinRust">HuhDept</a>）和 <a href="https://github.com/gelenmedya/rustyfiles">gelenmedya</a>。Arke 用 AGPL-3.0-only，Argus 用 AGPL-3.0-or-later，取自 WinRust 和 rustyfiles 的代码保留 MIT。这是独立的社区项目，微软和上游作者没有参与，也没有为它背书。 <a href="NOTICE.md">版权与许可</a>

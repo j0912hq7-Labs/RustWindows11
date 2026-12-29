@@ -8,7 +8,7 @@ RustWindows11 turns a Windows Server preview build into a desktop system. Arke r
 
 [Desktop controls](#web) · [System layers](#architecture) · [Recordings](#footage) · [Changelog](CHANGES.en.md) · [Project website](https://j0912hq7-labs.github.io/RustWindows11/en.html) · [More by the author](https://j0912hq7-labs.github.io/j0912hq7-Labs/en.html)
 
-[Before going online](#safe) · [Diagnostics](#getlogs) · [Feedback & contact](#report) · [Copyright & licences](#license)
+[Before going online](#safe) · [Diagnostics](#getlogs) · [Feedback & contact](#report) · [MIT (original work only) · Third-party notices](#license)
 
 <a id="testing"></a>
 
@@ -239,5 +239,7 @@ Double-click `Collect-SV09.cmd` and press Y to save `S2C-Logs-*.log` and a ZIP w
 <a id="license"></a>
 
 ## Copyright and licences
+
+The [MIT licence](LICENSE) applies only to original work that j0912hq7-Labs owns and can license separately. It does not cover the repository or ISO as a whole. The modified versions of Arke and Argus remain under their respective AGPL licences. Windows and all other third-party materials retain their own terms and notices.
 
 Thanks to <a href="https://github.com/Koimsurai/Arke">Koimsurai</a>, <a href="https://github.com/Ray-lea/Argus">Ray-lea</a>, the WinRust contributors (<a href="https://github.com/Lemxy/WinRust">Lemxy</a>, <a href="https://github.com/HuhDept/WinRust">HuhDept</a>) and <a href="https://github.com/gelenmedya/rustyfiles">gelenmedya</a>. Arke is AGPL-3.0-only, Argus is AGPL-3.0-or-later, and code taken from WinRust and rustyfiles stays under MIT. This is an independent community project. Microsoft and the upstream authors did not take part in it and do not endorse it. <a href="NOTICE.md">Copyright and licences</a>

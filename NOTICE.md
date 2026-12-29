@@ -7,6 +7,14 @@ Independent integration by [j0912hq7-Labs](https://github.com/j0912hq7-Labs). Th
 > After setup it signs in to Administrator with a blank password. The firewall and UAC are off, and there is no built-in antivirus. Do the [four steps before you go online](README.en.md#safe).\
 > 설치 후 빈 암호의 Administrator로 자동 로그인합니다. 방화벽과 UAC가 꺼져 있고 기본 백신이 없습니다. [인터넷에 연결하기 전 네 단계](README.ko.md#safe)를 먼저 하세요.
 
+## Scope of the MIT licence · MIT 授权范围 · MIT 적용 범위
+
+The [MIT licence](LICENSE) applies only to original work that j0912hq7-Labs owns and can license separately. It does not cover the repository or ISO as a whole. The modified versions of Arke and Argus remain under their respective AGPL licences. Windows and all other third-party materials retain their own terms and notices.
+
+[MIT 许可证](LICENSE) 仅适用于 j0912hq7-Labs 享有版权且可单独授权的原创部分。本授权不涵盖整个仓库或 ISO。修改后的 Arke 和 Argus 仍适用各自的 AGPL 条款，Windows 及其他第三方材料保留原有许可和声明。
+
+[MIT 라이선스](LICENSE)는 j0912hq7-Labs가 저작권을 보유하고 별도로 허가할 수 있는 창작물에만 적용됩니다. 저장소나 ISO 전체에는 적용되지 않습니다. 수정된 Arke와 Argus에는 각각 기존 AGPL이 적용되며 Windows와 그 밖의 제3자 자료에는 원래의 라이선스와 고지가 유지됩니다.
+
 ## Components and credits · 组成与署名 · 구성 요소와 출처
 
 1. **Arke** © 2026 [Koimsurai](https://github.com/Koimsurai/Arke) · AGPL-3.0-only\

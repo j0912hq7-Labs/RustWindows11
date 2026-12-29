@@ -8,7 +8,7 @@ RustWindows11은 Windows Server 미리 보기 빌드를 데스크톱 시스템�
 
 [데스크톱 조작법](#web) · [시스템 구성](#architecture) · [실제 화면](#footage) · [변경 내용](CHANGES.ko.md) · [프로젝트 홈페이지](https://j0912hq7-labs.github.io/RustWindows11/ko.html) · [제작자의 다른 프로젝트](https://j0912hq7-labs.github.io/j0912hq7-Labs/ko.html)
 
-[인터넷 연결 전 설정](#safe) · [진단](#getlogs) · [제보 및 연락](#report) · [저작권과 라이선스](#license)
+[인터넷 연결 전 설정](#safe) · [진단](#getlogs) · [제보 및 연락](#report) · [저자 창작물의 MIT 라이선스 및 제3자 고지](#license)
 
 <a id="testing"></a>
 
@@ -239,5 +239,7 @@ e7cc37b4a9e3090b70d7c01adc7515809218ac06bbb89d2d13fb5c6a7cc5f752
 <a id="license"></a>
 
 ## 저작권과 라이선스
+
+[MIT 라이선스](LICENSE)는 j0912hq7-Labs가 저작권을 보유하고 별도로 허가할 수 있는 창작물에만 적용됩니다. 저장소나 ISO 전체에는 적용되지 않습니다. 수정된 Arke와 Argus에는 각각 기존 AGPL이 적용되며 Windows와 그 밖의 제3자 자료에는 원래의 라이선스와 고지가 유지됩니다.
 
 <a href="https://github.com/Koimsurai/Arke">Koimsurai</a>, <a href="https://github.com/Ray-lea/Argus">Ray-lea</a>, WinRust 기여자(<a href="https://github.com/Lemxy/WinRust">Lemxy</a>, <a href="https://github.com/HuhDept/WinRust">HuhDept</a>), <a href="https://github.com/gelenmedya/rustyfiles">gelenmedya</a>에게 감사드립니다. Arke는 AGPL-3.0-only, Argus는 AGPL-3.0-or-later이며, WinRust와 rustyfiles에서 가져온 코드는 MIT를 유지합니다. 독립적인 커뮤니티 프로젝트이며, Microsoft와 업스트림 작성자는 참여하거나 보증하지 않았습니다. <a href="NOTICE.md">저작권과 라이선스</a>
